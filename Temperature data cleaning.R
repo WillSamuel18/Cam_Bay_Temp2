@@ -1,0 +1,618 @@
+################################ Will Samuel ###################################
+############### Cambridge Bay stream temperature data cleanup ##################
+############################ Started on 2/12/2024 ##############################
+
+
+library(tidyverse)
+library(lubridate)
+library(ggplot2)
+library(cowplot)
+
+
+setwd("C:/Users/npwil/OneDrive/Desktop/UAF Research Work/UAF Research Projects/Cam Bay Temp (Gilbert)/Cam_Bay_Temp2")
+
+rm(list=ls(all=TRUE)) # clear the working environment
+
+
+
+
+
+# Clean up the HOBO data --------------------------------------------------
+
+HOBO_17 <- read.csv("Data/FWC_HOBO_2017.csv")
+HOBO_18 <- read.csv("Data/FWC_HOBO_2018.csv")
+HOBO_19 <- read.csv("Data/FWC_HOBO_2019.csv")
+HOBO_21 <- read.csv("Data/FWC_HOBO_2021_outside.csv")
+HOBO_22 <- read.csv("Data/FWC_HOBO_2022_outside.csv")
+HOBO_23 <- read.csv("Data/FWC_HOBO_2023_outside.csv")
+
+
+
+View(HOBO_17)
+View(HOBO_18)
+View(HOBO_19)
+View(HOBO_21)
+View(HOBO_22)
+View(HOBO_23)
+
+#Remove junk columns
+HOBO_17 <- HOBO_17[,-c(1)]
+HOBO_18 <- HOBO_18[,-c(1)]
+HOBO_19 <- HOBO_19[,-c(1,5:6)]
+
+HOBO_21 <- HOBO_21[,-c(1,5)]
+HOBO_22 <- HOBO_22[-c(1),-c(1,5:9)]
+HOBO_23 <- HOBO_23[,-c(1,5:9)]
+HOBO_23 <- HOBO_23[,-c(4,5)]
+
+
+#Rename the columns
+HOBO_17 <- HOBO_17 %>% rename("Date_Time" = Date.Time..GMT.05.00, #this is GMT time
+                              "Temp" = Temp..Â.C..LGR.S.N..10234015..SEN.S.N..10234015.,
+                              "Intensity_Lux" = Intensity..Lux..LGR.S.N..10234015..SEN.S.N..10234015.)
+
+
+HOBO_18 <- HOBO_18 %>% rename("Date_Time" = Date.Time..GMT.07.00, #this is GMT time
+                              "Temp" = Temp.C..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek..,
+                              "Intensity_Lux" = Intensity..lum.ftå_..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek.Light..)
+
+
+HOBO_19 <- HOBO_19 %>% rename("Date_Time" = Date.Time..GMT.07.00, #this is GMT time
+                              "Temp" = Temp..Â.C..LGR.S.N..20300639..SEN.S.N..20300639.,
+                              "Intensity_Lux" = Intensity..Lux..LGR.S.N..20300639..SEN.S.N..20300639.)
+
+
+HOBO_21 <- HOBO_21 %>% rename("Date_Time" = Date.Time..GMT.05.00, #this is GMT time
+                              "Temp" = Temp..Â.C..LGR.S.N..21054914..SEN.S.N..21054914.,
+                              "Intensity_Lux" = Intensity..Lux..LGR.S.N..21054914..SEN.S.N..21054914.)
+
+
+HOBO_22 <- HOBO_22 %>% rename("Date_Time" = X, #this is GMT time
+                              "Temp" = X.1,
+                              "Intensity_Lux" = X.2)
+
+
+HOBO_23 <- HOBO_23 %>% rename("Date_Time" = Date.Time..GMT.03.00, #this is GMT time
+                              "Temp" = Temp..Â.C..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek..,
+                              "Intensity_Lux" = Intensity..Lux..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek.Light..)
+
+
+HOBO_23 <- HOBO_23 %>%
+  mutate(Date_Time = str_replace(Date_Time, ":35PM", ""),
+         Date_Time = str_replace(Date_Time, ":35AM", ""))
+
+HOBO_23$parsed_date <- strptime(HOBO_23$Date_Time, format = "%d-%m-%y %H:%M")
+HOBO_23$formatted_date <- format(HOBO_23$parsed_date, "%Y-%m-%d %H:%M")
+
+HOBO_23 <- HOBO_23[,-c(1,4)]
+
+HOBO_23 <- HOBO_23 %>% rename("Date_Time" = formatted_date)
+
+
+
+#Combine them all to look at the trends
+temp.dat <- rbind(HOBO_17, HOBO_18, HOBO_19, HOBO_21, HOBO_22, HOBO_23)
+#View(temp.dat)
+
+write.csv(temp.dat, "Newdata/HOBO Temp with times.csv")
+
+  
+temp.dat <- temp.dat %>%
+  mutate(Date = str_extract(Date_Time, "\\d{4}-\\d{2}-\\d{2}"))
+
+
+
+#temp.dat <- temp.dat %>%
+#  mutate(DateTime = as.POSIXct(str_extract(Date_Time, "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}"), format = "%Y-%m-%d %H:%M"))
+
+
+temp.dat$Date <- as.Date(temp.dat$Date)
+temp.dat$Temp <- as.numeric(temp.dat$Temp)
+temp.dat$Intesity_Lux <- as.numeric(temp.dat$Intesity_Lux)
+
+
+
+temp.dat.removed <- temp.dat %>% 
+  filter(is.na(Date) | is.na(Temp)) 
+
+temp.dat <- temp.dat %>% 
+  filter(!is.na(Date) | !is.na(Temp)) #Removes 4,131 observations that are missing either a Date/Time or temp measurement
+#filter(complete.cases(Date_Time, Temp)) #Removes 2,576 observations that are missing either a Date/Time or temp measurement
+
+
+temp.dat.daily <- temp.dat[,-c(1)]#removing the time measurements, I can add these back in later if needed.
+
+temp.dat <- temp.dat %>%
+  group_by(Date) %>%
+  summarize(Temp = mean(Temp), #average daily temperature
+           Intesity_Lux = mean(Intesity_Lux)) #average daily light intensity
+
+
+str(temp.dat)
+write.csv(temp.dat, "Newdata/HOBO Temp by day.csv")
+
+
+ggplot(temp.dat, aes(Date, Temp))+
+  geom_line(linewidth = 0.75)+
+  labs(x = "Date", y = "Temperature (C)")+
+  theme_cowplot()
+
+
+Date <- data.frame(Date = seq(as.Date("2017-07-31"), as.Date("2023-08-18"), by = "1 day"))
+
+temp.dat <- merge(Date, temp.dat, by = "Date", all = TRUE)
+
+
+write.csv(temp.dat, "Newdata/HOBO Temp full time period.csv")
+
+
+
+
+Temp_data <- ggplot(temp.dat, aes(Date, Temp))+
+  geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
+  geom_line(linewidth = 0.5)+
+  #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2023-12-31"), by = "1 year"),
+               date_labels = "%Y")+
+  labs(x = "Date", y = "Temperature (C)")+
+  theme_cowplot()
+Temp_data
+
+
+ggsave(plot = Temp_data, 
+       "Figures/Temp_data.jpeg", 
+       width = 20, 
+       height = 8,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Clean up the climate data -----------------------------------------------
+
+climate_1 <- read.csv("Data/climate-daily.csv")
+climate_2 <- read.csv("Data/climate-daily (1).csv")
+climate_3 <- read.csv("Data/climate-daily (2).csv")
+climate_4 <- read.csv("Data/climate-daily (3).csv")
+climate_5 <- read.csv("Data/climate-daily (4).csv")
+
+
+climate <- rbind(climate_1, climate_2, climate_3, climate_4, climate_5)
+#View(climate)
+
+
+climate <- climate %>%
+  mutate(Date = str_extract(LOCAL_DATE, "\\d{4}-\\d{2}-\\d{2}"))
+
+
+
+
+#In order to get daily averages, I'll need to group by Date, I can do that later
+climate <- climate[,-c(1,2,4,6,10,12,14,15,16,17,18,19,20,21,23,24,28,29,31,33,34, 35)]
+str(climate)
+
+Date <- climate$Date
+climate <- mutate_all(climate[,-c(15)], as.numeric)
+climate <- cbind(Date, climate)
+
+
+
+climate.daily <- climate %>%
+  group_by(Date) %>% 
+  summarize(LOCAL_DAY = first(LOCAL_DAY),
+            LOCAL_MONTH = first(LOCAL_MONTH),
+            LOCAL_YEAR = first(LOCAL_YEAR),
+    
+            MEAN_TEMPERATURE = mean(MEAN_TEMPERATURE),
+            MAX_TEMPERATURE = max(MAX_TEMPERATURE),
+            MIN_TEMPERATURE = min(MIN_TEMPERATURE),
+            
+            TOTAL_PRECIPITATION = max(TOTAL_PRECIPITATION),
+            TOTAL_RAIN = max(TOTAL_RAIN),
+            TOTAL_SNOW = max(TOTAL_SNOW),
+            SNOW_ON_GROUND = max(SNOW_ON_GROUND),
+            MAX_REL_HUMIDITY = max(MAX_REL_HUMIDITY),
+            MIN_REL_HUMIDITY = min(MIN_REL_HUMIDITY),
+            HEATING_DEGREE_DAYS = mean(HEATING_DEGREE_DAYS),
+            COOLING_DEGREE_DAYS = mean(COOLING_DEGREE_DAYS)
+            )
+
+
+#Date <- data.frame(as.Date("1929-01-01"), as.Date("2024-02-11"), by = "1 day")
+
+#climate.daily <- merge(Date, climate.daily, by = "Date", all = TRUE)
+
+write.csv(climate.daily, "Newdata/climate.daily.csv")
+
+
+
+mean_air_temp <- ggplot(climate)+
+  #geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
+  geom_line(aes(x = as.Date(Date), y = MEAN_TEMPERATURE), linewidth = 0.5)+
+  #geom_line(aes(x = Date, y = MAX_TEMPERATURE), linewidth = 0.5, col = "darkred")+
+  #geom_line(aes(x = Date, y = MIN_TEMPERATURE), linewidth = 0.5, col = "darkred")+
+      #geom_line(linewidth = 0.5)+
+  #geom_line(linewidth = 0.5)+
+    #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2024-02-11"), by = "5 year"), date_labels = "%Y")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(x = "Date", y = "Mean Air Temperature (C)")+
+  theme_cowplot()
+mean_air_temp
+
+
+
+ggsave(plot = mean_air_temp, 
+       "Figures/mean_air_temp.jpeg", 
+       width = 40, 
+       height = 15,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+climate_filtered <- climate %>% 
+  filter(Date > as.Date("2016-12-31"))
+
+
+mean_air_temp_2016 <- ggplot(climate_filtered)+
+  #geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
+  geom_line(aes(x = as.Date(Date), y = MEAN_TEMPERATURE), linewidth = 0.5)+
+  #geom_line(aes(x = Date, y = MAX_TEMPERATURE), linewidth = 0.5, col = "darkred")+
+  #geom_line(aes(x = Date, y = MIN_TEMPERATURE), linewidth = 0.5, col = "darkred")+
+  #geom_line(linewidth = 0.5)+
+  #geom_line(linewidth = 0.5)+
+  #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2024-02-11"), by = "1 year"), date_labels = "%Y")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(x = "Date", y = "Mean Air Temperature (C)")+
+  theme_cowplot()
+mean_air_temp_2016
+
+
+
+ggsave(plot = mean_air_temp_2016, 
+       "Figures/mean_air_temp.jpeg", 
+       width = 40, 
+       height = 15,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+
+
+temp.dat<- read.csv("Newdata/Temp full time period.csv")
+
+temp.dat$Date <- as.Date(temp.dat$Date)
+
+
+Temp_and_air <- ggplot()+
+  geom_line(data = climate_filtered, aes(x = as.Date(Date), y = MEAN_TEMPERATURE), linewidth = 0.5, col="darkred", alpha = 0.7)+ #air temp
+  #geom_line(data = temp.dat, aes(Date, Temp), color = "lightblue", linewidth = 3, alpha = 0.6)+ #stream temp
+  geom_line(data = temp.dat, aes(Date, Temp), linewidth = 0.5)+ #stream temp
+    #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2024-12-31"), by = "1 year"),
+               date_labels = "%Y")+
+  labs(x = "Date", y = "Temperature (C)")+
+  theme_cowplot()
+Temp_and_air
+
+
+ggsave(plot = Temp_and_air, 
+       "Figures/Temp_and_air.jpeg", 
+       width = 20, 
+       height = 8,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+# Repeat the same process using hourly climate data -------------------------
+
+
+# Create an empty list to store the dataframes
+climate_hourly_list <- list()
+
+# Set the number of files you have
+num_files <- 61
+
+# Loop through each file and read it into a dataframe with appropriate naming
+for (i in 1:num_files) {
+  file_path <- paste("Data/Hourly Climate Data/climate-hourly (", i - 1, ").csv", sep="")
+  df_name <- paste("climate_h_", i, sep="")
+  climate_hourly_list[[df_name]] <- read.csv(file_path)
+}
+
+head(climate_hourly_list, 2)
+
+
+
+
+
+
+climate_hourly <- NULL
+
+
+# Loop through each dataframe and combine them column-wise using cbind
+for (i in 1:length(climate_hourly_list)) {
+  # Create the variable name based on your naming convention
+  var_name <- paste("climate_h_", i, sep="")
+  # Check if the variable exists in your list
+  if (var_name %in% names(climate_hourly_list)) {
+    # If it exists, combine it with the existing climate_hourly
+    climate_hourly <- rbind(climate_hourly, climate_hourly_list[[var_name]])
+  }
+}
+
+
+climate_hourly
+View(climate_hourly)
+
+
+
+
+
+
+
+climate_hourly <- climate_hourly %>%
+  mutate(Date = str_extract(LOCAL_DATE, "\\d{4}-\\d{2}-\\d{2}"),
+         Time = str_extract(LOCAL_DATE, "\\d{2}:\\d{2}"))
+
+
+
+
+
+
+
+write.csv(climate_hourly, "Newdata/climate hourly.csv")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Clean up the discharge data -----------------------------------------------
+
+
+
+discharge <- read.csv("Data/daily_20240213T2226.csv")
+#discharge_missingdays <- read.csv("Data/daily_20240213T2226 (with mising days).csv")
+
+#Discharge is in m3/s
+
+sum(duplicated(discharge$Date)) #Hmmmmm why are there 2703 duplicate dates? The discharge measurements are different for these dates... 
+options(max.print = 20000)
+dups <- duplicated(discharge$Date)
+dups
+
+str(discharge)
+
+discharge <-discharge %>% rename("discharge" = Value)
+
+
+discharge$parsed_date <- mdy(discharge$Date)
+discharge$formatted_date <- format(discharge$parsed_date, "%Y-%m-%d")
+
+discharge <- discharge[,-c(3)]
+
+discharge <- discharge %>% rename("Date" = formatted_date)
+
+discharge$Date <- as.Date(discharge$Date)
+discharge$discharge <- as.numeric(discharge$discharge)
+
+
+discharge <- discharge[,-c(1,2,4,5)]
+
+
+
+discharge_daily <- discharge %>%
+  group_by(Date) %>%
+  summarize(discharge = mean(discharge)) #average daily discharge (m3/s)
+
+
+write.csv(discharge, "Newdata/Daily Discharge.csv")
+
+
+
+mean_discharge <- ggplot(discharge_daily)+
+  #geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
+  geom_line(aes(x = Date, y = discharge), linewidth = 0.5)+
+  #geom_line(aes(x = Date, y = MAX_TEMPERATURE), linewidth = 0.5, col = "darkred")+
+  #geom_line(aes(x = Date, y = MIN_TEMPERATURE), linewidth = 0.5, col = "darkred")+
+  #geom_line(linewidth = 0.5)+
+  #geom_line(linewidth = 0.5)+
+  #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2024-02-11"), by = "5 year"), date_labels = "%Y")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(x = "Date", y = "Mean Discharge (m3/s)")+
+  theme_cowplot()
+mean_discharge
+
+
+
+ggsave(plot = mean_discharge, 
+       "Figures/mean_discharge.jpeg", 
+       width = 40, 
+       height = 15,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+Date <- data.frame(Date = seq(as.Date("2017-07-31"), as.Date("2023-08-18"), by = "1 day"))
+
+discharge_daily <- merge(Date, discharge_daily, by = "Date", all = TRUE)
+
+
+
+discharge_filtered <- discharge_daily %>% 
+  filter(Date > as.Date("2016-12-31"))
+
+
+
+discharge_2016 <- ggplot(discharge_filtered)+
+  #geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
+  geom_line(aes(x = Date, y = discharge), linewidth = 0.5)+
+  #geom_line(aes(x = Date, y = MAX_TEMPERATURE), linewidth = 0.5, col = "darkred")+
+  #geom_line(aes(x = Date, y = MIN_TEMPERATURE), linewidth = 0.5, col = "darkred")+
+  #geom_line(linewidth = 0.5)+
+  #geom_line(linewidth = 0.5)+
+  #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2024-02-11"), by = "1 year"), date_labels = "%Y")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(x = "Date", y = "Mean discharge (m3/s))")+
+  theme_cowplot()
+discharge_2016
+
+
+
+ggsave(plot = discharge_2016, 
+       "Figures/discharge_2016.jpeg", 
+       width = 40, 
+       height = 15,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+temp.dat <- read.csv("Newdata/Temp full time period.csv")
+
+temp.dat$Date <- as.Date(temp.dat$Date)
+
+
+Temp_and_discharge <- ggplot()+
+  geom_line(data = discharge_filtered, aes(x = Date, y = discharge), linewidth = 0.5, col="darkblue", alpha = 0.7)+ #air temp
+  #geom_line(data = temp.dat, aes(Date, Temp), color = "lightblue", linewidth = 3, alpha = 0.6)+ #stream temp
+  geom_line(data = temp.dat, aes(Date, Temp), linewidth = 0.5)+ #stream temp
+  #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2024-12-31"), by = "1 year"),
+               date_labels = "%Y")+
+  labs(x = "Date", y = "Temperature (C)")+
+  theme_cowplot()
+Temp_and_discharge
+
+
+
+
+
+
+# Plot them all together --------------------------------------------------
+
+#Couldn't get this to work how I want, moving on.....
+
+coeff <- 2
+darkblue <- "darkblue"
+
+Temp_air_discharge <- ggplot()+
+  geom_line(data = climate_filtered, aes(x = as.Date(Date), y = MEAN_TEMPERATURE), linewidth = 0.5, col="darkred", alpha = 0.7)+ #air temp
+  geom_line(data = discharge_filtered, aes(x = Date, y = discharge), linewidth = 0.5, col="darkblue", alpha = 0.7)+ #air temp
+  #geom_line(data = temp.dat, aes(Date, Temp), color = "lightblue", linewidth = 3, alpha = 0.6)+ #stream temp
+  geom_line(data = temp.dat, aes(Date, Temp), linewidth = 0.5)+ #stream temp
+  #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2024-12-31"), by = "1 year"),
+               date_labels = "%Y")+
+  labs(x = "Date", y = "Temperature (C)")+
+  
+  
+  
+  #scale_y_continuous(
+  #  name = "Temperature(C)",
+  #  sec.axis = sec_axis(name="Discharge (m3/s)"))+ #~./coeff, 
+  
+  
+  #theme(legend.position = c(.95, .95))+
+  theme_cowplot()
+
+
+Temp_air_discharge
+
+
+
+
+
+
+
+
+ggsave(plot = Temp_air_discharge, 
+       "Figures/Temp_air_discharge.jpeg", 
+       width = 40, 
+       height = 15,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
