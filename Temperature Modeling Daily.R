@@ -16,7 +16,7 @@ library(boot) #For cross validation
 set.seed(1)  
 
 
-setwd("C:/Users/npwil/OneDrive/Desktop/UAF Research Work/UAF Research Projects/Cam Bay Temp (Gilbert)/Cam_Bay_Temp")
+setwd("C:/Users/npwil/OneDrive/Desktop/UAF Research Work/UAF Research Projects/Cam Bay Temp (Gilbert)/Cam_Bay_Temp2")
 
 rm(list=ls(all=TRUE)) # clear the working environment
 
@@ -67,6 +67,80 @@ View(temp.dat)
 
 #write.csv(temp.dat, "Newdata/Daily HOBO, climate, and discharge data.csv")
 write.csv(temp.dat, "Newdata/Daily HOBO and climate data.csv")
+
+
+
+
+
+
+# Melting Degree Day summary ----------------------------------------------
+
+#Melting Degree Days (MDD) defined as number of days above 0 degrees C
+
+#temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
+
+
+climate.daily <- fread("Newdata/climate.daily.csv")
+str(climate.daily)
+
+MDD <- climate.daily %>% 
+  rename("TEMP" = MEAN_TEMPERATURE) %>% 
+  mutate(#"Date" = as.Date(Date),
+         "Year" = lubridate::year(Date), 
+         "MDD" = ifelse(TEMP > 0, 1, 0),
+         "temp_present" = ifelse(is.na(TEMP), 0, 1)) %>% 
+  select(Year, MDD, temp_present) %>% 
+  group_by(Year) %>% 
+  summarize(MDD = sum(MDD, na.rm = T),
+            "num_days" = sum(temp_present)) %>% 
+  mutate("MDD_percent" = (MDD/num_days)*100)
+MDD
+
+
+
+
+MDD_plot <- ggplot(MDD, aes(x = Year, y = MDD)) +
+  geom_bar(stat = "identity", fill = "red", col = "grey4") +  # Plot MDD_percent
+  geom_smooth(method = "lm", se = F, linewidth = 1.5, col = "black")+
+  labs(y = "Melting Degree Days") +
+  scale_fill_manual(values = c("red"))+
+  scale_x_continuous(breaks = seq(1925, 2025, by = 10)) + 
+  scale_y_continuous(expand = c(0,0))+ 
+  theme_cowplot()
+MDD_plot
+#Initially it looks like a pretty rapid warming trend, but this is mostly caused by missing data during the early years. I am replotting MDD as a percent of days that had data, see below
+
+ggsave(plot = MDD_plot, 
+       "Figures/MDD full time period.jpeg", 
+       width = 40, 
+       height = 10,
+       units = "cm",
+       dpi = 300)
+
+
+percent_plot <- ggplot(MDD, aes(x = Year)) +
+  geom_bar(aes(y = MDD_percent, fill = "MDD %",), stat = "identity", col = "grey4") + 
+  scale_fill_manual(values = c("lightblue")) + 
+  geom_point(aes(y = num_days/10, col = "Number of days with temperature data")) +
+  geom_smooth(aes(y = MDD_percent), method = "lm", se = FALSE, linewidth = 1.5, col = "black", #linetype = 2
+              ) + 
+  
+  labs(y = "Melting Degree Days (%)", fill = "", color = "") +
+  scale_color_manual(values = c("darkred"), name = "") + 
+  scale_x_continuous(breaks = seq(1925, 2025, by = 10)) + 
+  scale_y_continuous(expand = c(0, 0), 
+                     sec.axis = sec_axis(~.*10, name = "Number of days with temperature data")) +   theme_cowplot() + 
+  theme(legend.position = c(0.65, 0.9),
+        legend.box = "horizontal",  
+        legend.spacing.x = unit(0.2, "lines"))
+percent_plot
+
+ggsave(plot = percent_plot, 
+       "Figures/MDD percent full time period.jpeg", 
+       width = 40, 
+       height = 10,
+       units = "cm",
+       dpi = 300)
 
 
 # Exploratory modeling -----------------------------------------------------

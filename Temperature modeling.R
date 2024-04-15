@@ -16,7 +16,7 @@ library(boot) #For cross validation
 set.seed(1)  
 
 
-setwd("C:/Users/npwil/OneDrive/Desktop/UAF Research Work/UAF Research Projects/Cam Bay Temp (Gilbert)/Cam_Bay_Temp")
+setwd("C:/Users/npwil/OneDrive/Desktop/UAF Research Work/UAF Research Projects/Cam Bay Temp (Gilbert)/Cam_Bay_Temp2")
 
 rm(list=ls(all=TRUE)) # clear the working environment
 
