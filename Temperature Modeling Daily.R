@@ -145,17 +145,8 @@ ggsave(plot = percent_plot,
 
 # Exploratory modeling -----------------------------------------------------
 
-
 #temp.dat <- fread("Newdata/Daily HOBO, climate, and discharge data.csv")
 temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
-
-
-TEMP <- temp.dat$TEMP
-lag_function <- function (x) c(NA, x[1:(length(x)-1)])
-TEMP_lag <- lag_function(TEMP)
-
-temp.dat <- cbind(temp.dat, TEMP_lag)
-
 
 
 
@@ -168,8 +159,9 @@ ggplot(temp.dat, aes(x = TEMP, y = Temp)) +
 #Looks ok, let subset it to the summer season
 
 temp.dat <- temp.dat %>%
-  #mutate(DOY = yday(Date)) %>% 
+ # mutate(DOY = yday(Date)) %>% 
   #rename(TEMP = MEAN_TEMPERATURE) %>% 
+  #filter(!is.na(TEMP) & !is.na(Temp) & !is.na(discharge)) %>% 
   filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
   #filter(Temp > 0)
 
@@ -215,14 +207,14 @@ p3<-ggplot(temp.dat, aes(x = discharge, y = Temp, col = Date)) +
   labs(x = "Discharge (CMS)", y = "Water Temp (C)")
 p3
 
-panel <- p1+p2+p3
+panel <- p1+p2
 panel
 
 
 ggsave(plot = panel, 
-       "Figures/daily temp relationships.jpeg", 
-       width = 35, 
-       height = 13,
+       "Figures/daily temp relationships no discharge.jpeg", 
+       width = 20, 
+       height = 10,
        units = "cm",
        dpi = 300)
 
@@ -254,6 +246,12 @@ nagelkerke(m4) #Nagelkerke psuedo R2 is 0.666
 accuracy(list(m4)) #Efron psuedo R2 is 0.664
 
 
+
+TEMP <- temp.dat$TEMP
+lag_function <- function (x) c(NA, x[1:(length(x)-1)])
+TEMP_lag <- lag_function(TEMP)
+
+temp.dat <- cbind(temp.dat, TEMP_lag)
 
 temp.dat2 <- temp.dat[-c(1),]
 
