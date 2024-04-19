@@ -160,7 +160,7 @@ temp.dat <- cbind(temp.dat, TEMP_lag)
 
 
 ggplot(temp.dat, aes(x = TEMP, y = Temp)) +
-  geom_point(alpha = 0.2) +
+  geom_point(aes(col =DOY)) +
   geom_smooth() +  
   theme_cowplot()+
   labs(x = "Air Temp (C)", y = "Water Temp (C)")
@@ -168,15 +168,17 @@ ggplot(temp.dat, aes(x = TEMP, y = Temp)) +
 #Looks ok, let subset it to the summer season
 
 temp.dat <- temp.dat %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-05-01", sep = "")), as.Date(paste(year(Date), "-9-30", sep = ""))))
-
+  #mutate(DOY = yday(Date)) %>% 
+  #rename(TEMP = MEAN_TEMPERATURE) %>% 
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
+  #filter(Temp > 0)
 
 
 
 
 
 ggplot(temp.dat, aes(x = TEMP, y = Temp)) +
-  geom_point(alpha = 0.2) +
+  geom_point(aes(col = DOY)) +
   geom_smooth() +  
   theme_cowplot()+
   labs(x = "Air Temp (C)", y = "Water Temp (C)")
@@ -242,14 +244,14 @@ ggsave(plot = panel,
 #GLM
 m3 <- glm(Temp ~ TEMP, data = temp.dat)
 summary(m3)
-nagelkerke(m3) #Nagelkerke  psuedo R2 is 0.767
-accuracy(list(m3)) #Efron psuedo R2 is 0.766
+nagelkerke(m3) #Nagelkerke  psuedo R2 is 0.479
+accuracy(list(m3)) #Efron psuedo R2 is 0.477
 
 
 m4 <- glm(Temp ~ TEMP + DOY, data = temp.dat)
 summary(m4)
-nagelkerke(m4) #Nagelkerke psuedo R2 is 0.854
-accuracy(list(m4)) #Efron psuedo R2 is 0.853
+nagelkerke(m4) #Nagelkerke psuedo R2 is 0.666
+accuracy(list(m4)) #Efron psuedo R2 is 0.664
 
 
 
@@ -257,8 +259,8 @@ temp.dat2 <- temp.dat[-c(1),]
 
 m4.5 <- glm(Temp ~ TEMP_lag + DOY, data = temp.dat2)
 summary(m4.5)
-nagelkerke(m4.5) #Nagelkerke psuedo R2 is 0.854
-accuracy(list(m4.5)) #Efron psuedo R2 is 0.854
+nagelkerke(m4.5) #Nagelkerke psuedo R2 is 0.645
+accuracy(list(m4.5)) #Efron psuedo R2 is 0.642
 
 
 #No longer including discharge
@@ -279,9 +281,9 @@ aictab(cand.set = models, modnames = mod.names)
 #Model selection based on AICc:
 
 #K    AICc        Delta_AICc AICcWt Cum.Wt      LL
-#m4.5 4 1560.64       0.00   0.95   0.95 -776.26
-#m4   4 1566.73       6.09   0.05   1.00 -779.30
-#m3   3 1721.70     161.06   0.00   1.00 -857.81
+#m4   4 1029.53       0.00      1      1 -510.68
+#m4.5 4 1040.72      11.19      0      1 -516.27
+#m3   3 1131.62     102.09      0      1 -562.76
 #m4.5 is performing the best with a 1 day temperature lag
 #Looks like model 5 is performing the second best, so including air temp, DOY, and discharge all helps
 #But, we decided that using m4 makes more sense since we get an extra ~40-50 years of back predicted stream temperature estimates. 
@@ -291,9 +293,9 @@ aictab(cand.set = models, modnames = mod.names)
 
 #K fold cross validtion (library boot)
 (cv.err.6 <- cv.glm(temp.dat, m4, K = 10)$delta)
-#About 5.98% prediction error
+#About 4.52% prediction error
 (cv.err.6_2 <- cv.glm(temp.dat2, m4.5, K = 10)$delta)
-#About 5.93% prediction error
+#About 4.85% prediction error
 
 
 
@@ -326,11 +328,11 @@ preds2$upper <- preds2$fit + t_multiplier2 * preds2$se.fit  # Upper bound of CI
 
 mean(preds$upper - preds$lower) 
 max(preds$upper - preds$lower) 
-#Overall, these predictions have very tight CI's (mean 95% CI is 0.857 and max is 1.739)
+#Overall, these predictions have very tight CI's (mean 95% CI is 0.91 and max is 1.625)
 
 mean(preds2$upper - preds2$lower) 
 max(preds2$upper - preds2$lower) 
-#Overall, these predictions have very tight CI's (mean 95% CI is 0.856 and max is 1.818)
+#Overall, these predictions have very tight CI's (mean 95% CI is 0.943 and max is 1.651)
 
 
 temp.dat.preds <- cbind(temp.dat, preds)
@@ -339,17 +341,17 @@ temp.dat.preds2 <- cbind(temp.dat2, preds2)
 
 
 RMSE = mean((temp.dat.preds$Temp - temp.dat.preds$fit)^2) %>% sqrt()
-RMSE #Root Mean Square Error = 2.41 degrees C
+RMSE #Root Mean Square Error = 2.11 degrees C
 
 RMSE2 = mean((temp.dat.preds2$Temp - temp.dat.preds2$fit)^2) %>% sqrt()
-RMSE2 #Root Mean Square Error = 2.40 degrees C
+RMSE2 #Root Mean Square Error = 2.18 degrees C
 
 
 MAE = mean(abs(temp.dat.preds$fit - temp.dat.preds$Temp))
-MAE #mean absolute error = 1.934 degrees C
+MAE #mean absolute error = 1.695 degrees C
 
 MAE2 = mean(abs(temp.dat.preds2$fit - temp.dat.preds2$Temp))
-MAE2 #mean absolute error = 1.91 degrees C
+MAE2 #mean absolute error = 1.71 degrees C
 
 
 # Create Q-Q plot
@@ -360,7 +362,7 @@ qqnorm(residuals)
 qqline(residuals)
 
 qqnorm(residuals2)
-qqline(residuals2)
+qqline(residuals2) #the lagged model performs worse across the board
 
 
 
@@ -388,7 +390,7 @@ temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
 
 
 temp.dat <- temp.dat %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-05-01", sep = "")), as.Date(paste(year(Date), "-9-30", sep = ""))))
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
 
 
 
@@ -417,7 +419,7 @@ climate.daily <- climate.daily %>%
   rename("TEMP" = MEAN_TEMPERATURE) %>% 
   mutate(Date = as.Date(Date)) %>% 
   mutate(DOY = yday(Date)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-05-01", sep = "")), as.Date(paste(year(Date), "-9-30", sep = "")))) %>% 
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
   filter(!is.na(TEMP))  #Removed about 400 days out of 32,642 without climate data
 
 
@@ -478,12 +480,58 @@ preds.full <- preds.full %>%
   mutate(Date = format(Date, "%Y-%m-%d"))
 
 preds.filtered <- merge(Date, preds.full, by = c("Date"), all = TRUE)
-View(preds.filtered)
+#View(preds.filtered)
+
+
+
+
+
+
+#Show the entire time period
+#Filter the observations down to just the last 50 years 
+preds.unfiltered <- preds.filtered
+
+preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = temp.fit))+
+  geom_line()+
+  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
+  geom_hline(yintercept = 10, linewidth = 27, col = "blue", alpha = 0.3)+
+  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
+  theme_cowplot()+
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
+  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2023-01-01"), by = "1 year"), 
+               date_labels = "%Y") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(x = "Date", y = "Mean Stream Temperature (C)")
+preds_unfiltered_plot
+
+
+
+
+ggsave(plot = preds_unfiltered_plot, 
+       "Figures/Historically predicted DAILY MEAN stream temps 1929-2023.jpeg", 
+       width = 80, 
+       height = 15,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 #Filter the observations down to just the last 50 years 
 preds.filtered <- preds.filtered %>% 
-  filter(between(Date, as.Date("1973-05-01"), as.Date("2023-09-30"))) 
+  filter(between(Date, as.Date("1973-06-20"), as.Date("2023-09-15"))) 
 
 
 # Convert "Date" variable to class "Date"
@@ -497,7 +545,7 @@ str(preds.filtered)
 preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit))+
   geom_line()+
   geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 15, col = "blue", alpha = 0.3)+
+  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3)+
   geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
   theme_cowplot()+
@@ -505,14 +553,14 @@ preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit))+
   scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2023-01-01"), by = "1 year"), 
                date_labels = "%Y") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Stream Temperature (C)")
+  labs(x = "Date", y = "Mean Stream Temperature (C)")
 preds_plot
 
 
 
 
 ggsave(plot = preds_plot, 
-       "Figures/Historically predicted DAILY stream temps 1973-2023.jpeg", 
+       "Figures/Historically predicted DAILY MEAN stream temps 1973-2023.jpeg", 
        width = 60, 
        height = 15,
        units = "cm",
@@ -525,13 +573,13 @@ ggsave(plot = preds_plot,
 
 #Filter the observations down to just the last 20 years 
 preds.filtered2 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2003-05-01"), as.Date("2023-09-30"))) 
+  filter(between(Date, as.Date("2003-06-20"), as.Date("2023-09-15"))) 
 
 
 preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit))+
   geom_line()+
   geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 17, col = "blue", alpha = 0.3)+
+  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3)+
   geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
   theme_cowplot()+
@@ -539,14 +587,14 @@ preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit))+
   scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2023-01-01"), by = "1 year"), 
                date_labels = "%Y") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Stream Temperature (C)")
+  labs(x = "Date", y = "Mean Stream Temperature (C)")
 preds_plot2
 
 
 
 
 ggsave(plot = preds_plot2, 
-       "Figures/Historically predicted DAILY stream temps 2003-2023.jpeg", 
+       "Figures/Historically predicted DAILY MEAN stream temps 2003-2023.jpeg", 
        width = 60, 
        height = 15,
        units = "cm",
@@ -558,13 +606,13 @@ ggsave(plot = preds_plot2,
 
 #Filter the observations down to just the last 20 years 
 preds.filtered3 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2013-05-01"), as.Date("2023-09-30"))) 
+  filter(between(Date, as.Date("2013-06-20"), as.Date("2023-09-15"))) 
 
 
 preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit))+
   geom_line()+
   geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 15, col = "blue", alpha = 0.3)+
+  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3)+
   geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
   theme_cowplot()+
@@ -573,18 +621,24 @@ preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit))+
   #             date_labels = "%Y-%m") +
   scale_x_date(breaks = "3 months", date_labels = "%Y-%B") +  # Set breaks to one month and format the labels as YYYY-MonthName
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Stream Temperature (C)")
+  labs(x = "Date", y = "Mean Stream Temperature (C)")
 preds_plot3
 
 
 
 
 ggsave(plot = preds_plot3, 
-       "Figures/Historically predicted DAILY stream temps 2013-2023.jpeg", 
+       "Figures/Historically predicted DAILY MEAN stream temps 2013-2023.jpeg", 
        width = 60, 
        height = 15,
        units = "cm",
        dpi = 300)
+
+
+
+
+
+
 
 
 
@@ -605,7 +659,7 @@ temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
 
 
 temp.dat <- temp.dat %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-05-01", sep = "")), as.Date(paste(year(Date), "-9-30", sep = ""))))
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
 
 
 climate.daily <- fread("Newdata/climate.daily.csv")
@@ -614,7 +668,7 @@ climate.daily <- climate.daily %>%
   rename("TEMP" = MAX_TEMPERATURE) %>% 
   mutate(Date = as.Date(Date)) %>% 
   mutate(DOY = yday(Date)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-05-01", sep = "")), as.Date(paste(year(Date), "-9-30", sep = "")))) %>% 
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
   filter(!is.na(TEMP))  #Removed about 400 days out of 32,642 without climate data
 
 
@@ -668,7 +722,7 @@ preds.filtered <- merge(Date, preds.full, by = c("Date"), all = TRUE)
 
 #Filter the observations down to just the last 50 years 
 preds.filtered <- preds.filtered %>% 
-  filter(between(Date, as.Date("1973-05-01"), as.Date("2023-09-30"))) 
+  filter(between(Date, as.Date("1973-05-01"), as.Date("2023-09-15"))) 
 
 
 # Convert "Date" variable to class "Date"
@@ -682,11 +736,11 @@ str(preds.filtered)
 preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit))+
   geom_line()+
   geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 15, col = "blue", alpha = 0.3)+
+  geom_hline(yintercept = 10, linewidth = 25, col = "blue", alpha = 0.3)+
   geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
   theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20, 25))+
   scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2023-01-01"), by = "1 year"), 
                date_labels = "%Y") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
@@ -710,13 +764,13 @@ ggsave(plot = preds_plot,
 
 #Filter the observations down to just the last 20 years 
 preds.filtered2 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2003-05-01"), as.Date("2023-09-30"))) 
+  filter(between(Date, as.Date("2003-06-20"), as.Date("2023-09-15"))) 
 
 
 preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit))+
   geom_line()+
   geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 17, col = "blue", alpha = 0.3)+
+  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3)+
   geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
   theme_cowplot()+
@@ -743,7 +797,7 @@ ggsave(plot = preds_plot2,
 
 #Filter the observations down to just the last 20 years 
 preds.filtered3 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2013-05-01"), as.Date("2023-09-30"))) 
+  filter(between(Date, as.Date("2013-06-20"), as.Date("2023-09-15"))) 
 
 
 preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit))+
