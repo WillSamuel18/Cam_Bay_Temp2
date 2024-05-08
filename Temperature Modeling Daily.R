@@ -8,6 +8,7 @@ library(lubridate) #for data manipulation
 library(data.table) #Changes format to help the analysis run quicker
 library(ggplot2)  #for plotting
 library(patchwork) #for making panels
+library(viridis)  #For plotting color palettes
 library(cowplot)  #for plotting
 library(AICcmodavg) #for model statistics
 library(rcompanion) #for pseudo R-squared
@@ -648,6 +649,8 @@ ggsave(plot = preds_plot3,
 
 
 
+
+
 # Repeat the prediction process with daily MAX temperatures --------------------
 
 
@@ -1025,6 +1028,153 @@ preds_plot3
 
 
 
+
+
+
+
+
+
+
+
+# Summary statistics and more plots --------------------------------------------
+
+preds.full <- fread("Newdata/Daily full predictions M4.csv") #Goes back to 1929
+preds.max.full <- fread("Newdata/Daily MAX Temp full predictions M4.csv") #Goes back to 1929
+
+preds.full <- preds.full[,-c(1,2)]
+preds.max.full <- preds.full[,-c(1,2)]
+#Looks like the full measurements start in 1946.
+#preds.full <- preds.full %>% 
+#  filter(LOCAL_YEAR > 1945)
+
+#preds.max.full <- preds.max.full %>% 
+#  filter(LOCAL_YEAR > 1945)
+
+#There are also a bunch of missing measurements since 2016.... Might need to interpolate that.
+#For now I'll just filter to year that have > 60 measurements (out of 88)
+
+preds.full <- preds.full %>% 
+  group_by(LOCAL_YEAR) %>%
+  filter(n() >= 60) %>%
+  ungroup()
+
+preds.max.full <- preds.max.full %>% 
+  group_by(LOCAL_YEAR) %>%
+  filter(n() >= 60) %>%
+  ungroup()
+
+
+preds.full <- preds.full %>% 
+  mutate(above_16 = ifelse(temp.fit >= 16, 1, 0),
+         between_8_12 = ifelse(temp.fit >= 8 & temp.fit <= 12, 1, 0))
+
+preds.max.full <- preds.max.full %>% 
+  mutate(above_16 = ifelse(temp.fit >= 16, 1, 0))
+
+
+obs_per_year <- preds.full %>%
+  group_by(LOCAL_YEAR) %>%
+  summarize(num_measurements = n(), 
+            mean_temp = mean(temp.fit),
+            median_temp = median(temp.fit),
+            mean_above_16 = (sum(above_16)/num_measurements)*100, 
+            mean_between_8_12 = (sum(between_8_12)/num_measurements)*100)
+            
+            #percent_days_above_16 = count(temp.fit > 16)/num_measurements)
+print(n = 100, obs_per_year)
+mean(obs_per_year$mean_temp) #7.005464
+median(obs_per_year$median_temp) #6.94503
+mean(obs_per_year$mean_between_8_12) #31.59657 % 
+median(obs_per_year$mean_between_8_12) #31.81818 %
+
+
+
+
+obs_per_year_max <- preds.max.full %>%
+  group_by(LOCAL_YEAR) %>%
+  summarize(num_measurements = n(), 
+            max_temp = max(temp.fit),
+            max_above_16 = (sum(above_16)/num_measurements)*100)
+print(n = 100, obs_per_year_max)
+max(obs_per_year_max$max_temp) # 17.91255
+mean(obs_per_year_max$max_above_16) #0.147 %
+median(obs_per_year_max$max_above_16) #0 %
+
+
+
+maxes <- obs_per_year_max[,c(3,4)]
+summary_table <- cbind(obs_per_year, maxes)
+summary_table <- summary_table %>% 
+  rename(percent_of_days_with_mean_above_16 = mean_above_16,
+         percent_of_days_with_mean_between_8_12 = mean_between_8_12,
+         percent_of_days_with_MAX_above_16 = max_above_16,)
+
+write.csv(summary_table, "Newdata/Summary Table.csv")
+
+
+
+
+
+stream_temp_trends <- ggplot()+
+  geom_point(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp),
+            fill = "black",alpha = 0.6, shape = 21, size = 3) +
+  geom_smooth(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp), lwd = 2) +
+  geom_point(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = max_temp),#
+             col = "darkred", fill = "darkred", alpha = 0.6, shape = 21, size = 3) +#
+  geom_smooth(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = max_temp), lwd = 2,
+              col = "darkred") +
+  scale_y_continuous(breaks = seq(4, 20, by = 2)) +
+  scale_x_continuous(breaks = seq(1930, 2023, by = 5)) +
+  labs(x = "Year", y = "Mean Summer Stream Temperature (predicted)") +
+  theme_cowplot()
+
+stream_temp_trends
+
+#ggsave(plot = stream_temp_trends, 
+#         "Figures/Historical trendline of mean summer stream temps.jpeg", 
+#         width = 35, 
+#         height = 12,
+#         units = "cm",
+#         dpi = 300)
+
+ggsave(plot = stream_temp_trends, 
+       "Figures/Historical trendline of mean and max summer stream temps.jpeg", 
+       width = 35, 
+       height = 25,
+       units = "cm",
+       dpi = 300)
+
+
+
+# Apply the function to create a new column with MM-DD format
+preds.full$MM_DD <- doy_to_date(preds.full$LOCAL_YEAR, preds.full$DOY)
+
+
+annual_stream_temp_trends <- ggplot(preds.full, aes(x = DOY, y = temp.fit))+
+  geom_point(size = 2, alpha = 0.2)+
+  geom_smooth(aes(group = LOCAL_YEAR, color = LOCAL_YEAR), se = F)+
+  scale_color_viridis(option="D", discrete = FALSE) +
+  scale_y_continuous(breaks = seq(-5, 20, by = 2.5))+
+  #scale_x_continuous(breaks = seq(1930, 2023, by = 5))+
+  #scale_x_date(breaks = seq(as.Date("06-20"), as.Date("09-15"), by = "10 days"), 
+  #             date_labels = "%m-%d") +
+  labs(x = "Day of Year", y = "Daily Mean Stream Temperature (predicted)", color = "Year")+
+  theme_cowplot()+
+  theme(legend.position = c(0.62, 0.95),  # Adjust legend position as needed
+        #legend.box.background = element_rect(fill = NA),  # Make legend box transparent
+        #legend.box.margin = margin(t = -10),  # Adjust legend box margin to avoid overlap with plot
+        #legend.key.height = unit(1, "cm"),  # Increase legend key height
+        legend.direction = "horizontal") +  # Ensure legend items are arranged horizontally
+  guides(color = guide_colorbar(barwidth = 10, barheight = 1.3))  # Adjust barwidth and barheight as needed
+
+annual_stream_temp_trends
+
+ggsave(plot = annual_stream_temp_trends, 
+       "Figures/Mean Daily Summer Temperatures.jpeg", 
+       width = 20, 
+       height = 12,
+       units = "cm",
+       dpi = 300)
 
 
 
