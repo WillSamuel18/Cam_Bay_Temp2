@@ -1117,10 +1117,10 @@ write.csv(summary_table, "Newdata/Summary Table.csv")
 
 stream_temp_trends <- ggplot()+
   geom_point(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp),
-            fill = "black",alpha = 0.6, shape = 21, size = 3) +
+            fill = "black",alpha = 0.8, shape = 21, size = 3) +
   geom_smooth(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp), lwd = 2) +
   geom_point(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = max_temp),#
-             col = "darkred", fill = "darkred", alpha = 0.6, shape = 21, size = 3) +#
+             col = "darkred", fill = "darkred", alpha = 0.8, shape = 22, size = 3) +#
   geom_smooth(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = max_temp), lwd = 2,
               col = "darkred") +
   scale_y_continuous(breaks = seq(4, 20, by = 2)) +
@@ -1139,8 +1139,8 @@ stream_temp_trends
 
 ggsave(plot = stream_temp_trends, 
        "Figures/Historical trendline of mean and max summer stream temps.jpeg", 
-       width = 35, 
-       height = 25,
+       width = 30, 
+       height = 20,
        units = "cm",
        dpi = 300)
 
