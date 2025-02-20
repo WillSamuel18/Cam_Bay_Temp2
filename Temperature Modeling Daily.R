@@ -55,6 +55,7 @@ temp.dat <- merge(Hobo.Temp, climate.daily, by = c("Date"), all.x = TRUE)
 temp.dat <- temp.dat %>% 
   mutate("DOY" = yday(Date))
 
+
 names(temp.dat)[duplicated(names(temp.dat))]
 
 #temp.dat <- temp.dat %>% 
@@ -561,8 +562,8 @@ nagelkerke(m6.flex) #0.888
 accuracy(list(m6.flex)) #0.787
 
 
-
-
+length(TEMP_flexible_avg)
+nrow(TEMP_flexible_avg$)
 
 
 #Double check to make sure there is no multi-colinerarity between the air temp predictors
@@ -861,7 +862,7 @@ nagelkerke(m6.flex) #0.888
 accuracy(list(m6.flex)) #0.787
 
 
-
+len(temp.dat$Temp)
 
 
 
@@ -941,19 +942,18 @@ preds.filtered <- merge(Date, preds.full, by = c("Date"), all = TRUE)
 
 
 #Show the entire time period
-#Filter the observations down to just the last 50 years 
 preds.unfiltered <- preds.filtered
 
 preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
   geom_hline(yintercept = 16, linewidth = 2, col = "red")+
   geom_hline(yintercept = 10, linewidth = 27, col = "blue", alpha = 0.3)+
   geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
+  geom_line()+
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
   scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y") +
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   labs(x = "Date", y = "Mean Stream Temperature (C)")
 preds_unfiltered_plot
@@ -973,9 +973,9 @@ ggsave(plot = preds_unfiltered_plot,
 
 
 
-#Filter the observations down to just the last 50 years 
+#Filter the observations down to just the last 75 years 
 preds.filtered <- preds.filtered %>% 
-  filter(between(Date, as.Date("1973-06-20"), as.Date("2025-01-01"))) 
+  filter(between(Date, as.Date("1949-06-20"), as.Date("2025-01-01"))) 
 
 
 # Convert "Date" variable to class "Date"
@@ -987,28 +987,90 @@ str(preds.filtered)
 
 
 preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
   geom_hline(yintercept = 16, linewidth = 2, col = "red")+
   geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3)+
   geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
+  geom_line()+
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y") +
+  scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Mean Stream Temperature (C)")
+  labs(x = "Year", y = "Mean Daily Stream Temperature (C)")
 preds_plot
 
 
 
 
 ggsave(plot = preds_plot, 
-       "Figures/Historically predicted DAILY MEAN stream temps 1973-2024.jpeg", 
-       width = 60, 
+       "Figures/Historically predicted DAILY MEAN stream temps 1949-2024.jpeg", 
+       width = 70, 
        height = 15,
        units = "cm",
        dpi = 300)
+
+
+
+# Boxplots instead of line plot
+preds_boxplot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit, group = as.Date(LOCAL_YEAR))) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8, linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  #geom_smooth(aes(x = as.Date(Date), y = temp.fit, group = as.Date(LOCAL_YEAR)), 
+  #            method = "lm", se = F, lwd = 1, col = "black") +
+  #geom_violin(fill = "#FFA500", width = 20, alpha = 0.4) +  
+  geom_boxplot(fill = "#FFA500", alpha = 0.8) +  
+  #geom_density_ridges(fill = "#FFA500", alpha = 0.4, scale = 2, rel_min_height = 0.01) +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Year", y = "Mean Daily Stream Temperature (C)")
+preds_boxplot
+
+
+
+ggsave(plot = preds_boxplot, 
+       "Figures/Historically predicted DAILY MEAN stream temps 1949-2024 BOXPLOT.jpeg", 
+       width = 70, 
+       height = 15,
+       units = "cm",
+       dpi = 300)
+
+
+
+library(ggridges)
+
+#Cant get it to plot violin plots or density histograms.... 
+preds_density <- ggplot(preds.filtered, aes(x = temp.fit, y = factor(as.Date(Date)), group = as.Date(Date))) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8, linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_density_ridges(fill = "#FFA500", alpha = 0.4, scale = 2, rel_min_height = 0.01) +
+  theme_cowplot() +
+  scale_y_discrete() + # Using discrete scale for the Date factor on y-axis
+  scale_x_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Mean Stream Temperature (C)", y = "Date")
+
+preds_density
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1021,15 +1083,15 @@ preds.filtered2 <- preds.filtered %>%
 
 
 preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
   geom_hline(yintercept = 16, linewidth = 2, col = "red")+
   geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3)+
   geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
+  geom_line()+
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
   scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y") +
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   labs(x = "Date", y = "Mean Stream Temperature (C)")
 preds_plot2
@@ -1054,11 +1116,11 @@ preds.filtered3 <- preds.filtered %>%
 
 
 preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
   geom_hline(yintercept = 16, linewidth = 2, col = "red")+
   geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3)+
   geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
+  geom_line()+
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
   #scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2025-01-01"), by = "3 months"), 
@@ -1115,12 +1177,13 @@ temp.dat <- temp.dat %>%
 
 climate.daily <- fread("Newdata/climate.daily.csv")
 
+
 climate.daily <- climate.daily %>% 
-  rename("TEMP" = MAX_TEMPERATURE) %>% 
+  #rename("TEMP" = MAX_TEMPERATURE) %>% 
   mutate(Date = as.Date(Date)) %>% 
   mutate(DOY = yday(Date)) %>% 
   filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
-  filter(!is.na(TEMP))  #Removed about 400 days out of 32,642 without climate data
+  filter(!is.na(MAX_TEMPERATURE))  #Removed about 400 days out of 32,642 without climate data
 
 
 
@@ -1132,7 +1195,7 @@ moving_average_flexible <- function(df) {
     # Try moving averages from 7 days down to 3 days
     for (window in 7:2) {
       previous_days <- (current_date - (window - 1)):current_date
-      temp_values <- df$TEMP[df$Date %in% previous_days]
+      temp_values <- df$MAX_TEMPERATURE[df$Date %in% previous_days]
       
       # If we have all required values, calculate the moving average
       if (length(temp_values) == window) {
@@ -1146,16 +1209,16 @@ moving_average_flexible <- function(df) {
   return(moving_avg_values)
 }
 
-temp.dat$Date <- as.Date(temp.dat$Date)
+temp.dat$Date <- as.Date(temp.dat$Date) 
 TEMP_flexible_avg <- moving_average_flexible(temp.dat)
 
 temp.dat_flexlag <- cbind(temp.dat, TEMP_flexible_avg)
 
 # Run the GLM model
-m6.flex <- glm(Temp ~ TEMP + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
+m6.flex <- glm(Max_Temp ~ MAX_TEMPERATURE + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
 summary(m6.flex)
-nagelkerke(m6.flex) #0.888
-accuracy(list(m6.flex)) #0.787
+nagelkerke(m6.flex) #0.877
+accuracy(list(m6.flex)) #0.765
 
 
 
@@ -1163,17 +1226,14 @@ accuracy(list(m6.flex)) #0.787
 #Predict with it
 climate.daily$Date <- as.Date(climate.daily$Date)
 
-Climate_TEMP <- climate.daily %>% select(Date, TEMP)
+Climate_TEMP <- climate.daily %>% select(Date, MAX_TEMPERATURE)
 
 
 TEMP_flexible_avg <- moving_average_flexible(Climate_TEMP)
 
 # Add the new column to the data
 Climate_TEMP <- cbind(climate.daily, TEMP_flexible_avg)
-
-
-
-
+Climate_TEMP$TEMP_flexible_avg <- as.numeric(Climate_TEMP$TEMP_flexible_avg)
 
 
 
@@ -1186,6 +1246,7 @@ head(preds)
 
 preds.full <- cbind(climate.daily, preds)
 head(preds.full)
+
 
 preds.full$Date <- as.Date(preds.full$Date)
 preds.full <- preds.full %>% rename(temp.fit = fit)
@@ -1234,8 +1295,8 @@ preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = tem
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y") +
+  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2024-01-01"), by = "1 year"), 
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   labs(x = "Date", y = "Max Stream Temperature (C)")
 preds_unfiltered_plot
@@ -1261,7 +1322,7 @@ ggsave(plot = preds_unfiltered_plot,
 
 #Filter the observations down to just the last 50 years 
 preds.filtered <- preds.filtered %>% 
-  filter(between(Date, as.Date("1973-05-01"), as.Date("2023-09-15"))) 
+  filter(between(Date, as.Date("1949-06-15"), as.Date("2025-09-15"))) 
 
 
 # Convert "Date" variable to class "Date"
@@ -1280,21 +1341,63 @@ preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit))+
   geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20, 25))+
-  scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y") +
+  scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Max Stream Temperature (C)")
+  labs(x = "Year", y = "Max Daily Stream Temperature (C)")
 preds_plot
 
 
 
 
 ggsave(plot = preds_plot, 
-       "Figures/Historically predicted DAILY MAX stream temps 1973-2024.jpeg", 
-       width = 60, 
+       "Figures/Historically predicted DAILY MAX stream temps 1949-2024.jpeg", 
+       width = 70, 
        height = 15,
        units = "cm",
        dpi = 300)
+
+
+
+
+
+
+
+# Boxplots instead of line plot
+preds_boxplot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit, group = as.Date(LOCAL_YEAR))) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8, linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  #geom_violin(fill = "#FFA500", width = 20, alpha = 0.4) +  
+  geom_boxplot(fill = "red3", alpha = 0.8) +  
+  #geom_density_ridges(fill = "#FFA500", alpha = 0.4, scale = 2, rel_min_height = 0.01) +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Year", y = "Max Daily Stream Temperature (C)")
+preds_boxplot
+
+
+
+ggsave(plot = preds_boxplot, 
+       "Figures/Historically predicted DAILY MAX stream temps 1949-2024 BOXPLOT.jpeg", 
+       width = 70, 
+       height = 15,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1315,7 +1418,7 @@ preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit))+
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
   scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y") +
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   labs(x = "Date", y = "Max Stream Temperature (C)")
 preds_plot2
@@ -1388,8 +1491,6 @@ temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
 
 
 
-
-
 temp.dat <- temp.dat %>%
   filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
 
@@ -1401,12 +1502,13 @@ temp.dat <- temp.dat %>%
 
 climate.daily <- fread("Newdata/climate.daily.csv")
 
+
 climate.daily <- climate.daily %>% 
-  rename("TEMP" = MIN_TEMPERATURE) %>% 
+  #rename("TEMP" = MAX_TEMPERATURE) %>% 
   mutate(Date = as.Date(Date)) %>% 
   mutate(DOY = yday(Date)) %>% 
   filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
-  filter(!is.na(TEMP))  #Removed about 400 days out of 32,642 without climate data
+  filter(!is.na(MIN_TEMPERATURE))  #Removed about 400 days out of 32,642 without climate data
 
 
 
@@ -1418,7 +1520,7 @@ moving_average_flexible <- function(df) {
     # Try moving averages from 7 days down to 3 days
     for (window in 7:2) {
       previous_days <- (current_date - (window - 1)):current_date
-      temp_values <- df$TEMP[df$Date %in% previous_days]
+      temp_values <- df$MIN_TEMPERATURE[df$Date %in% previous_days]
       
       # If we have all required values, calculate the moving average
       if (length(temp_values) == window) {
@@ -1432,16 +1534,16 @@ moving_average_flexible <- function(df) {
   return(moving_avg_values)
 }
 
-temp.dat$Date <- as.Date(temp.dat$Date)
+temp.dat$Date <- as.Date(temp.dat$Date) 
 TEMP_flexible_avg <- moving_average_flexible(temp.dat)
 
 temp.dat_flexlag <- cbind(temp.dat, TEMP_flexible_avg)
 
 # Run the GLM model
-m6.flex <- glm(Temp ~ TEMP + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
+m6.flex <- glm(Min_Temp ~ MIN_TEMPERATURE + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
 summary(m6.flex)
-nagelkerke(m6.flex) #0.888
-accuracy(list(m6.flex)) #0.787
+nagelkerke(m6.flex) #0.904
+accuracy(list(m6.flex)) #0.816
 
 
 
@@ -1449,17 +1551,14 @@ accuracy(list(m6.flex)) #0.787
 #Predict with it
 climate.daily$Date <- as.Date(climate.daily$Date)
 
-Climate_TEMP <- climate.daily %>% select(Date, TEMP)
+Climate_TEMP <- climate.daily %>% select(Date, MIN_TEMPERATURE)
 
 
 TEMP_flexible_avg <- moving_average_flexible(Climate_TEMP)
 
 # Add the new column to the data
 Climate_TEMP <- cbind(climate.daily, TEMP_flexible_avg)
-
-
-
-
+Climate_TEMP$TEMP_flexible_avg <- as.numeric(Climate_TEMP$TEMP_flexible_avg)
 
 
 
@@ -1473,10 +1572,10 @@ head(preds)
 preds.full <- cbind(climate.daily, preds)
 head(preds.full)
 
+
 preds.full$Date <- as.Date(preds.full$Date)
 preds.full <- preds.full %>% rename(temp.fit = fit)
 #preds.full <- preds.full[,-c(1,2)]
-
 
 #Write the predictions
 write.csv(preds.full, "Newdata/Daily MIN Temp full predictions M6.flex.csv")
@@ -1520,7 +1619,7 @@ preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = tem
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
   scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y") +
+               date_labels = "%Y", expand = c(0, 0)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   labs(x = "Date", y = "Min Stream Temperature (C)")
 preds_unfiltered_plot
@@ -1566,7 +1665,7 @@ preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit))+
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
   scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2023-01-01"), by = "1 year"), 
-               date_labels = "%Y") +
+               date_labels = "%Y", expand = c(0, 0)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   labs(x = "Date", y = "Stream Temperature (C)")
 preds_plot
@@ -1600,7 +1699,7 @@ preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit))+
   theme_cowplot()+
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
   scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2023-01-01"), by = "1 year"), 
-               date_labels = "%Y") +
+               date_labels = "%Y", expand = c(0, 0)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   labs(x = "Date", y = "Stream Temperature (C)")
 preds_plot2
@@ -1672,19 +1771,89 @@ preds_plot3
 
 preds.full <- fread("Newdata/Daily full predictions M6.flex.csv") #Goes back to 1929
 preds.max.full <- fread("Newdata/Daily MAX Temp full predictions M6.flex.csv") #Goes back to 1929
+preds.min.full <- fread("Newdata/Daily MIN Temp full predictions M6.flex.csv") #Goes back to 1929
+
 
 preds.full <- preds.full[,-c(1,2)]
 preds.max.full <- preds.max.full[,-c(1,2)]
+preds.min.full <- preds.min.full[,-c(1,2)]
+
 
 #Filter to just the open water fish spawning season
 preds.full <- preds.full %>%
   filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
-                 as.Date(paste(year(Date), "-9-15", sep = ""))))
+                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  rename(mean_temp = temp.fit)
 
 
 preds.max.full <- preds.max.full %>%
   filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
-                 as.Date(paste(year(Date), "-9-15", sep = ""))))
+                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  rename(max_temp = temp.fit)
+
+
+preds.min.full <- preds.min.full %>%
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
+                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  rename(min_temp = temp.fit)
+
+
+max.dat <- preds.max.full %>% select(Date, max_temp)
+min.dat <- preds.min.full %>% select(Date, min_temp)
+
+
+# Set the Date column as the key in both datasets
+setkey(preds.full, Date)
+setkey(max.dat, Date)
+setkey(min.dat, Date)
+
+
+# Perform the left join by Date
+preds.full <- preds.full[max.dat,]
+preds.full <- preds.full[min.dat,]
+
+
+preds.full <- preds.full %>%
+  filter(LOCAL_YEAR > 1948) 
+  
+
+# Boxplots instead of line plot
+preds_boxplot <- ggplot(preds.full, aes(group = as.Date(LOCAL_YEAR))) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8, linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  #geom_line()+
+  #geom_line(aes(y = max_temp), col = "red4")+
+  #geom_violin(fill = "#FFA500", width = 20, alpha = 0.4) +  
+  geom_boxplot(aes(x = as.Date(Date) -0.2, y = mean_temp), fill = "#FFA500", alpha = 0.8,  position = position_dodge(width = 0.8)) +  
+  geom_boxplot(aes(x = as.Date(Date) +0.2, y = max_temp), fill = "red4", alpha = 0.8, position = position_dodge(width = 0.8)) +  
+  #geom_boxplot(fill = "#FFA500", alpha = 0.8) +  
+  #geom_density_ridges(fill = "#FFA500", alpha = 0.4, scale = 2, rel_min_height = 0.01) +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
+               date_labels = "%Y") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Date", y = "Mean Stream Temperature (C)")
+preds_boxplot
+
+
+
+
+ggsave(plot = preds_boxplot, 
+       "Figures/Historically predicted DAILY MEAN stream temps 1949-2024 BOXPLOT.jpeg", 
+       width = 70, 
+       height = 15,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+
+
 
 #Looks like the full measurements start in 1946.
 #preds.full <- preds.full %>% 
@@ -1707,21 +1876,31 @@ preds.max.full <- preds.max.full %>%
 #  ungroup()
 
 
+preds.full <- preds.full %>%   filter(LOCAL_YEAR > 1948)
+preds.max.full <- preds.max.full %>%   filter(LOCAL_YEAR > 1948)
+preds.min.full <- preds.min.full %>%   filter(LOCAL_YEAR > 1948)
+
+
 preds.full <- preds.full %>% 
-  mutate(above_16 = ifelse(temp.fit >= 16, 1, 0),
-         between_8_12 = ifelse(temp.fit >= 8 & temp.fit <= 12, 1, 0))
+  mutate(mean_above_16 = ifelse(mean_temp >= 16, 1, 0),
+         between_8_12 = ifelse(mean_temp >= 8 & mean_temp <= 12, 1, 0))
 
 preds.max.full <- preds.max.full %>% 
-  mutate(above_16 = ifelse(temp.fit >= 16, 1, 0))
+  mutate(max_above_16 = ifelse(max_temp >= 16, 1, 0))
+
+preds.min.full <- preds.min.full %>% 
+  mutate(min_below_8 = ifelse(min_temp < 8, 1, 0))
 
 
 obs_per_year <- preds.full %>%
   group_by(LOCAL_YEAR) %>%
   summarize(num_measurements = n(), 
-            mean_temp = mean(temp.fit, na.rm = TRUE),
-            median_temp = median(temp.fit, na.rm = TRUE),
-            mean_above_16 = (sum(above_16, na.rm = TRUE)/num_measurements)*100, 
+            mean_temp = mean(mean_temp, na.rm = TRUE),
+            median_temp = median(mean_temp, na.rm = TRUE),
+            mean_above_16 = (sum(mean_above_16, na.rm = TRUE)/num_measurements)*100,
             mean_between_8_12 = (sum(between_8_12, na.rm = TRUE)/num_measurements)*100)
+            
+
             
             #percent_days_above_16 = count(temp.fit > 16)/num_measurements)
 print(n = 100, obs_per_year)
@@ -1736,23 +1915,76 @@ median(obs_per_year$mean_between_8_12, na.rm = TRUE) #30.11% of days between 8 a
 obs_per_year_max <- preds.max.full %>%
   group_by(LOCAL_YEAR) %>%
   summarize(num_measurements = n(), 
-            max_temp = max(temp.fit, na.rm = TRUE),
-            max_above_16 = (sum(above_16, na.rm = TRUE)/num_measurements)*100)
+            max_temp = max(max_temp, na.rm = TRUE),
+            max_above_16 = (sum(max_above_16, na.rm = TRUE)/num_measurements)*100)
+
+
 print(n = 100, obs_per_year_max)
-max(obs_per_year_max$max_temp, na.rm = TRUE) # 24.90
-mean(obs_per_year_max$max_above_16, na.rm = TRUE) #6.8% of days above 16 C
-median(obs_per_year_max$max_above_16, na.rm = TRUE) #2.6% of days above 16 C
+max(obs_per_year_max$max_temp, na.rm = TRUE) # 19.097
+mean(obs_per_year_max$max_above_16, na.rm = TRUE) #0.57% of days above 16 C
+median(obs_per_year_max$max_above_16, na.rm = TRUE) #0 of days above 16 C
 
 
 
 maxes <- obs_per_year_max[,c(3,4)]
-summary_table <- cbind(obs_per_year, maxes)
+
+
+
+
+
+
+
+obs_per_year_min <- preds.min.full %>%
+  group_by(LOCAL_YEAR) %>%
+  summarize(num_measurements = n(), 
+            min_temp = min(min_temp, na.rm = TRUE),
+            min_below_8 = (sum(min_below_8, na.rm = TRUE)/num_measurements)*100)
+print(n = 100, obs_per_year_max)
+
+
+
+
+mins <- obs_per_year_min[,c(3,4)]
+
+
+
+summary_table <- cbind(obs_per_year, maxes, mins)
+
+
 summary_table <- summary_table %>% 
   rename(percent_of_days_with_mean_above_16 = mean_above_16,
          percent_of_days_with_mean_between_8_12 = mean_between_8_12,
-         percent_of_days_with_MAX_above_16 = max_above_16,)
+         percent_of_days_with_max_above_16 = max_above_16,
+         percent_of_days_with_min_below_8 = min_below_8,
+         )
+
+
+
+
+
+
+
+
 
 write.csv(summary_table, "Newdata/Summary Table.csv")
+
+
+
+str(summary_table)
+summary(lm(mean_temp ~ LOCAL_YEAR, data = summary_table)) #0.027834 * 75 yrs = 2.09 C
+summary(lm(max_temp ~ LOCAL_YEAR, data = summary_table)) #0.02245 * 75 yrs = 1.68
+summary(lm(min_temp ~ LOCAL_YEAR, data = summary_table))
+#Both mean and max temps have increased significantly 
+#Min temps increased significantly by 0.031 (2.325 C)
+
+summary(lm(percent_of_days_with_max_above_16 ~ LOCAL_YEAR, data = summary_table))
+#The number of ice-free days with a max temp above 16 has not increased significantly
+
+summary(lm(percent_of_days_with_mean_between_8_12 ~ LOCAL_YEAR, data = summary_table))
+#The percent of days with a mean between 8 and 12 C has increased significantly, 
+#by 0.16 percent per year or 12.28% total, which is 87*0.1228 = 10.7 days total. 
+
+
 
 
 
@@ -1760,30 +1992,27 @@ write.csv(summary_table, "Newdata/Summary Table.csv")
 
 stream_temp_trends <- ggplot()+
   geom_point(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp),
-            fill = "black",alpha = 0.8, shape = 21, size = 3) +
+            fill = "black",alpha = 0.8, shape = 21, size = 2) +
+  geom_line(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp), lwd = 0.5) +
   geom_smooth(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp), lwd = 2) +
   geom_point(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = max_temp),#
-             col = "darkred", fill = "darkred", alpha = 0.8, shape = 22, size = 3) +#
+             col = "red3", fill = "red3", alpha = 0.8, shape = 22, size = 2) +#
+  geom_line(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = max_temp), lwd = 0.5,
+              col = "red3") +
   geom_smooth(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = max_temp), lwd = 2,
-              col = "darkred") +
+              col = "red3") +
   scale_y_continuous(breaks = seq(-2, 20, by = 2)) +
   scale_x_continuous(breaks = seq(1930, 2025, by = 5)) +
-  labs(x = "Year", y = "Mean Summer Stream Temperature (predicted)") +
+  labs(x = "Year", y = "Mean and Max Summer Stream Temperature (predicted)") +
   theme_cowplot()
 
 stream_temp_trends
 
-#ggsave(plot = stream_temp_trends, 
-#         "Figures/Historical trendline of mean summer stream temps.jpeg", 
-#         width = 35, 
-#         height = 12,
-#         units = "cm",
-#         dpi = 300)
 
 ggsave(plot = stream_temp_trends, 
        "Figures/Historical trendline of mean and max summer stream temps.jpeg", 
-       width = 30, 
-       height = 20,
+       width = 25, 
+       height = 16.5,
        units = "cm",
        dpi = 300)
 
@@ -1791,17 +2020,19 @@ ggsave(plot = stream_temp_trends,
 
 
 
-annual_stream_temp_trends <- ggplot(preds.full, aes(x = DOY, y = temp.fit))+
+annual_stream_temp_trends <- ggplot(preds.full, aes(x = DOY, y = mean_temp))+
   geom_point(size = 2, alpha = 0.2)+
   geom_smooth(aes(group = LOCAL_YEAR, color = LOCAL_YEAR), se = F)+
-  scale_color_viridis(option="D", discrete = FALSE, alpha = 0.5) +
+  scale_color_viridis(option="D", discrete = FALSE, alpha = 0.7) +
   scale_y_continuous(breaks = seq(-5, 20, by = 2.5))+
   #scale_x_continuous(breaks = seq(1930, 2023, by = 5))+
   #scale_x_date(breaks = seq(as.Date("06-20"), as.Date("09-15"), by = "10 days"), 
   #             date_labels = "%m-%d") +
   labs(x = "Day of Year", y = "Daily Mean Stream Temperature (predicted)", color = "Year")+
   theme_cowplot()+
-  theme(legend.position = c(0.62, 0.95),  # Adjust legend position as needed
+  scale_x_continuous(expand = c(0.01, 0.01))+
+  scale_y_continuous(expand = c(0.02, 0.05))+
+  theme(legend.position = c(0.6, 0.1),  # Adjust legend position as needed
         #legend.box.background = element_rect(fill = NA),  # Make legend box transparent
         #legend.box.margin = margin(t = -10),  # Adjust legend box margin to avoid overlap with plot
         #legend.key.height = unit(1, "cm"),  # Increase legend key height
@@ -1820,6 +2051,114 @@ ggsave(plot = annual_stream_temp_trends,
 
 
 
+preds.full <- preds.full %>%
+  mutate(Decade = floor(LOCAL_YEAR / 10) * 10)
+
+mean(preds.full$mean_temp[preds.full$Decade == '1950'], na.rm = T) #6.36 deg C
+mean(preds.full$mean_temp[preds.full$Decade == '2020'], na.rm = T) #8.23 deg C
+
+
+preds.full$mean_temp
+
+mean_temp_by_decade <- ggplot(preds.full)+
+  geom_density(aes(x=mean_temp, group = Decade, fill = Decade), alpha = 0.4)+
+  geom_vline(xintercept = 6.36, linewidth = 2, col = "#1E6B74") +
+  geom_vline(xintercept = 8.26, linewidth = 2, col = "#BF4E1E") +
+  scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
+  #scale_fill_gradient(low = "#1E6B74", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
+  labs(x = "Mean Daily Temperature")+
+  theme_cowplot()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.position = c(0.05, 0.77))
+
+mean_temp_by_decade
+
+ggsave(plot = mean_temp_by_decade, 
+       "Figures/mean_temp_by_decade.jpeg", 
+       width = 15, 
+       height = 10,
+       units = "cm",
+       dpi = 300)
+
+
+mean(preds.full$max_temp[preds.full$Decade == '1950'], na.rm = T) #7.56 deg C
+mean(preds.full$max_temp[preds.full$Decade == '2020'], na.rm = T) #9.26 deg C
+
+max_temp_by_decade <- ggplot(preds.full)+
+  geom_density(aes(x=max_temp, group = Decade, fill = Decade), alpha = 0.4)+
+  scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
+  geom_vline(xintercept = 7.56, linewidth = 2, col = "#1E6B74") +
+  geom_vline(xintercept = 9.26, linewidth = 2, col = "#BF4E1E") +
+  labs(x = "Max Daily Temperature")+
+  theme_cowplot()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.position = c(0.05, 0.77))
+
+max_temp_by_decade
+
+ggsave(plot = max_temp_by_decade, 
+       "Figures/max_temp_by_decade.jpeg", 
+       width = 15, 
+       height = 10,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+summary_table <- summary_table %>%
+  mutate(Decade = floor(LOCAL_YEAR / 10) * 10)
+
+
+above_16_by_decade <- ggplot(summary_table)+
+  geom_density(aes(x=percent_of_days_with_max_above_16, group = Decade, fill = Decade), alpha = 0.5)+
+  #scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
+  #scale_fill_gradient(low = "#008E9B", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
+  scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
+  labs(x = "Percent of Days Above 16 Celsius")+
+  theme_cowplot()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.position = c(0.85, 0.77))
+
+above_16_by_decade
+
+ggsave(plot = above_16_by_decade, 
+       "Figures/above_16_by_decade.jpeg", 
+       width = 15, 
+       height = 10,
+       units = "cm",
+       dpi = 300)
+
+
+mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '1950'], na.rm = T) #26.9% of days, or 23.4 days
+mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '2020'], na.rm = T) #33.1% of days, or 28.8 days
+
+
+between_12_8_by_decade <- ggplot(summary_table)+
+  geom_density(aes(x=percent_of_days_with_mean_between_8_12, group = Decade, fill = Decade), alpha = 0.5)+
+  #scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
+  geom_vline(xintercept = 26.9, linewidth = 2, col = "#1E6B74") +
+  geom_vline(xintercept = 33.1, linewidth = 2, col = "#BF4E1E") +
+  #scale_fill_gradient(low = "#008E9B", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
+  scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
+  labs(x = "Percent of Days between 8 and 12 Celsius")+
+  theme_cowplot()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.position = c(0.05, 0.77))
+
+between_12_8_by_decade
+
+ggsave(plot = between_12_8_by_decade, 
+       "Figures/between_12_8_by_decade.jpeg", 
+       width = 15, 
+       height = 10,
+       units = "cm",
+       dpi = 300)
 
 
 
@@ -1827,14 +2166,169 @@ ggsave(plot = annual_stream_temp_trends,
 
 
 
-MDD_plot <- ggplot(MDD, aes(x = Year, y = MDD)) +
-  geom_bar(stat = "identity", fill = "red", col = "grey4") +  # Plot MDD_percent
-  geom_smooth(method = "lm", se = F, linewidth = 1.5, col = "black")+
-  labs(y = "Melting Degree Days") +
-  scale_fill_manual(values = c("red"))+
-  scale_x_continuous(breaks = seq(1925, 2025, by = 10)) + 
-  scale_y_continuous(expand = c(0,0))+ 
-  theme_cowplot()
-MDD_plot
+
+#What are the temperatures during migration? 
+#subset data to 2014-2024
+preds.full_2014UP <- preds.full %>%
+  filter(LOCAL_YEAR > 2013) 
+
+
+preds.full_2014UP
+
+
+
+#For now I am just estimating the migration times, I'll actually add those once I get the data
+# Create a data frame for the normal curve
+norm_curve_out <- data.frame(
+  DOY = seq(170, 201, length.out = 31),  # Generate DOY values
+  density = dnorm(seq(170, 201, length.out = 31), mean = 185.5, sd = 10) # Normal distribution
+)
+# Rescale the density values to match y-axis limits (0-16)
+norm_curve$density <- (norm_curve$density / max(norm_curve$density)) * 16
+
+
+
+
+#plotting only the temps during migration
+migration_temps <- ggplot(preds.full_2014UP)+
+  #geom_density(aes(x=mean_temp, group = LOCAL_YEAR, fill = LOCAL_YEAR), alpha = 0.5)+
+  #geom_line(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR, col = LOCAL_YEAR), lwd = 1)+
+  annotate("rect", xmin = 170, xmax = 201, ymin = 0, ymax = 16, #90th percentile of migration
+           fill = "tan1", alpha = 0.5) +  # Tan rectangle
+  annotate("rect", xmin = 178, xmax = 193, ymin = 0, ymax = 16, #50th percentile of migration
+           fill = "tan1", alpha = 0.5) +  # Tan rectangle
+  annotate("rect", xmin = 227, xmax = 250, ymin = 0, ymax = 16, #90th percentile of migration
+           fill = "gray70", alpha = 0.6) +  # Gray rectangle
+  annotate("rect", xmin = 232.75, xmax = 244.25, ymin = 0, ymax = 16, #50th percentile of migration
+           fill = "gray70", alpha = 0.6) +  # Gray rectangle
+  #stat_function(fun = dnorm, args = list(mean = 200, sd = 10),                 #different attempt at visualizing
+  #              aes(x = DOY), geom = "area", fill = "gray50", alpha = 0.3) +   
+  #geom_ribbon(data = norm_curve, aes(x = DOY, ymin = 0, ymax = density),       #different attempt at visualizing
+  #            fill = "gray50", alpha = 0.3) +
+  geom_point(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR, col = LOCAL_YEAR),
+             col = "black", alpha = 0.5)+
+  geom_smooth(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR),
+              col = "#008E9B", lwd = 1, se = F, alpha = 0.3)+
+  geom_smooth(aes(x=DOY, y = mean_temp),
+              col = "#BF4E1E", lwd = 2)+
+  #scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
+  #scale_color_gradient(low = "#008E9B", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
+  labs(x = "Day of Year", y = "Mean Daily Temperature")+
+  theme_cowplot()+
+  scale_x_continuous(limits = c(170,261), breaks = seq(160, 260, by = 10), expand = c(0,0))+
+  scale_y_continuous(limits = c(0,16), breaks = seq(0, 16, by = 2), expand = c(0,0))#+
+  #theme(legend.position = c(0.05, 0.77))
+
+migration_temps
+
+ggsave(plot = migration_temps, 
+       "Figures/migration_temps.jpeg", 
+       width = 20, 
+       height = 12,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+
+migration_temps_full <- ggplot(preds.full)+
+  #geom_density(aes(x=mean_temp, group = LOCAL_YEAR, fill = LOCAL_YEAR), alpha = 0.5)+
+  #geom_line(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR, col = LOCAL_YEAR), lwd = 1)+
+  annotate("rect", xmin = 170, xmax = 201, ymin = 0, ymax = 16, #90th percentile of migration
+           fill = "tan1", alpha = 0.5) +  # Tan rectangle
+  annotate("rect", xmin = 178, xmax = 193, ymin = 0, ymax = 16, #50th percentile of migration
+           fill = "tan1", alpha = 0.5) +  # Tan rectangle
+  annotate("rect", xmin = 227, xmax = 250, ymin = 0, ymax = 16, #90th percentile of migration
+           fill = "gray70", alpha = 0.6) +  # Gray rectangle
+  annotate("rect", xmin = 232.75, xmax = 244.25, ymin = 0, ymax = 16, #50th percentile of migration
+           fill = "gray70", alpha = 0.6) +  # Gray rectangle
+  #stat_function(fun = dnorm, args = list(mean = 200, sd = 10),                 #different attempt at visualizing
+  #              aes(x = DOY), geom = "area", fill = "gray50", alpha = 0.3) +   
+  #geom_ribbon(data = norm_curve, aes(x = DOY, ymin = 0, ymax = density),       #different attempt at visualizing
+  #            fill = "gray50", alpha = 0.3) +
+  geom_point(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR, col = LOCAL_YEAR),
+             col = "black", alpha = 0.3)+
+  geom_smooth(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR),
+              col = "#008E9B", lwd = 0.5, se = F, alpha = 0.3)+
+  geom_smooth(aes(x=DOY, y = mean_temp),
+              col = "#BF4E1E", lwd = 2)+
+  #scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
+  #scale_color_gradient(low = "#008E9B", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
+  labs(x = "Day of Year", y = "Mean Daily Temperature")+
+  theme_cowplot()+
+  scale_x_continuous(limits = c(170,261), breaks = seq(160, 260, by = 10), expand = c(0,0))+
+  scale_y_continuous(limits = c(0,16), breaks = seq(0, 16, by = 2), expand = c(0,0))#+
+#theme(legend.position = c(0.05, 0.77))
+
+migration_temps_full
+
+
+ggsave(plot = migration_temps_full, 
+       "Figures/migration_temps_full.jpeg", 
+       width = 20, 
+       height = 12,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+
+
+
+
+
+#plotting only the temps during migration
+migration_temps_max <- ggplot(preds.full_2014UP)+
+  #geom_density(aes(x=mean_temp, group = LOCAL_YEAR, fill = LOCAL_YEAR), alpha = 0.5)+
+  #geom_line(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR, col = LOCAL_YEAR), lwd = 1)+
+  annotate("rect", xmin = 170, xmax = 201, ymin = 0, ymax = 16, #90th percentile of migration
+           fill = "tan1", alpha = 0.5) +  # Tan rectangle
+  annotate("rect", xmin = 178, xmax = 193, ymin = 0, ymax = 16, #50th percentile of migration
+           fill = "tan1", alpha = 0.5) +  # Tan rectangle
+  annotate("rect", xmin = 227, xmax = 250, ymin = 0, ymax = 16, #90th percentile of migration
+           fill = "gray70", alpha = 0.6) +  # Gray rectangle
+  annotate("rect", xmin = 232.75, xmax = 244.25, ymin = 0, ymax = 16, #50th percentile of migration
+           fill = "gray70", alpha = 0.6) +  # Gray rectangle
+  #stat_function(fun = dnorm, args = list(mean = 200, sd = 10),                 #different attempt at visualizing
+  #              aes(x = DOY), geom = "area", fill = "gray50", alpha = 0.3) +   
+  #geom_ribbon(data = norm_curve, aes(x = DOY, ymin = 0, ymax = density),       #different attempt at visualizing
+  #            fill = "gray50", alpha = 0.3) +
+  geom_point(aes(x=DOY, y = max_temp, group = LOCAL_YEAR, col = LOCAL_YEAR),
+             col = "black", alpha = 0.5)+
+  geom_smooth(aes(x=DOY, y = max_temp, group = LOCAL_YEAR),
+              col = "#008E9B", lwd = 1, se = F, alpha = 0.3)+
+  geom_smooth(aes(x=DOY, y = max_temp),
+              col = "#BF4E1E", lwd = 2)+
+  #scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
+  #scale_color_gradient(low = "#008E9B", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
+  labs(x = "Day of Year", y = "Max Daily Temperature")+
+  theme_cowplot()+
+  scale_x_continuous(limits = c(170,261), breaks = seq(160, 260, by = 10), expand = c(0,0))+
+  scale_y_continuous(limits = c(0,16), breaks = seq(0, 16, by = 2), expand = c(0,0))#+
+#theme(legend.position = c(0.05, 0.77))
+
+migration_temps_max
+
+ggsave(plot = migration_temps_max, 
+       "Figures/migration_temps_max.jpeg", 
+       width = 20, 
+       height = 12,
+       units = "cm",
+       dpi = 300)
+
+
+
+
+
+
+
+
+
+
+
 
 

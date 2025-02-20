@@ -130,20 +130,23 @@ temp.dat$Intensity_Lux <- as.numeric(temp.dat$Intensity_Lux)
 
 
 
-temp.dat.removed <- temp.dat %>% 
-  filter(is.na(Date) | is.na(Temp)) 
+#temp.dat.removed <- temp.dat %>% 
+#  filter(is.na(Date) | is.na(Temp)) 
 
 temp.dat <- temp.dat %>% 
   filter(!is.na(Date) | !is.na(Temp)) #Removes 4,131 observations that are missing either a Date/Time or temp measurement
 #filter(complete.cases(Date_Time, Temp)) #Removes 2,576 observations that are missing either a Date/Time or temp measurement
 
 
-temp.dat.daily <- temp.dat[,-c(1)]#removing the time measurements, I can add these back in later if needed.
+temp.dat <- temp.dat[,-c(1)]#removing the time measurements, I can add these back in later if needed.
+str(temp.dat)
 
 temp.dat <- temp.dat %>%
   group_by(Date) %>%
   summarize(Temp = mean(Temp), #average daily temperature
-           Intesity_Lux = mean(Intensity_Lux)) #average daily light intensity
+            "Min_Temp" = min(Temp),
+            "Max_Temp" = min(Temp),
+             Intesity_Lux = mean(Intensity_Lux)) #average daily light intensity
 
 
 str(temp.dat)
