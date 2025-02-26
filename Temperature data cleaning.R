@@ -116,7 +116,9 @@ write.csv(temp.dat, "Newdata/HOBO Temp with times.csv")
 
   
 temp.dat <- temp.dat %>%
-  mutate(Date = str_extract(Date_Time, "\\d{4}-\\d{2}-\\d{2}"))
+  mutate(Date = str_extract(Date_Time, "\\d{4}-\\d{2}-\\d{2}"),
+         Date_Time = ymd_hm(Date_Time),  # Convert to datetime
+         Time = format(Date_Time, "%H:%M"))
 
 
 
@@ -138,15 +140,30 @@ temp.dat <- temp.dat %>%
 #filter(complete.cases(Date_Time, Temp)) #Removes 2,576 observations that are missing either a Date/Time or temp measurement
 
 
-temp.dat <- temp.dat[,-c(1)]#removing the time measurements, I can add these back in later if needed.
+#temp.dat <- temp.dat[,-c(1)]#removing the time measurements, I can add these back in later if needed.
 str(temp.dat)
 
+
+# Compute daily min, max, mean temperature and mean intensity
 temp.dat <- temp.dat %>%
   group_by(Date) %>%
-  summarize(Temp = mean(Temp), #average daily temperature
-            "Min_Temp" = min(Temp),
-            "Max_Temp" = min(Temp),
-             Intesity_Lux = mean(Intensity_Lux)) #average daily light intensity
+  summarise(
+    Temp = mean(Temp, na.rm = TRUE),
+    Intensity_Lux = mean(Intensity_Lux, na.rm = TRUE)) %>%
+  left_join(
+    temp.dat %>%
+      group_by(Date) %>%
+      slice_min(order_by = Temp, n = 1, with_ties = FALSE) %>%
+      select(Date, Min_Temp = Temp),
+    by = "Date") %>%
+  left_join(
+    temp.dat %>%
+      group_by(Date) %>%
+      slice_max(order_by = Temp, n = 1, with_ties = FALSE) %>%
+      select(Date, Max_Temp = Temp),
+    by = "Date")
+
+
 
 
 str(temp.dat)

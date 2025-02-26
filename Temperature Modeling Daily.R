@@ -7,6 +7,7 @@ library(tidyverse) #for data manipulation
 library(lubridate) #for data manipulation
 library(data.table) #Changes format to help the analysis run quicker
 library(ggplot2)  #for plotting
+library(ggridges) #for plotting ridge plots
 library(patchwork) #for making panels
 library(viridis)  #For plotting color palettes
 library(cowplot)  #for plotting
@@ -14,6 +15,8 @@ library(AICcmodavg) #for model statistics
 library(rcompanion) #for pseudo R-squared
 library(boot) #For cross validation
 library(zoo) #For lag functions
+library(relaimpo) #for R2 decomposition
+
 
 
 set.seed(1)  
@@ -157,7 +160,7 @@ ggplot(temp.dat, aes(x = TEMP, y = Temp)) +
   geom_point(aes(col =DOY)) +
   geom_smooth() +  
   theme_cowplot()+
-  labs(x = "Air Temp (C)", y = "Water Temp (C)")
+  labs(x = "Air Temp (\u00B0C)", y = "Water Temp (\u00B0C)")
 
 #Looks ok, let subset it to the summer season
 
@@ -174,9 +177,11 @@ temp.dat <- temp.dat %>%
 
 ggplot(temp.dat, aes(x = TEMP, y = Temp)) +
   geom_point(aes(col = DOY)) +
-  geom_smooth() +  
+  geom_smooth(method = "lm") +  
   theme_cowplot()+
-  labs(x = "Air Temp (C)", y = "Water Temp (C)")
+  labs(x = "Air Temperature (\u00B0C)", y = "Water Temperature (\u00B0C)")+
+  scale_color_gradient(low = "blue", high = "red") +  # Reversed colors
+  theme(legend.position = c(0.07, 0.8))
 
 
 
@@ -264,8 +269,27 @@ TEMP$Date <- as.Date(TEMP$Date)
 
 
 # Create a function to apply a lag based on the Date
-lag_function <- function(df) {
+#lag_function <- function(df) {
   # Create a lag column by matching the current Date with the previous day
+#  lagged_values <- sapply(df$Date, function(current_date) {
+#    previous_day <- current_date - 1
+#    lagged_value <- df$TEMP[df$Date == previous_day]
+#    if (length(lagged_value) > 0) {
+#      return(lagged_value)
+#    } else {
+#      return(NA)  # If no previous day's data, return NA
+#    }
+#  })
+#  return(lagged_values)
+#}
+
+
+# Create a lag function
+lag_function <- function(df) {
+  # Convert the Date column to Date type if needed
+  df$Date <- as.Date(df$Date)
+  
+  # Create a lagged column by matching current Date with the previous day
   lagged_values <- sapply(df$Date, function(current_date) {
     previous_day <- current_date - 1
     lagged_value <- df$TEMP[df$Date == previous_day]
@@ -275,8 +299,12 @@ lag_function <- function(df) {
       return(NA)  # If no previous day's data, return NA
     }
   })
-  return(lagged_values)
+  
+  # Add the lagged values as a new column in the data frame
+  df$TEMP_lag_24h <- lagged_values
+  return(df)
 }
+
 
 # Apply the function to get the 24-hour lag
 TEMP_lag_24h <- lag_function(temp.dat)
@@ -480,7 +508,11 @@ accuracy(list(m6.6)) # Efron pseudo R2 0.825
 
 
 # 7 day moving average
-moving_average_7days <- function(df) {
+moving_average_7days <- function(df) { 
+  # Convert the Date column to Date type if needed
+  df$Date <- as.Date(df$Date)
+  
+  # Create a vector to store moving averages
   moving_avg_values <- sapply(df$Date, function(current_date) {
     # Get the previous six days
     previous_day_1 <- current_date - 1
@@ -504,7 +536,8 @@ moving_average_7days <- function(df) {
         length(previous_value_2) > 0 && length(previous_value_3) > 0 && 
         length(previous_value_4) > 0 && length(previous_value_5) > 0 && 
         length(previous_value_6) > 0) {
-      return(mean(c(current_value, previous_value_1, previous_value_2, previous_value_3, previous_value_4, previous_value_5, previous_value_6)))
+      return(mean(c(current_value, previous_value_1, previous_value_2, previous_value_3, 
+                    previous_value_4, previous_value_5, previous_value_6), na.rm = TRUE))
     } else {
       return(NA)  # If any value is missing, return NA
     }
@@ -513,8 +546,11 @@ moving_average_7days <- function(df) {
   return(moving_avg_values)
 }
 
+
 TEMP_7day_avg <- moving_average_7days(temp.dat)
 temp.dat_7lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_7day_avg)
+temp.dat_flexlag <- temp.dat_flexlag[!is.na(temp.dat_flexlag$TEMP_7day_avg), ]
+
 
 # Run the GLM model for 7-day moving average
 m6.7 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_7day_avg + DOY, data = temp.dat_7lag)
@@ -564,6 +600,41 @@ accuracy(list(m6.flex)) #0.787
 
 length(TEMP_flexible_avg)
 nrow(TEMP_flexible_avg$)
+
+
+
+
+m6.flex_no_TEMP <- glm(Temp ~ TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
+m6.flex_no_TEMP_flexible_avg <- glm(Temp ~ TEMP + DOY, data = temp.dat_flexlag)
+m6.flex_no_DOY <- glm(Temp ~ TEMP + TEMP_flexible_avg, data = temp.dat_flexlag)
+
+
+rsq(m6.flex) #.797                          # Full model R²
+rsq(m6.flex_no_TEMP) #0.7533                  # R² without TEMP
+rsq(m6.flex_no_TEMP_flexible_avg) #0.659     # R² without TEMP_flexible_avg
+rsq(m6.flex_no_DOY) #0.652 
+0.797-0.753 #0.044
+0.797-0.659 #0.138
+0.797-0.652 #0.145
+
+
+
+# Perform R² decomposition using the LMG method
+relative_importance <- calc.relimp(m6.flex, type = "lmg", rela = TRUE)
+print(relative_importance)
+#Relative importance % (lmg)
+#TEMP              0.3930258
+#TEMP_flexible_avg 0.4848768
+#DOY               0.1220973
+
+relative_importance <- calc.relimp(m6.7, type = "lmg", rela = TRUE)
+print(relative_importance)
+
+
+
+
+
+
 
 
 #Double check to make sure there is no multi-colinerarity between the air temp predictors
@@ -862,7 +933,7 @@ nagelkerke(m6.flex) #0.888
 accuracy(list(m6.flex)) #0.787
 
 
-len(temp.dat$Temp)
+length(temp.dat$Temp)
 
 
 
@@ -899,6 +970,47 @@ hist(preds.full$temp.fit, breaks = 50)
 #Write the predictions
 write.csv(preds.full, "Newdata/Daily full predictions M6.flex.csv")
 
+
+str(preds.full)
+
+
+
+p1 <- ggplot(temp.dat_flexlag, aes(x = TEMP, y = Temp)) +
+  geom_point(size = 1) +
+  geom_smooth() +  
+  theme_cowplot()+
+  labs(x = "Air Temperature (\u00B0C)", y = "Water Temperature (\u00B0C)")+
+  #scale_color_gradient(low = "blue", high = "red") +  # Reversed colors
+  theme(legend.position = c(0.07, 0.8))
+p1
+
+p2 <- ggplot(temp.dat_flexlag, aes(x = DOY, y = Temp)) +
+  geom_point(size = 1) +
+  geom_smooth() +  
+  theme_cowplot()+
+  labs(x = "Day of year", y = "")+
+  #scale_color_gradient(low = "blue", high = "red") +  # Reversed colors
+  theme(legend.position = c(0.07, 0.8))
+p2
+
+p3 <- ggplot(temp.dat_flexlag, aes(x = TEMP_flexible_avg, y = Temp)) +
+  geom_point(size = 1) +
+  geom_smooth() +  
+  theme_cowplot()+
+  labs(x = "7 Day Moving Average (\u00B0C)", y = "")+
+  #scale_color_gradient(low = "blue", high = "red") +  # Reversed colors
+  theme(legend.position = c(0.07, 0.8))
+p3
+
+model_predictors <- p1+p3+p2
+model_predictors
+
+ggsave(plot = model_predictors, 
+       "Figures/model_predictors.jpeg", 
+       width = 30, 
+       height = 10,
+       units = "cm",
+       dpi = 300)
 
 
 # Plot the predictions ----------------------------------------------------
@@ -1915,6 +2027,7 @@ median(obs_per_year$mean_between_8_12, na.rm = TRUE) #30.11% of days between 8 a
 obs_per_year_max <- preds.max.full %>%
   group_by(LOCAL_YEAR) %>%
   summarize(num_measurements = n(), 
+            mean_annual_max_temps = mean(max_temp, na.rm = TRUE),
             max_temp = max(max_temp, na.rm = TRUE),
             max_above_16 = (sum(max_above_16, na.rm = TRUE)/num_measurements)*100)
 
@@ -1926,7 +2039,7 @@ median(obs_per_year_max$max_above_16, na.rm = TRUE) #0 of days above 16 C
 
 
 
-maxes <- obs_per_year_max[,c(3,4)]
+maxes <- obs_per_year_max[,c(3:5)]
 
 
 
@@ -1991,9 +2104,15 @@ summary(lm(percent_of_days_with_mean_between_8_12 ~ LOCAL_YEAR, data = summary_t
 
 
 stream_temp_trends <- ggplot()+
+  #geom_point(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = mean_annual_max_temps),#
+  #           col = "red3", fill = "red3", alpha = 0.8, shape = 22, size = 2) +#
+  #geom_line(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = mean_annual_max_temps), lwd = 0.5,
+  #          col = "red3") +
   geom_point(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp),
             fill = "black",alpha = 0.8, shape = 21, size = 2) +
   geom_line(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp), lwd = 0.5) +
+  geom_smooth(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = mean_annual_max_temps), lwd = 2,
+              col = "red3") +
   geom_smooth(data = obs_per_year, aes(x = LOCAL_YEAR, y = mean_temp), lwd = 2) +
   geom_point(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = max_temp),#
              col = "red3", fill = "red3", alpha = 0.8, shape = 22, size = 2) +#
@@ -2062,11 +2181,11 @@ preds.full$mean_temp
 
 mean_temp_by_decade <- ggplot(preds.full)+
   geom_density(aes(x=mean_temp, group = Decade, fill = Decade), alpha = 0.4)+
-  geom_vline(xintercept = 6.36, linewidth = 2, col = "#1E6B74") +
-  geom_vline(xintercept = 8.26, linewidth = 2, col = "#BF4E1E") +
+  geom_vline(xintercept = 6.36, linewidth = 2,  col = "black") +# col = "#1E6B74") +
+  geom_vline(xintercept = 8.26, linewidth = 2, col = "black") + # col = "#BF4E1E") +
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
   #scale_fill_gradient(low = "#1E6B74", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
-  labs(x = "Mean Daily Temperature")+
+  labs(x = "Mean Daily Temperature (\u00B0C)")+
   theme_cowplot()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -2088,9 +2207,9 @@ mean(preds.full$max_temp[preds.full$Decade == '2020'], na.rm = T) #9.26 deg C
 max_temp_by_decade <- ggplot(preds.full)+
   geom_density(aes(x=max_temp, group = Decade, fill = Decade), alpha = 0.4)+
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
-  geom_vline(xintercept = 7.56, linewidth = 2, col = "#1E6B74") +
-  geom_vline(xintercept = 9.26, linewidth = 2, col = "#BF4E1E") +
-  labs(x = "Max Daily Temperature")+
+  geom_vline(xintercept = 7.56, linewidth = 2, col = "black") +# col = "#1E6B74") +
+  geom_vline(xintercept = 9.26, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
+  labs(x = "Max Daily Temperature (\u00B0C)")+
   theme_cowplot()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -2109,6 +2228,41 @@ ggsave(plot = max_temp_by_decade,
 
 
 
+
+ggplot(filter(preds.full, Decade > 1940), 
+       aes(x = mean_temp, y = as.factor(Decade), group = as.factor(Decade), fill=stat(x)))+
+  geom_density_ridges_gradient(scale=3, rel_min_height = 0.01) +
+  scale_fill_gradient2(low="darkblue", mid= "#8A4D4B", high = "darkred", 
+                       name='Temperature (\u00B0C)',
+                       midpoint=10,
+                       limits=c(-6,16),
+                       guide = guide_colorbar(direction = "horizontal", title.position = "top"))+
+  #geom_vline(xintercept = 6.36, linewidth = 1,  col = "black") +# col = "#1E6B74") +
+  #geom_vline(xintercept = 8.26, linewidth = 1, col = "black") + # col = "#BF4E1E") +
+  scale_y_discrete(breaks = seq(1940, 2020, by = 10))+
+  scale_x_continuous(breaks = seq(-6, 18, by = 2),guide=guide_axis(minor.ticks=T), expand = c(0,0))+
+  labs(x = "Mean Water Temperature (\u00B0C)", y = "Decade") +
+  theme_classic()+
+  theme(plot.margin=margin(c(10,10,2,10)))+ ##plot spacing
+  #annotate("segment",x=-3,xend=-3.1, #length of y-axis ticks
+  #         y=seq(2.5,52,3),yend=seq(2.5,52,3), #how often the ticks show up
+  #         colour="black",linewidth=0.5)+
+  theme(axis.title = element_text(size=16),
+        axis.text = element_text(size=14, color = "black"),
+        legend.position = c(0.15,0.9),
+        legend.title = element_text(face = "bold", hjust = 0.5),
+        legend.text = element_text(face = "bold"),
+        axis.title.y = element_text(size= 16, margin = margin(r = 10)),
+        #axis.line = element_line(colour = "black", size = 1, lineend = "square"),
+        #axis.ticks = element_line(size=1),
+        axis.ticks.length = unit(0.15, "cm"))
+  
+
+
+
+
+
+
 summary_table <- summary_table %>%
   mutate(Decade = floor(LOCAL_YEAR / 10) * 10)
 
@@ -2118,7 +2272,7 @@ above_16_by_decade <- ggplot(summary_table)+
   #scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
   #scale_fill_gradient(low = "#008E9B", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
-  labs(x = "Percent of Days Above 16 Celsius")+
+  labs(x = "Percent of Days Above 16 \u00B0C")+
   theme_cowplot()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -2141,11 +2295,11 @@ mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade =
 between_12_8_by_decade <- ggplot(summary_table)+
   geom_density(aes(x=percent_of_days_with_mean_between_8_12, group = Decade, fill = Decade), alpha = 0.5)+
   #scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
-  geom_vline(xintercept = 26.9, linewidth = 2, col = "#1E6B74") +
-  geom_vline(xintercept = 33.1, linewidth = 2, col = "#BF4E1E") +
+  geom_vline(xintercept = 26.9, linewidth = 2,  col = "black") + # col = "#1E6B74") +
+  geom_vline(xintercept = 33.1, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
   #scale_fill_gradient(low = "#008E9B", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
-  labs(x = "Percent of Days between 8 and 12 Celsius")+
+  labs(x = "Percent of Days between 8 and 12 \u00B0C")+
   theme_cowplot()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -2159,6 +2313,8 @@ ggsave(plot = between_12_8_by_decade,
        height = 10,
        units = "cm",
        dpi = 300)
+
+
 
 
 
@@ -2285,13 +2441,13 @@ ggsave(plot = migration_temps_full,
 migration_temps_max <- ggplot(preds.full_2014UP)+
   #geom_density(aes(x=mean_temp, group = LOCAL_YEAR, fill = LOCAL_YEAR), alpha = 0.5)+
   #geom_line(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR, col = LOCAL_YEAR), lwd = 1)+
-  annotate("rect", xmin = 170, xmax = 201, ymin = 0, ymax = 16, #90th percentile of migration
+  annotate("rect", xmin = 170, xmax = 201, ymin = 0, ymax = 18, #90th percentile of migration
            fill = "tan1", alpha = 0.5) +  # Tan rectangle
-  annotate("rect", xmin = 178, xmax = 193, ymin = 0, ymax = 16, #50th percentile of migration
+  annotate("rect", xmin = 178, xmax = 193, ymin = 0, ymax = 18, #50th percentile of migration
            fill = "tan1", alpha = 0.5) +  # Tan rectangle
-  annotate("rect", xmin = 227, xmax = 250, ymin = 0, ymax = 16, #90th percentile of migration
+  annotate("rect", xmin = 227, xmax = 250, ymin = 0, ymax = 18, #90th percentile of migration
            fill = "gray70", alpha = 0.6) +  # Gray rectangle
-  annotate("rect", xmin = 232.75, xmax = 244.25, ymin = 0, ymax = 16, #50th percentile of migration
+  annotate("rect", xmin = 232.75, xmax = 244.25, ymin = 0, ymax = 18, #50th percentile of migration
            fill = "gray70", alpha = 0.6) +  # Gray rectangle
   #stat_function(fun = dnorm, args = list(mean = 200, sd = 10),                 #different attempt at visualizing
   #              aes(x = DOY), geom = "area", fill = "gray50", alpha = 0.3) +   
@@ -2308,7 +2464,7 @@ migration_temps_max <- ggplot(preds.full_2014UP)+
   labs(x = "Day of Year", y = "Max Daily Temperature")+
   theme_cowplot()+
   scale_x_continuous(limits = c(170,261), breaks = seq(160, 260, by = 10), expand = c(0,0))+
-  scale_y_continuous(limits = c(0,16), breaks = seq(0, 16, by = 2), expand = c(0,0))#+
+  scale_y_continuous(limits = c(0,18), breaks = seq(0, 18, by = 2), expand = c(0,0))#+
 #theme(legend.position = c(0.05, 0.77))
 
 migration_temps_max
@@ -2319,6 +2475,7 @@ ggsave(plot = migration_temps_max,
        height = 12,
        units = "cm",
        dpi = 300)
+
 
 
 
