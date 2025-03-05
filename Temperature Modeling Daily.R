@@ -2321,26 +2321,98 @@ ggsave(plot = between_12_8_by_decade,
 
 
 
+# Look at the temperature during migration timing -------------------------
 
 
-#What are the temperatures during migration? 
-#subset data to 2014-2024
-preds.full_2014UP <- preds.full %>%
-  filter(LOCAL_YEAR > 2013) 
+preds.full <- fread("Newdata/Daily full predictions M6.flex.csv") #Goes back to 1929
+preds.max.full <- fread("Newdata/Daily MAX Temp full predictions M6.flex.csv") #Goes back to 1929
+preds.min.full <- fread("Newdata/Daily MIN Temp full predictions M6.flex.csv") #Goes back to 1929
+summary_table <- fread("Newdata/Summary Table.csv") 
+migration.data <- fread("Data/entrymodel_paired_WS.csv") 
 
 
+
+preds.full <- preds.full[,-c(1,2)]
+preds.max.full <- preds.max.full[,-c(1,2)]
+preds.min.full <- preds.min.full[,-c(1,2)]
+
+
+#Filter to just the open water fish spawning season
+preds.full <- preds.full %>%
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
+                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  rename(mean_temp = temp.fit)
+
+
+preds.max.full <- preds.max.full %>%
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
+                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  rename(max_temp = temp.fit)
+
+
+preds.min.full <- preds.min.full %>%
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
+                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  rename(min_temp = temp.fit)
+
+
+max.dat <- preds.max.full %>% select(Date, max_temp)
+min.dat <- preds.min.full %>% select(Date, min_temp)
+
+
+# Set the Date column as the key in both datasets
+setkey(preds.full, Date)
+setkey(max.dat, Date)
+setkey(min.dat, Date)
+
+
+# Perform the left join by Date
+preds.full <- preds.full[max.dat,]
+preds.full <- preds.full[min.dat,]
+
+
+preds.full <- preds.full %>%
+  filter(LOCAL_YEAR > 1948) 
+
+
+
+
+
+#What are the temperatures during migration? First lets look at the migration times
+str(migration.data)
+out <- migration.data %>% filter(migrationdirection == "out")
+return <- migration.data %>% filter(migrationdirection == "return")
+
+
+# Function to calculate migration time windows
+migration_summary <- function(data) {
+  data %>%
+    #group_by(year) %>%
+    arrange(jul_date_migration) %>%
+    mutate(cum_percent = cume_dist(row_number())) %>%  # Cumulative proportion
+    summarize(
+      p50_start = ifelse(any(cum_percent >= 0.25), min(jul_date_migration[which(cum_percent >= 0.25)]), NA),
+      p50_end   = ifelse(any(cum_percent <= 0.75), max(jul_date_migration[which(cum_percent <= 0.75)]), NA),
+      p90_start = ifelse(any(cum_percent >= 0.05), min(jul_date_migration[which(cum_percent >= 0.05)]), NA),
+      p90_end   = ifelse(any(cum_percent <= 0.95), max(jul_date_migration[which(cum_percent <= 0.95)]), NA)
+    )
+}
+
+
+# Apply function to outmigrating and returning fish
+print(out_summary <- migration_summary(out)) 
+#  p50_start p50_end p90_start p90_end
+#      180     190       176     198
+print(return_summary <- migration_summary(return))
+#  p50_start p50_end p90_start p90_end
+#      238     245       233     249
+
+
+
+#subset the temp data to 2014-2021
+preds.full_2014UP <- preds.full %>% filter(LOCAL_YEAR > 2013 & LOCAL_YEAR < 2022)
 preds.full_2014UP
 
-
-
-#For now I am just estimating the migration times, I'll actually add those once I get the data
-# Create a data frame for the normal curve
-norm_curve_out <- data.frame(
-  DOY = seq(170, 201, length.out = 31),  # Generate DOY values
-  density = dnorm(seq(170, 201, length.out = 31), mean = 185.5, sd = 10) # Normal distribution
-)
-# Rescale the density values to match y-axis limits (0-16)
-norm_curve$density <- (norm_curve$density / max(norm_curve$density)) * 16
 
 
 
@@ -2349,13 +2421,13 @@ norm_curve$density <- (norm_curve$density / max(norm_curve$density)) * 16
 migration_temps <- ggplot(preds.full_2014UP)+
   #geom_density(aes(x=mean_temp, group = LOCAL_YEAR, fill = LOCAL_YEAR), alpha = 0.5)+
   #geom_line(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR, col = LOCAL_YEAR), lwd = 1)+
-  annotate("rect", xmin = 170, xmax = 201, ymin = 0, ymax = 16, #90th percentile of migration
+  annotate("rect", xmin = 176, xmax = 198, ymin = 0, ymax = 16, #90th percentile of migration
            fill = "tan1", alpha = 0.5) +  # Tan rectangle
-  annotate("rect", xmin = 178, xmax = 193, ymin = 0, ymax = 16, #50th percentile of migration
+  annotate("rect", xmin = 180, xmax = 190, ymin = 0, ymax = 16, #50th percentile of migration
            fill = "tan1", alpha = 0.5) +  # Tan rectangle
-  annotate("rect", xmin = 227, xmax = 250, ymin = 0, ymax = 16, #90th percentile of migration
+  annotate("rect", xmin = 233, xmax = 249, ymin = 0, ymax = 16, #90th percentile of migration
            fill = "gray70", alpha = 0.6) +  # Gray rectangle
-  annotate("rect", xmin = 232.75, xmax = 244.25, ymin = 0, ymax = 16, #50th percentile of migration
+  annotate("rect", xmin = 238, xmax = 245, ymin = 0, ymax = 16, #50th percentile of migration
            fill = "gray70", alpha = 0.6) +  # Gray rectangle
   #stat_function(fun = dnorm, args = list(mean = 200, sd = 10),                 #different attempt at visualizing
   #              aes(x = DOY), geom = "area", fill = "gray50", alpha = 0.3) +   
@@ -2392,13 +2464,13 @@ ggsave(plot = migration_temps,
 migration_temps_full <- ggplot(preds.full)+
   #geom_density(aes(x=mean_temp, group = LOCAL_YEAR, fill = LOCAL_YEAR), alpha = 0.5)+
   #geom_line(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR, col = LOCAL_YEAR), lwd = 1)+
-  annotate("rect", xmin = 170, xmax = 201, ymin = 0, ymax = 16, #90th percentile of migration
+  annotate("rect", xmin = 176, xmax = 198, ymin = 0, ymax = 16, #90th percentile of migration
            fill = "tan1", alpha = 0.5) +  # Tan rectangle
-  annotate("rect", xmin = 178, xmax = 193, ymin = 0, ymax = 16, #50th percentile of migration
+  annotate("rect", xmin = 180, xmax = 190, ymin = 0, ymax = 16, #50th percentile of migration
            fill = "tan1", alpha = 0.5) +  # Tan rectangle
-  annotate("rect", xmin = 227, xmax = 250, ymin = 0, ymax = 16, #90th percentile of migration
+  annotate("rect", xmin = 233, xmax = 249, ymin = 0, ymax = 16, #90th percentile of migration
            fill = "gray70", alpha = 0.6) +  # Gray rectangle
-  annotate("rect", xmin = 232.75, xmax = 244.25, ymin = 0, ymax = 16, #50th percentile of migration
+  annotate("rect", xmin = 238, xmax = 245, ymin = 0, ymax = 16, #50th percentile of migration
            fill = "gray70", alpha = 0.6) +  # Gray rectangle
   #stat_function(fun = dnorm, args = list(mean = 200, sd = 10),                 #different attempt at visualizing
   #              aes(x = DOY), geom = "area", fill = "gray50", alpha = 0.3) +   
@@ -2437,17 +2509,17 @@ ggsave(plot = migration_temps_full,
 
 
 
-#plotting only the temps during migration
+#plotting the MAX temps during migration
 migration_temps_max <- ggplot(preds.full_2014UP)+
   #geom_density(aes(x=mean_temp, group = LOCAL_YEAR, fill = LOCAL_YEAR), alpha = 0.5)+
   #geom_line(aes(x=DOY, y = mean_temp, group = LOCAL_YEAR, col = LOCAL_YEAR), lwd = 1)+
-  annotate("rect", xmin = 170, xmax = 201, ymin = 0, ymax = 18, #90th percentile of migration
+  annotate("rect", xmin = 176, xmax = 198, ymin = 0, ymax = 18, #90th percentile of migration
            fill = "tan1", alpha = 0.5) +  # Tan rectangle
-  annotate("rect", xmin = 178, xmax = 193, ymin = 0, ymax = 18, #50th percentile of migration
+  annotate("rect", xmin = 180, xmax = 190, ymin = 0, ymax = 18, #50th percentile of migration
            fill = "tan1", alpha = 0.5) +  # Tan rectangle
-  annotate("rect", xmin = 227, xmax = 250, ymin = 0, ymax = 18, #90th percentile of migration
+  annotate("rect", xmin = 233, xmax = 249, ymin = 0, ymax = 18, #90th percentile of migration
            fill = "gray70", alpha = 0.6) +  # Gray rectangle
-  annotate("rect", xmin = 232.75, xmax = 244.25, ymin = 0, ymax = 18, #50th percentile of migration
+  annotate("rect", xmin = 238, xmax = 245, ymin = 0, ymax = 18, #50th percentile of migration
            fill = "gray70", alpha = 0.6) +  # Gray rectangle
   #stat_function(fun = dnorm, args = list(mean = 200, sd = 10),                 #different attempt at visualizing
   #              aes(x = DOY), geom = "area", fill = "gray50", alpha = 0.3) +   
