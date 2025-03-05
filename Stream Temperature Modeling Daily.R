@@ -54,6 +54,8 @@ dups
 #temp.dat <- merge(Hobo.Temp, Discharge.daily, by = c("Date"), all.x = TRUE)
 #temp.dat <- merge(temp.dat, climate.daily, by = c("Date"), all.x = TRUE)
 temp.dat <- merge(Hobo.Temp, climate.daily, by = c("Date"), all.x = TRUE)
+#temp.dat <- merge(temp.dat, Discharge.daily, by = c("Date"), all.x = TRUE)
+
 
 temp.dat <- temp.dat %>% 
   mutate("DOY" = yday(Date))
