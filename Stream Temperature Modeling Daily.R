@@ -63,6 +63,7 @@ temp.dat <- temp.dat %>%
 
 names(temp.dat)[duplicated(names(temp.dat))]
 
+
 #temp.dat <- temp.dat %>% 
 #  rename("TEMP" = MEAN_TEMPERATURE) %>% 
 #  filter(!is.na(TEMP) & !is.na(Temp) & !is.na(discharge))
@@ -97,7 +98,7 @@ MDD <- climate.daily %>%
          "Year" = lubridate::year(Date), 
          "MDD" = ifelse(TEMP > 0, 1, 0),
          "temp_present" = ifelse(is.na(TEMP), 0, 1)) %>% 
-  select(Year, MDD, temp_present) %>% 
+  dplyr::select(Year, MDD, temp_present) %>% 
   group_by(Year) %>% 
   summarize(MDD = sum(MDD, na.rm = T),
             "num_days" = sum(temp_present)) %>% 
@@ -132,7 +133,6 @@ percent_plot <- ggplot(MDD, aes(x = Year)) +
   geom_point(aes(y = num_days/10, col = "Number of days with temperature data")) +
   geom_smooth(aes(y = MDD_percent), method = "lm", se = FALSE, linewidth = 1.5, col = "black", #linetype = 2
               ) + 
-  
   labs(y = "Melting Degree Days (%)", fill = "", color = "") +
   scale_color_manual(values = c("darkred"), name = "") + 
   scale_x_continuous(breaks = seq(1925, 2025, by = 10)) + 
@@ -221,12 +221,12 @@ panel <- p1+p2
 panel
 
 
-#ggsave(plot = panel, 
-#       "Figures/daily temp relationships no discharge.jpeg", 
-#       width = 20, 
-#       height = 10,
-#       units = "cm",
-#       dpi = 300)
+ggsave(plot = panel, 
+       "Figures/daily temp relationships no discharge.jpeg", 
+       width = 20, 
+       height = 10,
+       units = "cm",
+       dpi = 300)
 
 
 
@@ -246,8 +246,8 @@ panel
 #GLM
 m3 <- glm(Temp ~ TEMP, data = temp.dat)
 summary(m3)
-nagelkerke(m3) #Nagelkerke  psuedo R2 is 0.479, increased to 0.499 with 2024 data
-accuracy(list(m3)) #Efron psuedo R2 is 0.477, increased to 0.498 with 2024 data
+nagelkerke(m3) #Nagelkerke  psuedo R2 is 0.49, increased to 0.499 with 2024 data
+accuracy(list(m3)) #Efron psuedo R2 is 0.49, increased to 0.498 with 2024 data
 
 
 m4 <- glm(Temp ~ TEMP + DOY, data = temp.dat)

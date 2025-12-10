@@ -16,6 +16,7 @@ rm(list=ls(all=TRUE)) # clear the working environment
 
 # Clean up the HOBO data --------------------------------------------------
 
+#Each has the prior years data in it
 HOBO_17 <- read.csv("Data/FWC_HOBO_2017.csv")
 HOBO_18 <- read.csv("Data/FWC_HOBO_2018.csv")
 HOBO_19 <- read.csv("Data/FWC_HOBO_2019.csv")
@@ -23,6 +24,7 @@ HOBO_21 <- read.csv("Data/FWC_HOBO_2021_outside.csv")
 HOBO_22 <- read.csv("Data/FWC_HOBO_2022_outside.csv")
 HOBO_23 <- read.csv("Data/FWC_HOBO_2023_outside.csv")
 HOBO_24 <- read.csv("Data/FWC_HOBO_2024_outside.csv")
+HOBO_25 <- read.csv("Data/FWC_HOBO_2025_outside.csv")
 
 
 
@@ -33,6 +35,7 @@ str(HOBO_21)
 str(HOBO_22)
 str(HOBO_23)
 str(HOBO_24)
+str(HOBO_25)
 
 
 #Remove junk columns
@@ -46,38 +49,74 @@ HOBO_23 <- HOBO_23[,-c(1,5:9)]
 HOBO_23 <- HOBO_23[,-c(4,5)]
 HOBO_24 <- HOBO_24[,-c(1,5:9)]
 HOBO_24 <- HOBO_24[,-c(4,5)]
+#Don't need any for 2025
 
 
-#Rename the columns
-HOBO_17 <- HOBO_17 %>% rename("Date_Time" = Date.Time..GMT.05.00, #this is GMT time
+#function to standardize time zones
+convert_to_gmt7 <- function(df, source_tz) {
+  df %>%
+    dplyr::mutate(
+      Date_Time = lubridate::parse_date_time(Date_Time, orders = "Y-m-d H:M"),
+      Date_Time = force_tz(Date_Time, tzone = source_tz),
+      Date_Time = with_tz(Date_Time, tzone = "Etc/GMT+7"),
+      Date_Time = format(Date_Time, "%Y-%m-%d %H:%M")
+    )
+}
+
+
+
+#Rename the columns - AND NEED TO STANDARDIZE THE TIMEZONES********************************************************************************************
+HOBO_17 <- HOBO_17 %>% rename("Date_Time" = Date.Time..GMT.05.00, 
                               "Temp" = Temp..Â.C..LGR.S.N..10234015..SEN.S.N..10234015.,
                               "Intensity_Lux" = Intensity..Lux..LGR.S.N..10234015..SEN.S.N..10234015.)
+HOBO_17 <- convert_to_gmt7(HOBO_17, "Etc/GMT+5")
 
 
-HOBO_18 <- HOBO_18 %>% rename("Date_Time" = Date.Time..GMT.07.00, #this is GMT time
+HOBO_18 <- HOBO_18 %>% rename("Date_Time" = Date.Time..GMT.07.00, 
                               "Temp" = Temp.C..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek..,
                               "Intensity_Lux" = Intensity..lum.ftå_..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek.Light..)
+HOBO_18 <- convert_to_gmt7(HOBO_18, "Etc/GMT+7")
 
 
-HOBO_19 <- HOBO_19 %>% rename("Date_Time" = Date.Time..GMT.07.00, #this is GMT time
+HOBO_19 <- HOBO_19 %>% rename("Date_Time" = Date.Time..GMT.07.00, 
                               "Temp" = Temp..Â.C..LGR.S.N..20300639..SEN.S.N..20300639.,
                               "Intensity_Lux" = Intensity..Lux..LGR.S.N..20300639..SEN.S.N..20300639.)
+HOBO_19 <- convert_to_gmt7(HOBO_19, "Etc/GMT+7")
 
 
-HOBO_21 <- HOBO_21 %>% rename("Date_Time" = Date.Time..GMT.05.00, #this is GMT time
+
+HOBO_21 <- HOBO_21 %>% rename("Date_Time" = Date.Time..GMT.05.00, 
                               "Temp" = Temp..Â.C..LGR.S.N..21054914..SEN.S.N..21054914.,
                               "Intensity_Lux" = Intensity..Lux..LGR.S.N..21054914..SEN.S.N..21054914.)
+HOBO_21 <- convert_to_gmt7(HOBO_21, "Etc/GMT+5")
 
 
-HOBO_22 <- HOBO_22 %>% rename("Date_Time" = X, #this is GMT time
+#################################################################################################################################################################
+
+HOBO_22 <- HOBO_22 %>% rename("Date_Time" = X, #This is GMT-3
                               "Temp" = X.1,
                               "Intensity_Lux" = X.2)
+# Clean off the weird :31AM / :31PM suffixes
+HOBO_22 <- HOBO_22 %>%
+  mutate(
+    Date_Time = str_replace(Date_Time, ":31PM", ":00"),
+    Date_Time = str_replace(Date_Time, ":31AM", ":00")
+  )
+
+HOBO_22 <- convert_to_gmt7(HOBO_22, "Etc/GMT+3")
 
 
-HOBO_23 <- HOBO_23 %>% rename("Date_Time" = Date.Time..GMT.03.00, #this is GMT time
+
+HOBO_23 <- HOBO_23 %>% rename("Date_Time" = Date.Time..GMT.03.00, 
                               "Temp" = Temp..Â.C..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek..,
                               "Intensity_Lux" = Intensity..Lux..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek.Light..)
 
+# Clean off the weird :35AM / :35PM suffixes
+HOBO_23 <- HOBO_23 %>%
+  mutate(
+    Date_Time = str_replace(Date_Time, ":35PM", ""),
+    Date_Time = str_replace(Date_Time, ":35AM", "")
+  )
 
 HOBO_23 <- HOBO_23 %>%
   mutate(Date_Time = str_replace(Date_Time, ":35PM", ""),
@@ -90,11 +129,14 @@ HOBO_23 <- HOBO_23[,-c(1,4)]
 
 HOBO_23 <- HOBO_23 %>% rename("Date_Time" = formatted_date)
 
+HOBO_23 <- convert_to_gmt7(HOBO_23, "Etc/GMT+3")
+
+
 
 
 str(HOBO_24)
 
-HOBO_24 <- HOBO_24 %>% rename("Date_Time" = Date.Time..GMT.03.00, #this is GMT time
+HOBO_24 <- HOBO_24 %>% rename("Date_Time" = Date.Time..GMT.03.00, 
                               "Temp" = Temp..Â.C..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek..,
                               "Intensity_Lux" = Intensity..Lux..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek.Light..)
 
@@ -105,12 +147,36 @@ HOBO_24 <- HOBO_24[,-c(1,4)]
 
 HOBO_24 <- HOBO_24 %>% rename("Date_Time" = formatted_date)
 
+HOBO_24 <- convert_to_gmt7(HOBO_24, "Etc/GMT+3")
+
+
+
+
+str(HOBO_25)
+
+HOBO_25 <- HOBO_25 %>% rename("Date_Time" = Date.Time..GMT.06.00, 
+                              "Temp" = Temp..Â.C..LGR.S.N..21976586..SEN.S.N..21976586.,
+                              "Intensity_Lux" = Intensity..Lux..LGR.S.N..21976586..SEN.S.N..21976586.)
+
+HOBO_25$parsed_date <- strptime(HOBO_25$Date_Time, format = "%m/%d/%Y %H:%M")
+HOBO_25$formatted_date <- format(HOBO_25$parsed_date, "%Y-%m-%d %H:%M")
+
+HOBO_25 <- HOBO_25[-c(2),-c(1,2,5)]
+
+HOBO_25 <- HOBO_25 %>% rename("Date_Time" = formatted_date)
+
+HOBO_25 <- convert_to_gmt7(HOBO_25, "Etc/GMT+6")
+
+
+str(HOBO_25)
 
 
 
 #Combine them all to look at the trends
-temp.dat <- rbind(HOBO_17, HOBO_18, HOBO_19, HOBO_21, HOBO_22, HOBO_23, HOBO_24)
+temp.dat <- rbind(HOBO_17, HOBO_18, HOBO_19, HOBO_21, HOBO_22, HOBO_23, HOBO_24, HOBO_25)
 #View(temp.dat)
+str(temp.dat)
+
 
 write.csv(temp.dat, "Newdata/HOBO Temp with times.csv")
 
@@ -208,13 +274,13 @@ ggsave(plot = Temp_data,
 
 # Clean up the climate data -----------------------------------------------
 
+#This covers all the way to Jan 2025
 climate_1 <- read.csv("Data/climate-daily.csv")
 climate_2 <- read.csv("Data/climate-daily (1).csv")
 climate_3 <- read.csv("Data/climate-daily (2).csv")
 climate_4 <- read.csv("Data/climate-daily (3).csv")
 climate_5 <- read.csv("Data/climate-daily (4).csv")
 climate_6 <- read.csv("Data/climate-daily (5).csv")
-
 
 
 
@@ -372,6 +438,7 @@ ggsave(plot = Temp_and_air,
 
 
 ### THIS IS OUT OF DATE BECAUSE I HAVEN'T ADDED 2024 DATA ###
+### But we decided not to use the hourly data ###
 
 
 
@@ -466,7 +533,7 @@ write.csv(climate_hourly, "Newdata/climate hourly.csv")
 # Clean up the discharge data -----------------------------------------------
 
 #I can't update the discharge data since it only goes through 2023. 
-#Thats okay cause we end up exluding it from the model so we can hindcast further back in history
+#That's okay cause we end up excluding it from the model so we can hindcast further back in history
 
 
 discharge <- read.csv("Data/daily_20240213T2226.csv")
