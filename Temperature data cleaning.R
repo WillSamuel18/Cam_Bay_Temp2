@@ -65,7 +65,7 @@ convert_to_gmt7 <- function(df, source_tz) {
 
 
 
-#Rename the columns - AND NEED TO STANDARDIZE THE TIMEZONES********************************************************************************************
+#Rename the columns and standardize the timezones
 HOBO_17 <- HOBO_17 %>% rename("Date_Time" = Date.Time..GMT.05.00, 
                               "Temp" = Temp..Â.C..LGR.S.N..10234015..SEN.S.N..10234015.,
                               "Intensity_Lux" = Intensity..Lux..LGR.S.N..10234015..SEN.S.N..10234015.)
@@ -91,17 +91,17 @@ HOBO_21 <- HOBO_21 %>% rename("Date_Time" = Date.Time..GMT.05.00,
 HOBO_21 <- convert_to_gmt7(HOBO_21, "Etc/GMT+5")
 
 
-#################################################################################################################################################################
 
 HOBO_22 <- HOBO_22 %>% rename("Date_Time" = X, #This is GMT-3
                               "Temp" = X.1,
                               "Intensity_Lux" = X.2)
-# Clean off the weird :31AM / :31PM suffixes
-HOBO_22 <- HOBO_22 %>%
-  mutate(
-    Date_Time = str_replace(Date_Time, ":31PM", ":00"),
-    Date_Time = str_replace(Date_Time, ":31AM", ":00")
-  )
+
+HOBO_22$parsed_date <- strptime(HOBO_22$Date_Time, format = "%m/%d/%Y %H:%M")
+HOBO_22$formatted_date <- format(HOBO_22$parsed_date, "%Y-%m-%d %H:%M")
+
+HOBO_22 <- HOBO_22[,-c(1,4)]
+
+HOBO_22 <- HOBO_22 %>% rename("Date_Time" = formatted_date)
 
 HOBO_22 <- convert_to_gmt7(HOBO_22, "Etc/GMT+3")
 
@@ -110,17 +110,6 @@ HOBO_22 <- convert_to_gmt7(HOBO_22, "Etc/GMT+3")
 HOBO_23 <- HOBO_23 %>% rename("Date_Time" = Date.Time..GMT.03.00, 
                               "Temp" = Temp..Â.C..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek..,
                               "Intensity_Lux" = Intensity..Lux..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek.Light..)
-
-# Clean off the weird :35AM / :35PM suffixes
-HOBO_23 <- HOBO_23 %>%
-  mutate(
-    Date_Time = str_replace(Date_Time, ":35PM", ""),
-    Date_Time = str_replace(Date_Time, ":35AM", "")
-  )
-
-HOBO_23 <- HOBO_23 %>%
-  mutate(Date_Time = str_replace(Date_Time, ":35PM", ""),
-         Date_Time = str_replace(Date_Time, ":35AM", ""))
 
 HOBO_23$parsed_date <- strptime(HOBO_23$Date_Time, format = "%d-%m-%y %H:%M")
 HOBO_23$formatted_date <- format(HOBO_23$parsed_date, "%Y-%m-%d %H:%M")
@@ -220,13 +209,13 @@ temp.dat <- temp.dat %>%
     temp.dat %>%
       group_by(Date) %>%
       slice_min(order_by = Temp, n = 1, with_ties = FALSE) %>%
-      select(Date, Min_Temp = Temp),
+      dplyr::select(Date, Min_Temp = Temp),
     by = "Date") %>%
   left_join(
     temp.dat %>%
       group_by(Date) %>%
       slice_max(order_by = Temp, n = 1, with_ties = FALSE) %>%
-      select(Date, Max_Temp = Temp),
+      dplyr::select(Date, Max_Temp = Temp),
     by = "Date")
 
 
