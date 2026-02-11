@@ -719,6 +719,6 @@ ggsave(plot = Temp_air_discharge,
 
 
 # Clean up the lake temperature data --------------------------------------
-
+#Inuhuktok_2024_SpringXXXXX is redundant with Inuhuktok_2023_Top, so we don't need to use it
 
 DO THISSS
