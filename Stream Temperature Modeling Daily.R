@@ -733,6 +733,14 @@ accuracy(list(m6.flex)) #0.791
 length(TEMP_flexible_avg)
 
 
+# Run the GLM model
+m6.flex2 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
+summary(m6.flex2)
+nagelkerke(m6.flex2) #
+accuracy(list(m6.flex2)) #
+
+
+
 
 #Calculate relative importance
 m6.flex_no_TEMP <- glm(Temp ~ TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
@@ -828,7 +836,7 @@ mod.names <- c("m3", "m4", "m4.5", "m5", "m6.3", "m6.4", "m6.5", "m6.6", "m6.7",
 aictab(cand.set = models, modnames = mod.names)
 #Model selection based on AICc:
   
-#K    AICc Delta_AICc AICcWt Cum.Wt      LL
+#K        AICc Delta_AICc AICcWt Cum.Wt      LL
 #m6.7    6 1127.25       0.00   0.99   0.99 -557.49
 #m6.6    6 1136.67       9.41   0.01   1.00 -562.19
 #m6.5    6 1153.12      25.87   0.00   1.00 -570.42
@@ -844,20 +852,62 @@ aictab(cand.set = models, modnames = mod.names)
 
 
 #K fold cross validtion (library boot)
-(cv.err.6 <- cv.glm(temp.dat, m4, K = 10)$delta)
+cv.glm(temp.dat, m3, K = 10)$delta
+#6.05% prediction error
+cv.glm(temp.dat, m4, K = 10)$delta
 #About 4.14% prediction error
 
 temp.dat_lag <- temp.dat_lag[!is.na(temp.dat_lag$TEMP_lag_24h), ]
-(cv.err.6_2 <- cv.glm(temp.dat_lag, m4.5, K = 10)$delta)
+cv.glm(temp.dat_lag, m4.5, K = 10)$delta
 #About 4.18% prediction error
 
-#temp.dat_3lag <- temp.dat_3lag[!is.na(temp.dat_3lag$TEMP_3day_avg), ]
-#(cv.err.6_3 <- cv.glm(temp.dat_3lag, m6.3, K = 10)$delta)
-#About 2.998% prediction error
+cv.glm(temp.dat_lag, m5, K = 10)$delta
+#About 3.38% prediction error
+
+temp.dat_3lag <- temp.dat_3lag[!is.na(temp.dat_3lag$TEMP_3day_avg), ]
+temp.dat_3lag <- temp.dat_3lag[!is.na(temp.dat_3lag$TEMP_lag_24h), ]
+cv.glm(temp.dat_3lag, m6.3, K = 10)$delta
+#About 2.85% prediction error
+
+
+temp.dat_4lag <- temp.dat_4lag[!is.na(temp.dat_4lag$TEMP_4day_avg), ]
+temp.dat_4lag <- temp.dat_4lag[!is.na(temp.dat_4lag$TEMP_lag_24h), ]
+cv.glm(temp.dat_4lag, m6.4, K = 10)$delta
+#About 2.58% prediction error
+
+
+temp.dat_5lag <- temp.dat_5lag[!is.na(temp.dat_5lag$TEMP_5day_avg), ]
+temp.dat_5lag <- temp.dat_5lag[!is.na(temp.dat_5lag$TEMP_lag_24h), ]
+cv.glm(temp.dat_5lag, m6.5, K = 10)$delta
+#About 2.46% prediction error
+
+temp.dat_6lag <- temp.dat_6lag[!is.na(temp.dat_6lag$TEMP_6day_avg), ]
+temp.dat_6lag <- temp.dat_6lag[!is.na(temp.dat_6lag$TEMP_lag_24h), ]
+cv.glm(temp.dat_6lag, m6.6, K = 10)$delta
+#About 2.37% prediction error
+
+temp.dat_7lag <- temp.dat_7lag[!is.na(temp.dat_7lag$TEMP_7day_avg), ]
+temp.dat_7lag <- temp.dat_7lag[!is.na(temp.dat_7lag$TEMP_lag_24h), ]
+cv.glm(temp.dat_7lag, m6.7, K = 10)$delta
+#About 2.33% prediction error
+
+
 
 temp.dat_flexlag <- temp.dat_flexlag[!is.na(temp.dat_flexlag$TEMP_flexible_avg), ]
 (cv.err.6_flex <- cv.glm(temp.dat_flexlag, m6.flex, K = 10)$delta)
 #About 2.56% prediction error
+
+#temp.dat_flexlag <- temp.dat_flexlag[!is.na(temp.dat_flexlag$TEMP_flexible_avg), ]
+(cv.err.6_flex <- cv.glm(temp.dat_flexlag, m6.flex2, K = 10)$delta)
+#About 2.58% prediction error
+
+
+
+
+
+
+
+
 
 
 #Predict with a GLM
@@ -866,6 +916,7 @@ head(preds)
 preds2 <- data.frame(predict(m4.5, newdata = temp.dat_lag, se.fit = TRUE))
 preds3 <- data.frame(predict(m6.3, newdata = temp.dat_3lag, se.fit = TRUE))
 preds4 <- data.frame(predict(m6.flex, newdata = temp.dat_flexlag, se.fit = TRUE))
+
 
 
 df <- m4$df.residual

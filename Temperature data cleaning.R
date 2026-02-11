@@ -14,7 +14,7 @@ rm(list=ls(all=TRUE)) # clear the working environment
 
 
 
-# Clean up the HOBO data --------------------------------------------------
+# Clean up the Stream HOBO data --------------------------------------------------
 
 #Each has the prior years data in it
 HOBO_17 <- read.csv("Data/FWC_HOBO_2017.csv")
@@ -716,3 +716,9 @@ ggsave(plot = Temp_air_discharge,
 
 
 
+
+
+# Clean up the lake temperature data --------------------------------------
+
+
+DO THISSS
