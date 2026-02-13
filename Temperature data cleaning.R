@@ -721,4 +721,202 @@ ggsave(plot = Temp_air_discharge,
 # Clean up the lake temperature data --------------------------------------
 #Inuhuktok_2024_SpringXXXXX is redundant with Inuhuktok_2023_Top, so we don't need to use it
 
-DO THISSS
+
+#Each has the current and following year's data in it. 
+LAKE_18 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2018.csv")
+LAKE_21 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2021_Bottom.csv")
+LAKE_22 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2022_Top.csv")
+LAKE_23 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2023_Top.csv")
+LAKE_24 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2024_Top.csv")
+
+
+
+str(LAKE_18)
+str(LAKE_21)
+str(LAKE_22)
+str(LAKE_23)
+str(LAKE_24)
+
+
+
+#Remove junk columns
+LAKE_18 <- LAKE_18[,-c(1)]
+
+LAKE_21 <- LAKE_21[,-c(1,3,4,8)]
+LAKE_22 <- LAKE_22[,-c(1,3,4,8)]
+LAKE_23 <- LAKE_23[,-c(1,3,4,8)]
+LAKE_24 <- LAKE_24[,-c(1,3,4,8)]
+
+
+
+#function to standardize time zones
+convert_to_gmt7 <- function(df, source_tz) {
+  df %>%
+    dplyr::mutate(
+      Date_Time = stringr::str_trim(Date_Time),
+      Date_Time = lubridate::parse_date_time(
+        Date_Time,
+        orders = c("Y-m-d H:M", "Y-m-d H:M:S", "m/d/Y H:M", "m/d/Y H:M:S", "d-m-y I:M:S p"),
+        tz = source_tz
+      ),
+      Date_Time = lubridate::with_tz(Date_Time, "Etc/GMT+7"),
+      Date_Time = format(Date_Time, "%Y-%m-%d %H:%M")
+    )
+}
+
+#{convert_to_gmt7 <- function(df, source_tz) {
+#  df %>%
+#    dplyr::mutate(
+#      Date_Time = lubridate::parse_date_time(Date_Time, orders = "Y-m-d H:M"),
+#      Date_Time = force_tz(Date_Time, tzone = source_tz),
+#      Date_Time = with_tz(Date_Time, tzone = "Etc/GMT+7"),
+#      Date_Time = format(Date_Time, "%Y-%m-%d %H:%M")
+#    )
+#}
+
+
+LAKE_18 <- LAKE_18 %>%
+  rename(
+    "Date_Time" = Date.time,
+    "Temp" = temp
+  ) %>%
+  mutate(
+    `DO_mgL` = NA_real_,
+    `DO_pct`     = NA_real_,
+    'Lake' = rep("Inuhuktok"),
+    Date_Time = lubridate::ymd_hms(Date_Time)
+  )
+#LAKE_18 <- convert_to_gmt7(LAKE_18, "Etc/GMT+XXX") I don't know what the time zone is so I won't change it
+
+
+LAKE_21 <- LAKE_21 %>% rename("Date_Time" = UTC_Date_._Time, 
+                              "Temp" = Temperature,
+                              "DO_mgL" = Dissolved.Oxygen,
+                              "DO_pct" = Dissolved.Oxygen.Saturation) %>% 
+                      mutate('Lake' = rep("Inuhuktok"))
+LAKE_21 <- convert_to_gmt7(LAKE_21, "UTC")
+
+
+LAKE_22 <- LAKE_22 %>% rename("Date_Time" = UTC_Date_._Time, 
+                              "Temp" = Temperature,
+                              "DO_mgL" = Dissolved.Oxygen,
+                              "DO_pct" = Dissolved.Oxygen.Saturation) %>% 
+                        mutate('Lake' = rep("Inuhuktok")) 
+LAKE_22 <- convert_to_gmt7(LAKE_22, "UTC")
+
+
+LAKE_23 <- LAKE_23 %>% rename("Date_Time" = UTC_Date_._Time, 
+                              "Temp" = Temperature,
+                              "DO_mgL" = Dissolved.Oxygen,
+                              "DO_pct" = Dissolved.Oxygen.Saturation) %>% 
+                        mutate('Lake' = rep("Inuhuktok"))
+LAKE_23 <- convert_to_gmt7(LAKE_23, "UTC")
+
+
+LAKE_24 <- LAKE_24 %>% rename("Date_Time" = UTC_Date_._Time, 
+                              "Temp" = Temperature,
+                              "DO_mgL" = Dissolved.Oxygen,
+                              "DO_pct" = Dissolved.Oxygen.Saturation) %>% 
+                        mutate('Lake' = rep("Inuhuktok"))
+LAKE_24 <- convert_to_gmt7(LAKE_24, "UTC")
+
+
+
+
+
+#Combine them all to look at the trends
+lake.dat <- rbind(LAKE_18, LAKE_21, LAKE_22, LAKE_23, LAKE_24)
+#View(temp.dat)
+str(lake.dat)
+
+
+write.csv(lake.dat, "Newdata/HOBO LAKE Temp with times.csv")
+
+
+lake.dat <- lake.dat %>%
+  mutate(
+    Date = as.Date(Date_Time),
+    Time = format(Date_Time, "%H:%M")
+  )
+
+
+lake.dat$Date <- as.Date(lake.dat$Date)
+lake.dat$Temp <- as.numeric(lake.dat$Temp)
+lake.dat$DO_mgL <- as.numeric(lake.dat$DO_mgL)
+lake.dat$DO_pct <- as.numeric(lake.dat$DO_pct)
+
+
+
+#temp.dat <- temp.dat[,-c(1)]#removing the time measurements, I can add these back in later if needed.
+str(lake.dat)
+
+
+# Compute daily min, max, mean temperature and mean intensity
+lake.dat <- lake.dat %>%
+  group_by(Date) %>%
+  summarise(
+    Temp = mean(Temp, na.rm = TRUE),
+    DO_mgL = mean(DO_mgL, na.rm = TRUE),
+    DO_pct = mean(DO_pct, na.rm = TRUE)) %>%
+  left_join(
+    lake.dat %>%
+      group_by(Date) %>%
+      slice_min(order_by = Temp, n = 1, with_ties = FALSE) %>%
+      dplyr::select(Date, Min_Temp = Temp),
+    by = "Date") %>%
+  left_join(
+    lake.dat %>%
+      group_by(Date) %>%
+      slice_max(order_by = Temp, n = 1, with_ties = FALSE) %>%
+      dplyr::select(Date, Max_Temp = Temp),
+    by = "Date")
+
+
+lake.dat <- lake.dat %>%
+  mutate(DO_mgL = ifelse(is.nan(DO_mgL), NA, DO_mgL),
+         DO_pct = ifelse(is.nan(DO_pct), NA, DO_pct))
+
+
+
+str(lake.dat)
+write.csv(temp.dat, "Newdata/HOBO LAKE Temp by day.csv")
+
+
+ggplot(lake.dat, aes(Date, Temp))+
+  geom_line(linewidth = 0.75)+
+  labs(x = "Date", y = "Temperature (C)")+
+  theme_cowplot()
+
+
+Date <- data.frame(Date = seq(as.Date("2018-01-01"), as.Date("2026-01-30"), by = "1 day"))
+
+lake.dat <- merge(Date, lake.dat, by = "Date", all = TRUE)
+
+
+write.csv(lake.dat, "Newdata/HOBO LAKE Temp full time period.csv")
+
+
+
+
+Temp_data <- ggplot(lake.dat, aes(Date, Temp))+
+  geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
+  geom_line(linewidth = 0.5)+
+  #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2024-12-31"), by = "1 year"),
+               date_labels = "%Y")+
+  labs(x = "Date", y = "Temperature (C)")+
+  theme_cowplot()
+Temp_data
+
+
+#ggsave(plot = Temp_data, 
+#       "Figures/Temp_data.jpeg", 
+#       width = 20, 
+#       height = 8,
+#       units = "cm",
+#       dpi = 300)
+
+
+
+
+
