@@ -16,6 +16,8 @@ library(rcompanion) #for pseudo R-squared
 library(boot) #For cross validation
 library(zoo) #For lag functions
 library(relaimpo) #for R2 decomposition
+library(MASS) #for backward selection
+
 
 
 
@@ -29,33 +31,31 @@ rm(list=ls(all=TRUE)) # clear the working environment
 
 # Quick data prep ---------------------------------------------------------
 
-Hobo.Temp <- fread("Newdata/HOBO Temp by day.csv")
+lake.dat <- fread("Newdata/HOBO LAKE Temp by day.csv")
 climate.daily <- fread("Newdata/climate.daily.csv")
-Discharge.daily <- fread("Newdata/Daily Discharge.csv")
 
-Hobo.Temp <- Hobo.Temp[,-c(1)]
+lake.dat <- lake.dat[,-c(1)]
 climate.daily <- climate.daily[,-c(1)]
-Discharge.daily <- Discharge.daily[,-c(1)]
 
-Hobo.Temp$Date <- as.Date(Hobo.Temp$Date)
+lake.dat$Date <- as.Date(lake.dat$Date)
 climate.daily$Date <- as.Date(climate.daily$Date)
 
-Discharge.daily <- Discharge.daily %>%
-  mutate(Date = mdy(Date) %>% format("%Y-%m-%d"))
 
-Discharge.daily$Date <- as.Date(Discharge.daily$Date)
-
-#The discharge has repeated dates, not sure why.... Going to remove it for now since we end up excluding it from our models anyways. 
-sum(duplicated(Discharge.daily$Date))
-options(max.print = 20000)
-dups <- duplicated(Discharge.daily$Date)
-dups
+#temp.dat <- merge(lake.dat, climate.daily, by = c("Date"), all.x = TRUE)
 
 
-#temp.dat <- merge(Hobo.Temp, Discharge.daily, by = c("Date"), all.x = TRUE)
-#temp.dat <- merge(temp.dat, climate.daily, by = c("Date"), all.x = TRUE)
-temp.dat <- merge(Hobo.Temp, climate.daily, by = c("Date"), all.x = TRUE)
-#temp.dat <- merge(temp.dat, Discharge.daily, by = c("Date"), all.x = TRUE)
+#Need to add 30 days of lag for modeling
+# Build a Date index that starts 31 days before the first lake date
+date0 <- min(lake.dat$Date, na.rm = TRUE) - 31L
+date1 <- max(lake.dat$Date, na.rm = TRUE)
+
+date_index <- data.table(Date = seq(date0, date1, by = "day"))
+
+# Join lake + climate onto the index (lake will be NA for the extra 31 days)
+temp.dat <- merge(date_index, lake.dat, by = "Date", all.x = TRUE)
+temp.dat <- merge(temp.dat, climate.daily, by = "Date", all.x = TRUE)
+
+
 
 
 temp.dat <- temp.dat %>% 
@@ -76,87 +76,17 @@ temp.dat <- temp.dat %>%
 View(temp.dat)
 
 #write.csv(temp.dat, "Newdata/Daily HOBO, climate, and discharge data.csv")
-write.csv(temp.dat, "Newdata/Daily HOBO and climate data.csv")
+write.csv(temp.dat, "Newdata/Daily HOBO LAKE and climate data.csv")
 
 
 
 
 
-
-# Melting Degree Day summary ----------------------------------------------
-
-#Melting Degree Days (MDD) defined as number of days above 0 degrees C
-
-#temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
-
-
-climate.daily <- fread("Newdata/climate.daily.csv")
-str(climate.daily)
-
-MDD <- climate.daily %>% 
-  rename("TEMP" = MEAN_TEMPERATURE) %>% 
-  mutate(#"Date" = as.Date(Date),
-    "Year" = lubridate::year(Date), 
-    "MDD" = ifelse(TEMP > 0, 1, 0),
-    "temp_present" = ifelse(is.na(TEMP), 0, 1)) %>% 
-  dplyr::select(Year, MDD, temp_present) %>% 
-  group_by(Year) %>% 
-  summarize(MDD = sum(MDD, na.rm = T),
-            "num_days" = sum(temp_present)) %>% 
-  mutate("MDD_percent" = (MDD/num_days)*100)
-MDD
-
-
-
-
-MDD_plot <- ggplot(MDD, aes(x = Year, y = MDD)) +
-  geom_bar(stat = "identity", fill = "red", col = "grey4") +  # Plot MDD_percent
-  geom_smooth(method = "lm", se = F, linewidth = 1.5, col = "black")+
-  labs(y = "Melting Degree Days") +
-  scale_fill_manual(values = c("red"))+
-  scale_x_continuous(breaks = seq(1925, 2025, by = 10)) + 
-  scale_y_continuous(expand = c(0,0))+ 
-  theme_cowplot()
-MDD_plot
-#Initially it looks like a pretty rapid warming trend, but this is mostly caused by missing data during the early years. I am replotting MDD as a percent of days that had data, see below
-
-ggsave(plot = MDD_plot, 
-       "Figures/MDD full time period.jpeg", 
-       width = 40, 
-       height = 10,
-       units = "cm",
-       dpi = 300)
-
-
-percent_plot <- ggplot(MDD, aes(x = Year)) +
-  geom_bar(aes(y = MDD_percent, fill = "MDD %",), stat = "identity", col = "grey4") + 
-  scale_fill_manual(values = c("lightblue")) + 
-  geom_point(aes(y = num_days/10, col = "Number of days with temperature data")) +
-  geom_smooth(aes(y = MDD_percent), method = "lm", se = FALSE, linewidth = 1.5, col = "black", #linetype = 2
-  ) + 
-  labs(y = "Melting Degree Days (%)", fill = "", color = "") +
-  scale_color_manual(values = c("darkred"), name = "") + 
-  scale_x_continuous(breaks = seq(1925, 2025, by = 10)) + 
-  scale_y_continuous(expand = c(0, 0), 
-                     sec.axis = sec_axis(~.*10, name = "Number of days with temperature data")) +   theme_cowplot() + 
-  theme(legend.position = c(0.65, 0.9),
-        legend.box = "horizontal",  
-        legend.spacing.x = unit(0.2, "lines"))
-percent_plot
-
-ggsave(plot = percent_plot, 
-       "Figures/MDD percent full time period.jpeg", 
-       width = 40, 
-       height = 10,
-       units = "cm",
-       dpi = 300)
 
 
 # Exploratory modeling -----------------------------------------------------
 
-#temp.dat <- fread("Newdata/Daily HOBO, climate, and discharge data.csv")
-temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
-
+temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
 
 
 ggplot(temp.dat, aes(x = TEMP, y = Temp)) +
@@ -165,13 +95,14 @@ ggplot(temp.dat, aes(x = TEMP, y = Temp)) +
   theme_cowplot()+
   labs(x = "Air Temp (\u00B0C)", y = "Water Temp (\u00B0C)")
 
+
 #Looks ok, let subset it to the summer season
 
 temp.dat <- temp.dat %>%
   # mutate(DOY = yday(Date)) %>% 
   #rename(TEMP = MEAN_TEMPERATURE) %>% 
   #filter(!is.na(TEMP) & !is.na(Temp) & !is.na(discharge)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-10", sep = "")), as.Date(paste(year(Date), "-10-10", sep = ""))))
 #filter(Temp > 0)
 
 
@@ -209,25 +140,17 @@ p2<-ggplot(temp.dat, aes(x = DOY, y = Temp, col = Date)) +
   labs(x = "DOY", y = "Water Temp (C)")
 p2
 
-p3<-ggplot(temp.dat, aes(x = discharge, y = Temp, col = Date)) +
-  scale_color_gradient(low = "red", high = "blue", ) +  
-  geom_point(alpha = 0.5) +
-  geom_smooth() +  
-  theme_cowplot()+
-  theme(legend.position = "bottom")+
-  labs(x = "Discharge (CMS)", y = "Water Temp (C)")
-p3
 
 panel <- p1+p2
 panel
 
 
-ggsave(plot = panel, 
-       "Figures/daily temp relationships no discharge.jpeg", 
-       width = 20, 
-       height = 10,
-       units = "cm",
-       dpi = 300)
+#ggsave(plot = panel, 
+#       "Figures/daily LAKE temp relationships no discharge.jpeg", 
+#       width = 20, 
+#       height = 10,
+#       units = "cm",
+#       dpi = 300)
 
 
 
@@ -247,14 +170,14 @@ ggsave(plot = panel,
 #GLM
 m3 <- glm(Temp ~ TEMP, data = temp.dat)
 summary(m3)
-nagelkerke(m3) #Nagelkerke  psuedo R2 is 0.506
-accuracy(list(m3)) #Efron psuedo R2 is 0.503
+nagelkerke(m3) #Nagelkerke  psuedo R2 is 0.444
+accuracy(list(m3)) #Efron psuedo R2 is 0.442
 
 
 m4 <- glm(Temp ~ TEMP + DOY, data = temp.dat)
 summary(m4)
-nagelkerke(m4) #Nagelkerke psuedo R2 is 0.666
-accuracy(list(m4)) #Efron psuedo R2 is 0.663
+nagelkerke(m4) #Nagelkerke psuedo R2 is 0.450
+accuracy(list(m4)) #Efron psuedo R2 is 0.447
 
 
 
@@ -269,22 +192,6 @@ accuracy(list(m4)) #Efron psuedo R2 is 0.663
 str(temp.dat)
 TEMP <- temp.dat %>% dplyr::select(Date, TEMP)
 TEMP$Date <- as.Date(TEMP$Date)
-
-
-# Create a function to apply a lag based on the Date
-#lag_function <- function(df) {
-# Create a lag column by matching the current Date with the previous day
-#  lagged_values <- sapply(df$Date, function(current_date) {
-#    previous_day <- current_date - 1
-#    lagged_value <- df$TEMP[df$Date == previous_day]
-#    if (length(lagged_value) > 0) {
-#      return(lagged_value)
-#    } else {
-#      return(NA)  # If no previous day's data, return NA
-#    }
-#  })
-#  return(lagged_values)
-#}
 
 
 # Create a lag function
@@ -327,15 +234,15 @@ str(temp.dat_lag)
 
 m4.5 <- glm(Temp ~ TEMP_lag_24h + DOY, data = temp.dat_lag)
 summary(m4.5)
-nagelkerke(m4.5) #Nagelkerke psuedo R2 is 0.81
-accuracy(list(m4.5)) #Efron psuedo R2 is 0.66
+nagelkerke(m4.5) #Nagelkerke psuedo R2 is 0.664. When restricted to summer its 0.79.
+accuracy(list(m4.5)) #Efron psuedo R2 is 0.453. When restricted to summer its 0.614.
 
 
 
 m5 <- glm(Temp ~ TEMP + TEMP_lag_24h + DOY, data = temp.dat_lag)
 summary(m5)
-nagelkerke(m5) #Nagelkerke psuedo R2 is 0.85
-accuracy(list(m5)) #Efron psuedo R2 is 0.73
+nagelkerke(m5) #Nagelkerke psuedo R2 is 0.666. When restricted to summer its 0.803.
+accuracy(list(m5)) #Efron psuedo R2 is 0.456. When restricted to summer its 0.634.
 ### Including both air temp (TEMP) and a 1 day lagged air temp seemed to help ###
 
 
@@ -344,8 +251,7 @@ accuracy(list(m5)) #Efron psuedo R2 is 0.73
 
 
 
-##Calculate a 3 day moving average (2 day moving averge is too closely correlated with other predictors)
-#The "if(FALSE)" part render this function intert for the time being, hashed it out
+##Calculate a 3 day moving average (2 day moving average is too closely correlated with other predictors)
 if (FALSE) {
   
   moving_average_3days <- function(df) {
@@ -397,239 +303,11 @@ temp.dat_3lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_3day_avg)
 str(temp.dat_3lag)
 
 # Run the GLM model
-m6.3 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_3day_avg + DOY, data = temp.dat_3lag)
+m6.3 <- glm(Temp ~ TEMP + TEMP_3day_avg + DOY, data = temp.dat_3lag) #TEMP_lag_24h +
 summary(m6.3)
-nagelkerke(m6.3) # Nagelkerke pseudo R2 0.872
-accuracy(list(m6.3)) # Efron pseudo R2 0.77
-
-
-
-#4 day moving average
-if (FALSE) { 
-  moving_average_4days <- function(df) {
-    # Create a vector to store the moving averages
-    moving_avg_values <- sapply(df$Date, function(current_date) {
-      # Get the previous three days
-      previous_day_1 <- current_date - 1
-      previous_day_2 <- current_date - 2
-      previous_day_3 <- current_date - 3
-      
-      # Find the current day's temperature and the temperatures of the previous three days
-      current_value <- df$TEMP[df$Date == current_date]
-      previous_value_1 <- df$TEMP[df$Date == previous_day_1]
-      previous_value_2 <- df$TEMP[df$Date == previous_day_2]
-      previous_value_3 <- df$TEMP[df$Date == previous_day_3]
-      
-      # If we have the current and all three previous day's values, calculate the average
-      if (length(current_value) > 0 && length(previous_value_1) > 0 && 
-          length(previous_value_2) > 0 && length(previous_value_3) > 0) {
-        return(mean(c(current_value, previous_value_1, previous_value_2, previous_value_3)))
-      } else {
-        return(NA)  # If any value is missing, return NA
-      }
-    })
-    
-    return(moving_avg_values)
-  }
-}
-
-moving_average_4days <- function(df) {
-  df <- df[order(df$Date), ]   # ensure sorted by date
-  n  <- nrow(df)
-  out <- rep(NA_real_, n)
-  for (i in 4:n) {
-    out[i] <- mean(df$TEMP[(i-3):i], na.rm = FALSE)
-  }
-  out
-}
-
-
-TEMP_4day_avg <- moving_average_4days(temp.dat)
-
-temp.dat_4lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_4day_avg)
-
-# Remove rows with NA in TEMP_4day_avg and TEMP_lag_24h (if needed)
-# temp.dat_4lag <- temp.dat_4lag[!is.na(temp.dat_4lag$TEMP_4day_avg) & !is.na(temp.dat_4lag$TEMP_lag_24h), ]
-
-# Run the GLM model
-m6.4 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_4day_avg + DOY, data = temp.dat_4lag)
-summary(m6.4)
-nagelkerke(m6.4) # Nagelkerke pseudo R2 0.886
-accuracy(list(m6.4)) # Efron pseudo R2 0.791
-
-
-
-
-# 5 day moving average
-if (FALSE) {
-  moving_average_5days <- function(df) {
-    moving_avg_values <- sapply(df$Date, function(current_date) {
-      # Get the previous four days
-      previous_day_1 <- current_date - 1
-      previous_day_2 <- current_date - 2
-      previous_day_3 <- current_date - 3
-      previous_day_4 <- current_date - 4
-      
-      # Find the current day's temperature and the temperatures of the previous four days
-      current_value <- df$TEMP[df$Date == current_date]
-      previous_value_1 <- df$TEMP[df$Date == previous_day_1]
-      previous_value_2 <- df$TEMP[df$Date == previous_day_2]
-      previous_value_3 <- df$TEMP[df$Date == previous_day_3]
-      previous_value_4 <- df$TEMP[df$Date == previous_day_4]
-      
-      # If we have the current and all four previous day's values, calculate the average
-      if (length(current_value) > 0 && length(previous_value_1) > 0 && 
-          length(previous_value_2) > 0 && length(previous_value_3) > 0 && length(previous_value_4) > 0) {
-        return(mean(c(current_value, previous_value_1, previous_value_2, previous_value_3, previous_value_4)))
-      } else {
-        return(NA)  # If any value is missing, return NA
-      }
-    })
-    
-    return(moving_avg_values)
-  }
-}
-
-moving_average_5days <- function(df) {
-  df <- df[order(df$Date), ]   # ensure sorted by date
-  n  <- nrow(df)
-  out <- rep(NA_real_, n)
-  for (i in 5:n) {
-    out[i] <- mean(df$TEMP[(i-4):i], na.rm = FALSE)
-  }
-  out
-}
-
-
-TEMP_5day_avg <- moving_average_5days(temp.dat)
-temp.dat_5lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_5day_avg)
-
-# Run the GLM model for 5-day moving average
-m6.5 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_5day_avg + DOY, data = temp.dat_5lag)
-summary(m6.5)
-nagelkerke(m6.5) # Nagelkerke pseudo R2 0.895
-accuracy(list(m6.5)) # Efron pseudo R2 0.803
-
-
-# 6 day moving average
-if (FALSE) {
-  moving_average_6days <- function(df) {
-    moving_avg_values <- sapply(df$Date, function(current_date) {
-      # Get the previous five days
-      previous_day_1 <- current_date - 1
-      previous_day_2 <- current_date - 2
-      previous_day_3 <- current_date - 3
-      previous_day_4 <- current_date - 4
-      previous_day_5 <- current_date - 5
-      
-      # Find the current day's temperature and the temperatures of the previous five days
-      current_value <- df$TEMP[df$Date == current_date]
-      previous_value_1 <- df$TEMP[df$Date == previous_day_1]
-      previous_value_2 <- df$TEMP[df$Date == previous_day_2]
-      previous_value_3 <- df$TEMP[df$Date == previous_day_3]
-      previous_value_4 <- df$TEMP[df$Date == previous_day_4]
-      previous_value_5 <- df$TEMP[df$Date == previous_day_5]
-      
-      # If we have the current and all five previous day's values, calculate the average
-      if (length(current_value) > 0 && length(previous_value_1) > 0 && 
-          length(previous_value_2) > 0 && length(previous_value_3) > 0 && 
-          length(previous_value_4) > 0 && length(previous_value_5) > 0) {
-        return(mean(c(current_value, previous_value_1, previous_value_2, previous_value_3, previous_value_4, previous_value_5)))
-      } else {
-        return(NA)  # If any value is missing, return NA
-      }
-    })
-    
-    return(moving_avg_values)
-  }
-}
-
-moving_average_6days <- function(df) {
-  df <- df[order(df$Date), ]   # ensure sorted by date
-  n  <- nrow(df)
-  out <- rep(NA_real_, n)
-  for (i in 6:n) {
-    out[i] <- mean(df$TEMP[(i-5):i], na.rm = FALSE)
-  }
-  out
-}
-
-TEMP_6day_avg <- moving_average_6days(temp.dat)
-temp.dat_6lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_6day_avg)
-
-# Run the GLM model for 6-day moving average
-m6.6 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_6day_avg + DOY, data = temp.dat_6lag)
-summary(m6.6)
-nagelkerke(m6.6) # Nagelkerke pseudo R2 0.901
-accuracy(list(m6.6)) # Efron pseudo R2 0.812
-
-
-# 7 day moving average
-if(FALSE) {
-  moving_average_7days <- function(df) { 
-    # Convert the Date column to Date type if needed
-    df$Date <- as.Date(df$Date)
-    
-    # Create a vector to store moving averages
-    moving_avg_values <- sapply(df$Date, function(current_date) {
-      # Get the previous six days
-      previous_day_1 <- current_date - 1
-      previous_day_2 <- current_date - 2
-      previous_day_3 <- current_date - 3
-      previous_day_4 <- current_date - 4
-      previous_day_5 <- current_date - 5
-      previous_day_6 <- current_date - 6
-      
-      # Find the current day's temperature and the temperatures of the previous six days
-      current_value <- df$TEMP[df$Date == current_date]
-      previous_value_1 <- df$TEMP[df$Date == previous_day_1]
-      previous_value_2 <- df$TEMP[df$Date == previous_day_2]
-      previous_value_3 <- df$TEMP[df$Date == previous_day_3]
-      previous_value_4 <- df$TEMP[df$Date == previous_day_4]
-      previous_value_5 <- df$TEMP[df$Date == previous_day_5]
-      previous_value_6 <- df$TEMP[df$Date == previous_day_6]
-      
-      # If we have the current and all six previous day's values, calculate the average
-      if (length(current_value) > 0 && length(previous_value_1) > 0 && 
-          length(previous_value_2) > 0 && length(previous_value_3) > 0 && 
-          length(previous_value_4) > 0 && length(previous_value_5) > 0 && 
-          length(previous_value_6) > 0) {
-        return(mean(c(current_value, previous_value_1, previous_value_2, previous_value_3, 
-                      previous_value_4, previous_value_5, previous_value_6), na.rm = TRUE))
-      } else {
-        return(NA)  # If any value is missing, return NA
-      }
-    })
-    
-    return(moving_avg_values)
-  }
-}
-
-moving_average_7days <- function(df) {
-  df <- df[order(df$Date), ]    # ensure sorted
-  n  <- nrow(df)
-  out <- rep(NA_real_, n)
-  
-  for (i in 7:n) {
-    out[i] <- mean(df$TEMP[(i-6):i], na.rm = FALSE)
-  }
-  
-  out
-}
-
-TEMP_7day_avg <- moving_average_7days(temp.dat)
-temp.dat_7lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_7day_avg)
-
-#I haven't created this function yet, its a few lines below
-##temp.dat_flexlag <- temp.dat_flexlag[!is.na(temp.dat_flexlag$TEMP_7day_avg), ]
-
-
-# Run the GLM model for 7-day moving average
-m6.7 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_7day_avg + DOY, data = temp.dat_7lag)
-summary(m6.7)
-nagelkerke(m6.7) # Nagelkerke pseudo R2 0.905
-accuracy(list(m6.7)) # Efron pseudo R2 0.815
-
+nagelkerke(m6.3) # Nagelkerke pseudo R2 0.469. When restricted to summer its 0.64
+accuracy(list(m6.3)) # Efron pseudo R2 0.462. When restricted to summer its 0.63
+#Overall the 3 day lag is more predictive
 
 
 
@@ -659,7 +337,7 @@ if(FALSE) {
   }
 }
 
-moving_average_flexible <- function(df) {
+moving_average_flexible_7day <- function(df) {
   # Ensure correct types and ordering
   df <- df[order(df$Date), ]
   df$Date <- as.Date(df$Date)
@@ -696,7 +374,7 @@ moving_average_flexible <- function(df) {
 
 
 # Apply the function to get the flexible moving average
-TEMP_flexible_avg <- moving_average_flexible(temp.dat)
+TEMP_flexible_avg7 <- moving_average_flexible_7day(temp.dat)
 
 # Add the flexible moving average column to the data frame
 #TEMP_lag_24h <- data.frame(TEMP_lag_24h$TEMP_lag_24h)
@@ -714,73 +392,288 @@ TEMP_lag_24h <- data.frame(
   TEMP_lag_24h = TEMP_lag_24h$TEMP_lag_24h
 )
 
-TEMP_flexible_avg <- data.frame(
+TEMP_3day_avg <- data.frame(
   Date = temp.dat$Date,
-  TEMP_flexible_avg = TEMP_flexible_avg$TEMP_flexible_avg
+  TEMP_3day_avg = temp.dat_3lag$TEMP_3day_avg
+)
+
+TEMP_flexible_avg7 <- data.frame(
+  Date = temp.dat$Date,
+  TEMP_flexible_avg7 = TEMP_flexible_avg7$TEMP_flexible_avg
 )
 
 temp.dat_flexlag <- temp.dat %>%
-  merge(TEMP_lag_24h, by = "Date", all.x = TRUE) %>%
-  merge(TEMP_flexible_avg, by = "Date", all.x = TRUE)
+  merge(TEMP_lag_24h, by = "Date", all.x = TRUE) %>%  
+  merge(TEMP_3day_avg, by = "Date", all.x = TRUE) %>%
+  merge(TEMP_flexible_avg7, by = "Date", all.x = TRUE)
 
 
 # Run the GLM model
-m6.flex <- glm(Temp ~ TEMP + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
-summary(m6.flex)
-nagelkerke(m6.flex) #0.884
-accuracy(list(m6.flex)) #0.791
+m6.flex7 <- glm(Temp ~ TEMP + TEMP_flexible_avg7 + DOY, data = temp.dat_flexlag)
+summary(m6.flex7)
+nagelkerke(m6.flex7) #0.681. When restricted to summer its 0.859.
+accuracy(list(m6.flex7)) #0.480. When restricted to summer its 0.739.
+#The 7 day lag is stil more predictive
+
 
 
 length(TEMP_flexible_avg)
 
 
 # Run the GLM model
-m6.flex2 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
-summary(m6.flex2)
-nagelkerke(m6.flex2) #
-accuracy(list(m6.flex2)) #
+#m6.flex2 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
+#summary(m6.flex2)
+#nagelkerke(m6.flex2) #
+#accuracy(list(m6.flex2)) #
 
 
 
 
-#Calculate relative importance
-m6.flex_no_TEMP <- glm(Temp ~ TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
-m6.flex_no_TEMP_flexible_avg <- glm(Temp ~ TEMP + DOY, data = temp.dat_flexlag)
-m6.flex_no_DOY <- glm(Temp ~ TEMP + TEMP_flexible_avg, data = temp.dat_flexlag)
-
-rsq_manual <- function(model) {
-  y    <- model$y                # response used in the fit (after NA removal)
-  yhat <- model$fitted.values    # fitted values from the same rows
-  1 - sum((y - yhat)^2) / sum((y - mean(y))^2)
+# Flexible moving average: try 10-day down to 2-day 
+moving_average_flexible_10day <- function(df) {
+  df <- df[order(df$Date), ]
+  df$Date <- as.Date(df$Date)
+  df$TEMP <- as.numeric(df$TEMP)
+  
+  moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
+    current_date <- df$Date[i]
+    
+    # Try windows from 10 down to 2
+    for (window in 10:2) {
+      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
+      temp_values <- df$TEMP[df$Date %in% previous_days]
+      
+      if (length(temp_values) == window) {
+        return(mean(temp_values))
+      }
+    }
+    NA_real_
+  })
+  
+  df$TEMP_flexible_avg10 <- moving_avg_values
+  df
 }
 
+# Compute the 10-day-flex column off temp.dat (or temp.dat_flexlag if you prefer)
+tmp10 <- moving_average_flexible_10day(temp.dat)
 
-rsq_manual(m6.flex) #.791                          # Full model R²
-rsq_manual(m6.flex_no_TEMP) #0.740                  # R² without TEMP
-rsq_manual(m6.flex_no_TEMP_flexible_avg) #0.663     # R² without TEMP_flexible_avg
-rsq_manual(m6.flex_no_DOY) #0.639
-0.791-0.74 #0.051
-0.791-0.663 #0.128
-0.791-0.639 #0.152
+TEMP_flexible_avg10 <- data.frame(
+  Date = tmp10$Date,
+  TEMP_flexible_avg10 = tmp10$TEMP_flexible_avg10
+)
+
+# Add it onto your existing dataset (temp.dat_flexlag) by Date
+temp.dat_flexlag <- temp.dat_flexlag %>%
+  merge(TEMP_flexible_avg10, by = "Date", all.x = TRUE)
+
+# Run model using the new 10-day-flex predictor
+m6.flex10 <- glm(Temp ~ TEMP + TEMP_flexible_avg10 + DOY, data = temp.dat_flexlag)
+summary(m6.flex10)
+nagelkerke(m6.flex10) #0.687. When restricted to summer its 0.875
+accuracy(list(m6.flex10)) #0.49. When restricted to summer its 0.767
+
+
+
+
+
+
+
+
+# Flexible moving average: try 15-day down to 2-day 
+moving_average_flexible_15day <- function(df) {
+  df <- df[order(df$Date), ]
+  df$Date <- as.Date(df$Date)
+  df$TEMP <- as.numeric(df$TEMP)
+  
+  moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
+    current_date <- df$Date[i]
+    
+    # Try windows from 10 down to 2
+    for (window in 15:2) {
+      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
+      temp_values <- df$TEMP[df$Date %in% previous_days]
+      
+      if (length(temp_values) == window) {
+        return(mean(temp_values))
+      }
+    }
+    NA_real_
+  })
+  
+  df$TEMP_flexible_avg15 <- moving_avg_values
+  df
+}
+
+tmp15 <- moving_average_flexible_15day(temp.dat)
+
+TEMP_flexible_avg15 <- data.frame(
+  Date = tmp15$Date,
+  TEMP_flexible_avg15 = tmp15$TEMP_flexible_avg15
+)
+
+# Add it onto your existing dataset (temp.dat_flexlag) by Date
+temp.dat_flexlag <- temp.dat_flexlag %>%
+  merge(TEMP_flexible_avg15, by = "Date", all.x = TRUE)
+
+# Run model using the new 15-day-flex predictor
+m6.flex15 <- glm(Temp ~ TEMP + TEMP_flexible_avg15 + DOY, data = temp.dat_flexlag)
+summary(m6.flex15)
+nagelkerke(m6.flex15) #0.884
+accuracy(list(m6.flex15)) #0.783
+
+
+
+
+
+
+# Flexible moving average: try 20-day down to 2-day 
+moving_average_flexible_20day <- function(df) {
+  df <- df[order(df$Date), ]
+  df$Date <- as.Date(df$Date)
+  df$TEMP <- as.numeric(df$TEMP)
+  
+  moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
+    current_date <- df$Date[i]
+    
+    for (window in 20:2) {
+      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
+      temp_values <- df$TEMP[df$Date %in% previous_days]
+      
+      if (length(temp_values) == window) {
+        return(mean(temp_values))
+      }
+    }
+    NA_real_
+  })
+  
+  df$TEMP_flexible_avg20 <- moving_avg_values
+  df
+}
+
+tmp20 <- moving_average_flexible_20day(temp.dat)
+
+TEMP_flexible_avg20 <- data.frame(
+  Date = tmp20$Date,
+  TEMP_flexible_avg20 = tmp20$TEMP_flexible_avg20
+)
+
+temp.dat_flexlag <- temp.dat_flexlag %>%
+  merge(TEMP_flexible_avg20, by = "Date", all.x = TRUE)
+
+m6.flex20 <- glm(Temp ~ TEMP + TEMP_flexible_avg20 + DOY, data = temp.dat_flexlag)
+summary(m6.flex20)
+nagelkerke(m6.flex20) #0.700. When restricted to summer its 0.886
+accuracy(list(m6.flex20)) #0.512. When restricted to summer its 0.787
+
+
+
+
+
+
+
+# Flexible moving average: try 30-day down to 2-day 
+moving_average_flexible_30day <- function(df) {
+  df <- df[order(df$Date), ]
+  df$Date <- as.Date(df$Date)
+  df$TEMP <- as.numeric(df$TEMP)
+  
+  moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
+    current_date <- df$Date[i]
+    
+    for (window in 30:2) {
+      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
+      temp_values <- df$TEMP[df$Date %in% previous_days]
+      
+      if (length(temp_values) == window) {
+        return(mean(temp_values))
+      }
+    }
+    NA_real_
+  })
+  
+  df$TEMP_flexible_avg30 <- moving_avg_values
+  df
+}
+
+tmp30 <- moving_average_flexible_30day(temp.dat)
+
+TEMP_flexible_avg30 <- data.frame(
+  Date = tmp30$Date,
+  TEMP_flexible_avg30 = tmp30$TEMP_flexible_avg30
+)
+
+temp.dat_flexlag <- temp.dat_flexlag %>%
+  merge(TEMP_flexible_avg30, by = "Date", all.x = TRUE)
+
+m6.flex30 <- glm(Temp ~ TEMP + TEMP_flexible_avg30 + DOY, data = temp.dat_flexlag)
+summary(m6.flex30)
+nagelkerke(m6.flex30) #0.707. When restricted to summer its 0.882.
+accuracy(list(m6.flex30)) #0.523. When restricted to summer its 0.780
+
+
+
+
+
+
+#Evaluate a model with all the predictors
+m6.flexALL <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_3day_avg + TEMP_flexible_avg7 + 
+                   TEMP_flexible_avg10 + TEMP_flexible_avg15 + TEMP_flexible_avg20 + 
+                   TEMP_flexible_avg30 + DOY, data = temp.dat_flexlag)
+summary(m6.flexALL)
+nagelkerke(m6.flexALL) #0.712. When restricted to summer its 0.889
+accuracy(list(m6.flexALL)) #0.529. When restricted to summer its 0.791
+
+
+
+#Backward selection using AIC
+vars <- c("Temp","TEMP","TEMP_lag_24h","TEMP_3day_avg",
+          "TEMP_flexible_avg7","TEMP_flexible_avg10","TEMP_flexible_avg15",
+          "TEMP_flexible_avg20","TEMP_flexible_avg30","DOY")
+
+datAIC <- temp.dat_flexlag %>%
+  dplyr::select(all_of(vars)) %>%
+  tidyr::drop_na()
+
+m6.full <- glm(
+  Temp ~ TEMP + TEMP_lag_24h + TEMP_3day_avg + TEMP_flexible_avg7 +
+    TEMP_flexible_avg10 + TEMP_flexible_avg15 + TEMP_flexible_avg20 +
+    TEMP_flexible_avg30 + DOY,
+  data = datAIC
+)
+
+m6.backward <- stepAIC(m6.full, direction = "backward", trace = TRUE)
+summary(m6.backward)
+AIC(m6.full, m6.backward)
+
+
+#Final selected model via backwards selection (For the full year timeframe)
+m6.flexALL <- glm(Temp ~ TEMP_flexible_avg15 + 
+                    TEMP_flexible_avg30 + DOY, data = temp.dat_flexlag)
+summary(m6.flexALL)
+nagelkerke(m6.flexALL) #0.711
+accuracy(list(m6.flexALL)) #0.528
+
+
+
+#Final selected model via backwards selection (For the summer restricted timeframe)
+m6.flexALL <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_flexible_avg10 + 
+                    TEMP_flexible_avg20 + DOY, data = temp.dat_flexlag)
+summary(m6.flexALL)
+nagelkerke(m6.flexALL) #0.887
+accuracy(list(m6.flexALL)) #0.790
+
+
+
+
 
 
 
 
 # Perform R² decomposition using the LMG method
-relative_importance <- calc.relimp(m6.flex, type = "lmg", rela = TRUE)
+relative_importance <- calc.relimp(m6.flexALL, type = "lmg", rela = TRUE)
 print(relative_importance)
 #Relative importance % (lmg)
-#TEMP              0.3968132
-#TEMP_flexible_avg 0.4832193
-#DOY               0.1199675
 
-relative_importance <- calc.relimp(m6.7, type = "lmg", rela = TRUE)
-print(relative_importance)
-#Relative importance % (lmg)
-#TEMP          0.2672313
-#TEMP_lag_24h  0.2483594
-#TEMP_7day_avg 0.3712214
-#DOY           0.1131879
 
 
 
@@ -801,7 +694,9 @@ VIF<-function(X) {
 
 
 Data_for_VIF <- temp.dat_flexlag  %>% 
-  dplyr::select(TEMP, TEMP_lag_24h, TEMP_flexible_avg, DOY)
+  dplyr::select(TEMP, TEMP_lag_24h, TEMP_3day_avg, TEMP_flexible_avg7, 
+                TEMP_flexible_avg10, TEMP_flexible_avg15, TEMP_flexible_avg20, 
+                TEMP_flexible_avg30, DOY)
 
 Data_for_VIF <- Data_for_VIF %>% 
   mutate(across(everything(), as.numeric)) %>% 
@@ -811,20 +706,29 @@ Data_for_VIF <- Data_for_VIF %>%
 postVIF <- VIF(Data_for_VIF)
 postVIF
 #VIF
-#TEMP              4.451566
-#TEMP_lag_24h      5.921449
-#TEMP_flexible_avg 4.817863
-#DOY               1.206943
+#TEMP                 19.197021
+#TEMP_lag_24h         39.842216
+#TEMP_3day_avg       106.669563
+#TEMP_flexible_avg7  160.467923
+#TEMP_flexible_avg10 299.706865
+#TEMP_flexible_avg15 420.742242
+#TEMP_flexible_avg20 531.455956
+#TEMP_flexible_avg30 208.391185
+#DOY                   1.653088
 
-#looks good, there is a little multi-colinearity with the 24 hr lag, but that is to be expected
+#LOTS of multi-colinearity with this lake dataset, we will need to whittle down and only use 1 or 2. 
 
 
 
-#No longer including discharge....
-#m5 <- glm(Temp ~ TEMP + DOY + discharge, data = temp.dat)
-#summary(m5)
-#nagelkerke(m5) #Nagelkerke psuedo R2 is _____
-#accuracy(list(m5)) #Efron psuedo R2 is _____
+#stopping point on 2/13/2026 ########################################################################################################
+
+
+
+
+
+
+
+
 
 
 
