@@ -723,29 +723,28 @@ ggsave(plot = Temp_air_discharge,
 
 
 #Each has the current and following year's data in it. 
-LAKE_18 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2018.csv")
-LAKE_21 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2021_Bottom.csv")
-LAKE_22 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2022_Top.csv")
-LAKE_23 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2023_Top.csv")
-LAKE_24 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2024_Top.csv")
+Inuhuktok_18 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2018.csv")
+Inuhuktok_21 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2021_Bottom.csv")
+Inuhuktok_22 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2022_Top.csv")
+Inuhuktok_23 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2023_Top.csv")
+Inuhuktok_24 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2024_Top.csv")
 
 
 
-str(LAKE_18)
-str(LAKE_21)
-str(LAKE_22)
-str(LAKE_23)
-str(LAKE_24)
+str(Inuhuktok_18)
+str(Inuhuktok_21)
+str(Inuhuktok_22)
+str(Inuhuktok_23)
+str(Inuhuktok_24)
 
 
 
 #Remove junk columns
-LAKE_18 <- LAKE_18[,-c(1)]
-
-LAKE_21 <- LAKE_21[,-c(1,3,4,8)]
-LAKE_22 <- LAKE_22[,-c(1,3,4,8)]
-LAKE_23 <- LAKE_23[,-c(1,3,4,8)]
-LAKE_24 <- LAKE_24[,-c(1,3,4,8)]
+Inuhuktok_18 <- Inuhuktok_18[,-c(1)]
+Inuhuktok_21 <- Inuhuktok_21[,-c(1,3,4,8)]
+Inuhuktok_22 <- Inuhuktok_22[,-c(1,3,4,8)]
+Inuhuktok_23 <- Inuhuktok_23[,-c(1,3,4,8)]
+Inuhuktok_24 <- Inuhuktok_24[,-c(1,3,4,8)]
 
 
 
@@ -775,7 +774,7 @@ convert_to_gmt7 <- function(df, source_tz) {
 #}
 
 
-LAKE_18 <- LAKE_18 %>%
+Inuhuktok_18 <- Inuhuktok_18 %>%
   rename(
     "Date_Time" = Date.time,
     "Temp" = temp
@@ -789,43 +788,43 @@ LAKE_18 <- LAKE_18 %>%
 #LAKE_18 <- convert_to_gmt7(LAKE_18, "Etc/GMT+XXX") I don't know what the time zone is so I won't change it
 
 
-LAKE_21 <- LAKE_21 %>% rename("Date_Time" = UTC_Date_._Time, 
+Inuhuktok_21 <- Inuhuktok_21 %>% rename("Date_Time" = UTC_Date_._Time, 
                               "Temp" = Temperature,
                               "DO_mgL" = Dissolved.Oxygen,
                               "DO_pct" = Dissolved.Oxygen.Saturation) %>% 
                       mutate('Lake' = rep("Inuhuktok"))
-LAKE_21 <- convert_to_gmt7(LAKE_21, "UTC")
+Inuhuktok_21 <- convert_to_gmt7(Inuhuktok_21, "UTC")
 
 
-LAKE_22 <- LAKE_22 %>% rename("Date_Time" = UTC_Date_._Time, 
+Inuhuktok_22 <- Inuhuktok_22 %>% rename("Date_Time" = UTC_Date_._Time, 
                               "Temp" = Temperature,
                               "DO_mgL" = Dissolved.Oxygen,
                               "DO_pct" = Dissolved.Oxygen.Saturation) %>% 
                         mutate('Lake' = rep("Inuhuktok")) 
-LAKE_22 <- convert_to_gmt7(LAKE_22, "UTC")
+Inuhuktok_22 <- convert_to_gmt7(Inuhuktok_22, "UTC")
 
 
-LAKE_23 <- LAKE_23 %>% rename("Date_Time" = UTC_Date_._Time, 
+Inuhuktok_23 <- Inuhuktok_23 %>% rename("Date_Time" = UTC_Date_._Time, 
                               "Temp" = Temperature,
                               "DO_mgL" = Dissolved.Oxygen,
                               "DO_pct" = Dissolved.Oxygen.Saturation) %>% 
                         mutate('Lake' = rep("Inuhuktok"))
-LAKE_23 <- convert_to_gmt7(LAKE_23, "UTC")
+Inuhuktok_23 <- convert_to_gmt7(Inuhuktok_23, "UTC")
 
 
-LAKE_24 <- LAKE_24 %>% rename("Date_Time" = UTC_Date_._Time, 
+Inuhuktok_24 <- Inuhuktok_24 %>% rename("Date_Time" = UTC_Date_._Time, 
                               "Temp" = Temperature,
                               "DO_mgL" = Dissolved.Oxygen,
                               "DO_pct" = Dissolved.Oxygen.Saturation) %>% 
                         mutate('Lake' = rep("Inuhuktok"))
-LAKE_24 <- convert_to_gmt7(LAKE_24, "UTC")
+Inuhuktok_24 <- convert_to_gmt7(Inuhuktok_24, "UTC")
 
 
 
 
 
 #Combine them all to look at the trends
-lake.dat <- rbind(LAKE_18, LAKE_21, LAKE_22, LAKE_23, LAKE_24)
+lake.dat <- rbind(Inuhuktok_18, Inuhuktok_21, Inuhuktok_22, Inuhuktok_23, Inuhuktok_24)
 #View(temp.dat)
 str(lake.dat)
 
