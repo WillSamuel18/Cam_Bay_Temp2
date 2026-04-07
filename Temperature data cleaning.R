@@ -723,11 +723,20 @@ ggsave(plot = Temp_air_discharge,
 
 
 #Each has the current and following year's data in it. 
-Inuhuktok_18 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2018.csv")
-Inuhuktok_21 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2021_Bottom.csv")
-Inuhuktok_22 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2022_Top.csv")
-Inuhuktok_23 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2023_Top.csv")
-Inuhuktok_24 <- read.csv("Data/Lake Data/Inuhuktok data cleaned/Inuhuktok_2024_Top.csv")
+Inuhuktok_18 <- read.csv("Data/Lake Data/Lake data cleaned/Inuhuktok_2018.csv")
+Inuhuktok_21 <- read.csv("Data/Lake Data/Lake data cleaned/Inuhuktok_2021_Bottom.csv")
+Inuhuktok_22 <- read.csv("Data/Lake Data/Lake data cleaned/Inuhuktok_2022_Top.csv")
+Inuhuktok_23 <- read.csv("Data/Lake Data/Lake data cleaned/Inuhuktok_2023_Top.csv")
+Inuhuktok_24 <- read.csv("Data/Lake Data/Lake data cleaned/Inuhuktok_2024_Top.csv")
+
+FirstLake_22 <- read.csv("Data/Lake Data/Lake data cleaned/FirstLake_2022.csv")
+FirstLake_24 <- read.csv("Data/Lake Data/Lake data cleaned/FirstLake_2024.csv")
+Greiner_24 <- read.csv("Data/Lake Data/Lake data cleaned/Greiner_2024.csv")
+Nakyulik_18 <- read.csv("Data/Lake Data/Lake data cleaned/Nakyulik_2018.csv")
+Nakyulik_24 <- read.csv("Data/Lake Data/Lake data cleaned/Nakyulik_2024.csv")
+SecondLake_21 <- read.csv("Data/Lake Data/Lake data cleaned/SecondLake_2021_Top.csv")
+SecondLake_22 <- read.csv("Data/Lake Data/Lake data cleaned/SecondLake_2022_Top.csv")
+SecondLake_24 <- read.csv("Data/Lake Data/Lake data cleaned/SecondLake_2024.csv")
 
 
 
@@ -737,6 +746,14 @@ str(Inuhuktok_22)
 str(Inuhuktok_23)
 str(Inuhuktok_24)
 
+str(FirstLake_22)
+str(FirstLake_24)
+str(Greiner_24)
+str(Nakyulik_18)
+str(Nakyulik_24)
+str(SecondLake_21)
+str(SecondLake_22)
+str(SecondLake_24)
 
 
 #Remove junk columns
@@ -745,6 +762,17 @@ Inuhuktok_21 <- Inuhuktok_21[,-c(1,3,4,8)]
 Inuhuktok_22 <- Inuhuktok_22[,-c(1,3,4,8)]
 Inuhuktok_23 <- Inuhuktok_23[,-c(1,3,4,8)]
 Inuhuktok_24 <- Inuhuktok_24[,-c(1,3,4,8)]
+
+FirstLake_22 <- FirstLake_22[,-c(4,5,6)]
+FirstLake_24 <- FirstLake_24[,-c(1,3,4,8)]
+Greiner_24 <- Greiner_24[,-c(1,3,4,8)]
+#Nakyulik_18 <- Nakyulik_18[,-c()] No changes
+Nakyulik_24 <- Nakyulik_24[,-c(1,3,4,8)]
+SecondLake_21 <- SecondLake_21[,-c(1,3,4,8,9)]
+SecondLake_22 <- SecondLake_22[,-c(1,3,4,8,9)]
+SecondLake_24 <- SecondLake_24[,-c(1,3,4,8)]
+
+
 
 
 
@@ -821,15 +849,216 @@ Inuhuktok_24 <- convert_to_gmt7(Inuhuktok_24, "UTC")
 
 
 
+FirstLake_22 <- FirstLake_22 %>%
+  rename(
+    "Date_Time" = Date
+  ) %>%
+  mutate(
+    `DO_mgL` = NA_real_,
+    'Lake' = rep("FirstLake"),
+    Date_Time = lubridate::parse_date_time(Date_Time, orders = "A, B d, Y")
+  )
+
+
+
+FirstLake_24 <- FirstLake_24 %>% 
+  rename(
+    "Date_Time" = UTC_Date_._Time, 
+    "Temp" = Temperature,
+    "DO_mgL" = Dissolved.Oxygen,
+    "DO_pct" = Dissolved.Oxygen.Saturation
+  ) %>% 
+  mutate('Lake' = rep("FirstLake"))
+FirstLake_24 <- convert_to_gmt7(FirstLake_24, "UTC")
+
+
+
+Greiner_24 <- Greiner_24 %>% 
+  rename(
+    "Date_Time" = UTC_Date_._Time, 
+    "Temp" = Temperature,
+    "DO_mgL" = Dissolved.Oxygen,
+    "DO_pct" = Dissolved.Oxygen.Saturation
+  ) %>% 
+  mutate('Lake' = rep("Greiner"))
+Greiner_24 <- convert_to_gmt7(Greiner_24, "UTC")
+
+
+
+Nakyulik_18 <- Nakyulik_18 %>%
+  rename(
+    "Date_Time" = Date.time,
+    "Temp" = temp
+  ) %>%
+  mutate(
+    `DO_mgL` = NA_real_,
+    `DO_pct` = NA_real_,
+    'Lake' = rep("Nakyulik"),
+    Date_Time = lubridate::ymd_hms(Date_Time)
+  )
+# Nakyulik_18 <- convert_to_gmt7(Nakyulik_18, "Etc/GMT+XXX")  # unknown time zone
+
+
+
+Nakyulik_24 <- Nakyulik_24 %>% 
+  rename(
+    "Date_Time" = UTC_Date_._Time, 
+    "Temp" = Temperature,
+    "DO_mgL" = Dissolved.Oxygen,
+    "DO_pct" = Dissolved.Oxygen.Saturation
+  ) %>% 
+  mutate('Lake' = rep("Nakyulik"))
+Nakyulik_24 <- convert_to_gmt7(Nakyulik_24, "UTC")
+
+
+
+SecondLake_21 <- SecondLake_21 %>% 
+  rename(
+    "Date_Time" = UTC_Date_._Time, 
+    "Temp" = Temperature,
+    "DO_mgL" = Dissolved.Oxygen,
+    "DO_pct" = Dissolved.Oxygen.Saturation
+  ) %>% 
+  mutate('Lake' = rep("SecondLake"))
+SecondLake_21 <- convert_to_gmt7(SecondLake_21, "UTC")
+
+
+
+SecondLake_22 <- SecondLake_22 %>% 
+  rename(
+    "Date_Time" = UTC_Date_._Time, 
+    "Temp" = Temperature,
+    "DO_mgL" = Dissolved.Oxygen,
+    "DO_pct" = Dissolved.Oxygen.Saturation
+  ) %>% 
+  mutate('Lake' = rep("SecondLake"))
+SecondLake_22 <- convert_to_gmt7(SecondLake_22, "UTC")
+
+
+
+SecondLake_24 <- SecondLake_24 %>% 
+  rename(
+    "Date_Time" = UTC_Date_._Time, 
+    "Temp" = Temperature,
+    "DO_mgL" = Dissolved.Oxygen,
+    "DO_pct" = Dissolved.Oxygen.Saturation
+  ) %>% 
+  mutate('Lake' = rep("SecondLake"))
+SecondLake_24 <- convert_to_gmt7(SecondLake_24, "UTC")
+
+
+
+
+
+
 
 
 #Combine them all to look at the trends
-lake.dat <- rbind(Inuhuktok_18, Inuhuktok_21, Inuhuktok_22, Inuhuktok_23, Inuhuktok_24)
-#View(temp.dat)
+lake.dat <- rbind(Inuhuktok_18, Inuhuktok_21, Inuhuktok_22, Inuhuktok_23, Inuhuktok_24,
+                  FirstLake_22, FirstLake_24,
+                  Greiner_24,
+                  Nakyulik_18, Nakyulik_24,
+                  SecondLake_21, SecondLake_22, SecondLake_24)
+#View(lake.dat)
 str(lake.dat)
 
 
 write.csv(lake.dat, "Newdata/HOBO LAKE Temp with times.csv")
+
+
+
+#QA/QC
+# --- 1. Basic structure check ---
+str(lake.dat)
+summary(lake.dat)
+
+# --- 2. Ensure correct types ---
+lake.dat <- lake.dat %>%
+  mutate(
+    Date_Time = as.POSIXct(Date_Time, tz = "UTC"),
+    Temp = as.numeric(Temp),
+    DO_mgL = as.numeric(DO_mgL),
+    DO_pct = as.numeric(DO_pct),
+    Lake = as.character(Lake)
+  )
+
+# --- 3. Check for duplicates (same lake + timestamp) ---
+dup_rows <- lake.dat %>%
+  group_by(Lake, Date_Time) %>%
+  filter(n() > 1)
+
+dup_rows <- lake.dat %>%
+  group_by(across(everything())) %>%
+  filter(n() > 1) %>%
+  arrange(Lake, Date_Time)
+
+
+#print(dup_rows, n = 1000)  # inspect if non-empty
+#I think these are just multiple measurements during the same days/hours. It shouldn't matter since they all get averaged into a single daily value anyways
+
+# Remove duplicates (keep first)
+#lake.dat <- lake.dat %>%
+#  distinct(Lake, Date_Time, .keep_all = TRUE)
+
+# --- 4. Check time ordering within lakes ---
+time_issues <- lake.dat %>%
+  arrange(Lake, Date_Time) %>%
+  group_by(Lake) %>%
+  mutate(dt_diff = as.numeric(difftime(Date_Time, lag(Date_Time), units = "mins"))) %>%
+  filter(dt_diff < 0)
+
+time_issues  # should be empty
+
+# --- 5. Check gaps (optional, for awareness) ---
+time_gaps <- lake.dat %>%
+  arrange(Lake, Date_Time) %>%
+  group_by(Lake) %>%
+  mutate(dt_diff = as.numeric(difftime(Date_Time, lag(Date_Time), units = "hours"))) %>%
+  filter(dt_diff > 48)
+
+time_gaps
+
+# --- 6. Missing data summary ---
+na_summary <- lake.dat %>%
+  summarise(
+    n = n(),
+    Temp_NA = sum(is.na(Temp)),
+    DO_mgL_NA = sum(is.na(DO_mgL)),
+    DO_pct_NA = sum(is.na(DO_pct))
+  )
+
+na_summary
+
+# --- 7. Range checks (flag unrealistic values) ---
+bad_values <- lake.dat %>%
+  filter(
+    Temp < -2 | Temp > 35 |
+      DO_mgL < 0 | DO_mgL > 20 |
+      DO_pct < 0 | DO_pct > 200
+  )
+
+bad_values  # inspect
+
+# Option: set bad values to NA
+#lake.dat <- lake.dat %>%
+#  mutate(
+#    Temp = ifelse(Temp < -2 | Temp > 35, NA, Temp),
+#    DO_mgL = ifelse(DO_mgL < 0 | DO_mgL > 20, NA, DO_mgL),
+#    DO_pct = ifelse(DO_pct < 0 | DO_pct > 200, NA, DO_pct)
+#  )
+
+# --- 8. Add useful fields for modeling ---
+#lake.dat <- lake.dat %>%
+#  mutate(
+#    Date = as.Date(Date_Time),
+#    DOY = yday(Date_Time),
+#    Year = year(Date_Time)
+#  )
+
+# --- 9. Final check ---
+summary(lake.dat)
+str(lake.dat)
+
 
 
 lake.dat <- lake.dat %>%
@@ -852,23 +1081,31 @@ str(lake.dat)
 
 # Compute daily min, max, mean temperature and mean intensity
 lake.dat <- lake.dat %>%
-  group_by(Date) %>%
+  group_by(Lake, Date) %>%
   summarise(
     Temp = mean(Temp, na.rm = TRUE),
     DO_mgL = mean(DO_mgL, na.rm = TRUE),
-    DO_pct = mean(DO_pct, na.rm = TRUE)) %>%
+    DO_pct = mean(DO_pct, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
   left_join(
     lake.dat %>%
-      group_by(Date) %>%
+      group_by(Lake, Date) %>%
       slice_min(order_by = Temp, n = 1, with_ties = FALSE) %>%
-      dplyr::select(Date, Min_Temp = Temp),
-    by = "Date") %>%
+      dplyr::select(Lake, Date, Min_Temp = Temp) %>%
+      ungroup(),
+    by = c("Lake", "Date")
+  ) %>%
   left_join(
     lake.dat %>%
-      group_by(Date) %>%
+      group_by(Lake, Date) %>%
       slice_max(order_by = Temp, n = 1, with_ties = FALSE) %>%
-      dplyr::select(Date, Max_Temp = Temp),
-    by = "Date")
+      dplyr::select(Lake, Date, Max_Temp = Temp) %>%
+      ungroup(),
+    by = c("Lake", "Date")
+  )
+
+
 
 
 lake.dat <- lake.dat %>%
@@ -878,10 +1115,10 @@ lake.dat <- lake.dat %>%
 
 
 str(lake.dat)
-write.csv(temp.dat, "Newdata/HOBO LAKE Temp by day.csv")
+write.csv(lake.dat, "Newdata/HOBO LAKE Temp by day.csv")
 
 
-ggplot(lake.dat, aes(Date, Temp))+
+ggplot(lake.dat, aes(Date, Temp), group = Lake)+
   geom_line(linewidth = 0.75)+
   labs(x = "Date", y = "Temperature (C)")+
   theme_cowplot()
@@ -897,11 +1134,11 @@ write.csv(lake.dat, "Newdata/HOBO LAKE Temp full time period.csv")
 
 
 
-Temp_data <- ggplot(lake.dat, aes(Date, Temp))+
+Temp_data <- ggplot(lake.dat, aes(Date, Temp), group = lake)+
   geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
   geom_line(linewidth = 0.5)+
   #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
-  scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2024-12-31"), by = "1 year"),
+  scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2025-12-31"), by = "1 year"),
                date_labels = "%Y")+
   labs(x = "Date", y = "Temperature (C)")+
   theme_cowplot()
