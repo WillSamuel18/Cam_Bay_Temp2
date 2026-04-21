@@ -117,7 +117,8 @@ temp.dat <- temp.dat %>%
   # mutate(DOY = yday(Date)) %>% 
   #rename(TEMP = MEAN_TEMPERATURE) %>% 
   #filter(!is.na(TEMP) & !is.na(Temp) & !is.na(discharge)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-10", sep = "")), as.Date(paste(year(Date), "-10-10", sep = ""))))
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-10", sep = "")), 
+                 as.Date(paste(year(Date), "-10-10", sep = ""))))
 #filter(Temp > 0)
 
 
@@ -207,26 +208,21 @@ panel
 #GLM
 m3 <- glm(Temp ~ TEMP, data = temp.dat)
 summary(m3)
-nagelkerke(m3) #Nagelkerke  psuedo R2 is 0.516
-accuracy(list(m3)) #Efron psuedo R2 is 0.514
+nagelkerke(m3) #Nagelkerke  psuedo R2 is 0.44. Summer R2 is 0.516
+accuracy(list(m3)) #Efron psuedo R2 is 0.44. Summer R2 is 0.516
 
 
 m4 <- glm(Temp ~ TEMP + DOY, data = temp.dat)
 summary(m4)
-nagelkerke(m4) #Nagelkerke psuedo R2 is 0.607
-accuracy(list(m4)) #Efron psuedo R2 is 0.605
+nagelkerke(m4) #Nagelkerke psuedo R2 is 0.452. Summer R2 is 0.607
+accuracy(list(m4)) #Efron psuedo R2 is 0.451. Summer R2 is 0.605
 
-
-m4 <- glm(Temp ~ TEMP + DOY, data = temp.dat)
-summary(m4)
-nagelkerke(m4) #Nagelkerke psuedo R2 is 0.607
-accuracy(list(m4)) #Efron psuedo R2 is 0.605
 
 #Add Lake as factor (fixed effect). This is better for hind casting within this study area, but a random effect would be more appropriate for broader modeling outside of this study area
 m4 <- glm(Temp ~ TEMP + DOY + Lake, data = temp.dat)
 summary(m4)
-nagelkerke(m4) #Nagelkerke psuedo R2 is 0.609
-accuracy(list(m4)) #Efron psuedo R2 is 0.607
+nagelkerke(m4) #Nagelkerke psuedo R2 is 0.455. Summer is 0.609
+accuracy(list(m4)) #Efron psuedo R2 is 0.453. Summer is 0.609
 #Adding lake as a factor did not improve the model fit at all
 
 #Try as a random effect
@@ -269,50 +265,50 @@ temp.dat_lag[order(Lake, Date), TEMP_flexible_avg30 := flex_avg(TEMP, Date, 30),
 #24 hr lag
 m4.5 <- glm(Temp ~ TEMP_lag_24h + DOY, data = temp.dat_lag)
 summary(m4.5)
-nagelkerke(m4.5) #Nagelkerke pseudo R2 is 0.814.
-accuracy(list(m4.5)) #Efron pseudo R2 is 0.658.
+nagelkerke(m4.5) #Nagelkerke pseudo R2 is 0.640. Summer is 0.814.
+accuracy(list(m4.5)) #Efron pseudo R2 is 0.459. Summer is 0.658.
 
 #Temp plus 24 hour lag
 m5 <- glm(Temp ~ TEMP + TEMP_lag_24h + DOY, data = temp.dat_lag)
 summary(m5)
-nagelkerke(m5) #Nagelkerke pseudo R2 is 0.825.
-accuracy(list(m5)) #Efron pseudo R2 is 0.678.
+nagelkerke(m5) #Nagelkerke pseudo R2 is 0.643. Summer is 0.825.
+accuracy(list(m5)) #Efron pseudo R2 is 0.462. Summer is 0.678.
 
 #Temp plus 3 day lag
 m6.3 <- glm(Temp ~ TEMP + TEMP_3day_avg + DOY, data = temp.dat_lag)
 summary(m6.3)
-nagelkerke(m6.3) #Nagelkerke pseudo R2 is 0.842.
-accuracy(list(m6.3)) #Efron pseudo R2 is 0.708.
+nagelkerke(m6.3) #Nagelkerke pseudo R2 is 0.646. Summer is 0.842.
+accuracy(list(m6.3)) #Efron pseudo R2 is 0.467. Summer is 0.708.
 
 #Temp plus 7 day lag
 m6.flex7 <- glm(Temp ~ TEMP + TEMP_flexible_avg7 + DOY, data = temp.dat_lag)
 summary(m6.flex7)
-nagelkerke(m6.flex7) #Nagelkerke pseudo R2 is 0.875.
-accuracy(list(m6.flex7)) #Efron pseudo R2 is 0.768.
+nagelkerke(m6.flex7) #Nagelkerke pseudo R2 is 0.655. Summer is 0.875.
+accuracy(list(m6.flex7)) #Efron pseudo R2 is 0.482. Summer is 0.768.
 
 #Temp plus 10 day lag
 m6.flex10 <- glm(Temp ~ TEMP + TEMP_flexible_avg10 + DOY, data = temp.dat_lag)
 summary(m6.flex10)
-nagelkerke(m6.flex10) #Nagelkerke pseudo R2 is 0.885.
-accuracy(list(m6.flex10)) #Efron pseudo R2 is 0.786.
+nagelkerke(m6.flex10) #Nagelkerke pseudo R2 is 0.660. Summer is 0.885.
+accuracy(list(m6.flex10)) #Efron pseudo R2 is 0.489. Summer is 0.786.
 
 #Temp plus 15 day lag
 m6.flex15 <- glm(Temp ~ TEMP + TEMP_flexible_avg15 + DOY, data = temp.dat_lag)
 summary(m6.flex15)
-nagelkerke(m6.flex15) #Nagelkerke pseudo R2 is 0.889.
-accuracy(list(m6.flex15)) #Efron pseudo R2 is 0.794.
+nagelkerke(m6.flex15) #Nagelkerke pseudo R2 is 0.665. Summer is 0.889.
+accuracy(list(m6.flex15)) #Efron pseudo R2 is 0.496. Summer is 0.794.
 
 #Temp plus 20 day lag
 m6.flex20 <- glm(Temp ~ TEMP + TEMP_flexible_avg20 + DOY, data = temp.dat_lag)
 summary(m6.flex20)
-nagelkerke(m6.flex20) #Nagelkerke pseudo R2 is 0.888.
-accuracy(list(m6.flex20)) #Efron pseudo R2 is 0.793.
+nagelkerke(m6.flex20) #Nagelkerke pseudo R2 is 0.668. Summer is 0.888.
+accuracy(list(m6.flex20)) #Efron pseudo R2 is 0.501. Summer is 0.793.
 
 #Temp plus 30 day lag
 m6.flex30 <- glm(Temp ~ TEMP + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
 summary(m6.flex30)
-nagelkerke(m6.flex30) #Nagelkerke pseudo R2 is 0.881.
-accuracy(list(m6.flex30)) #Efron pseudo R2 is 0.780.
+nagelkerke(m6.flex30) #Nagelkerke pseudo R2 is 0.671. Summer is 0.881.
+accuracy(list(m6.flex30)) #Efron pseudo R2 is 0.505. Summer is 0.780.
 
 
 
@@ -339,10 +335,10 @@ AIC(m6.full, m6.backward)
 
 
 #Final selected model via backwards selection (For the full year timeframe)
-m6.flexALL <- glm(Temp ~                       , data = temp.dat_lag)
+m6.flexALL <- glm(Temp ~  TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
 summary(m6.flexALL)
-nagelkerke(m6.flexALL) #0.
-accuracy(list(m6.flexALL)) #0.
+nagelkerke(m6.flexALL) #0.671
+accuracy(list(m6.flexALL)) #0.505
 
 
 
@@ -532,7 +528,7 @@ temp.dat.preds %>% filter(Temp > 15 & fit < 5) %>% dplyr::select(Date, Lake, Tem
 
 
 
-#######Stopping here for now - 4/7/2026 #################################################
+
 
 
 
@@ -541,462 +537,241 @@ temp.dat.preds %>% filter(Temp > 15 & fit < 5) %>% dplyr::select(Date, Lake, Tem
 
 # Predict back across the whole dataset  ----------------------------------
 
-#temp.dat <- fread("Newdata/Daily HOBO, climate, and discharge data.csv")
-temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
 
+temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
+temp.dat$Date <- as.Date(temp.dat$Date)
 
 temp.dat <- temp.dat %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
+  filter(between(Date,
+                 as.Date(paste(year(Date), "-06-20", sep = "")),
+                 as.Date(paste(year(Date), "-10-10",  sep = ""))))
 
 
+# 2. Compute the 30-day flexible moving average within each lake
+# Uses the same within-lake data.table approach as the original model build.
+
+flex_avg <- function(x, dates, max_window) {
+  sapply(seq_along(dates), function(i) {
+    for (w in max_window:2) {
+      vals <- x[dates %in% seq(dates[i] - (w - 1), dates[i], by = "1 day")]
+      if (length(vals) == w) return(mean(vals))
+    }
+    NA_real_
+  })
+}
+
+temp.dat_lag <- data.table(temp.dat)
+temp.dat_lag[order(Lake, Date), TEMP_flexible_avg30 := flex_avg(TEMP, Date, 30), by = Lake]
 
 
+# --- 3. Refit the final model
 
-#temp.dat.full <- fread("Newdata/HOBO and air temp HOURLY full time period.csv")
-
-
-#names(temp.dat.full)[duplicated(names(temp.dat.full))]
-#temp.dat.full <- temp.dat.full[,-c(1)]
-
-#temp.dat.full <- temp.dat.full %>% 
-#  mutate(DOY = yday(Date)) %>% 
-#  filter(!is.na(TEMP) & !is.na(discharge))
-
-#temp.dat.full <- temp.dat.full %>%
-#  filter(between(as.Date(Date), as.Date(paste(year(Date), "-05-01", sep = "")), as.Date(paste(year(Date), "-9-30", sep = ""))))
+m6.flexFINAL <- glm(Temp ~ TEMP + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
+summary(m6.flexFINAL)
+nagelkerke(m6.flexFINAL)        # pseudo R2 ~0.881
+accuracy(list(m6.flexFINAL))    # Efron pseudo R2 ~0.78
 
 
-
-
+# --- 4. Load and prep the full climate record
 
 climate.daily <- fread("Newdata/climate.daily.csv")
 
-climate.daily <- climate.daily %>% 
-  rename("TEMP" = MEAN_TEMPERATURE) %>% 
-  mutate(Date = as.Date(Date)) %>% 
-  mutate(DOY = yday(Date)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
-  filter(!is.na(TEMP))  #Removed about 400 days out of 32,642 without climate data
+climate.daily <- climate.daily %>%
+  rename("TEMP" = MEAN_TEMPERATURE) %>%
+  mutate(Date = as.Date(Date),
+         DOY  = yday(Date)) %>%
+  filter(between(as.Date(Date),
+                 as.Date(paste(year(Date), "-06-20", sep = "")),
+                 as.Date(paste(year(Date), "-10-10",  sep = "")))) %>%
+  filter(!is.na(TEMP))
 
 
+# --- 5. Compute the 30-day flexible moving average on the climate record 
+# The climate record is a single station (no lake grouping), so the moving
+# average is computed globally across the ordered time series.
 
-
-
-#Create the model
-if(FALSE) {
-  moving_average_flexible <- function(df) {
-    moving_avg_values <- sapply(df$Date, function(current_date) {
-      # Try moving averages from 7 days down to 3 days
-      for (window in 7:2) {
-        previous_days <- (current_date - (window - 1)):current_date
-        temp_values <- df$TEMP[df$Date %in% previous_days]
-        
-        # If we have all required values, calculate the moving average
-        if (length(temp_values) == window) {
-          return(mean(temp_values))
-        }
-      }
-      
-      return(NA)  # Return NA if not enough data for even a 3-day moving average
-    })
-    
-    return(moving_avg_values)
-  }
-}
-
-moving_average_flexible <- function(df) {
-  # Ensure correct types and ordering
+moving_average_flexible_30day <- function(df) {
   df <- df[order(df$Date), ]
   df$Date <- as.Date(df$Date)
   df$TEMP <- as.numeric(df$TEMP)
   
-  # Vector to store results
   moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
-    
     current_date <- df$Date[i]
-    
-    # Try windows from 7 down to 2
-    for (window in 7:2) {
-      previous_days <- seq(current_date - (window - 1),
-                           current_date,
-                           by = "1 day")
-      
-      # Extract temps for those exact days
-      temp_values <- df$TEMP[df$Date %in% previous_days]
-      
-      if (length(temp_values) == window) {
-        return(mean(temp_values))
-      }
+    for (window in 30:2) {
+      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
+      temp_values   <- df$TEMP[df$Date %in% previous_days]
+      if (length(temp_values) == window) return(mean(temp_values))
     }
-    
-    return(NA_real_)
+    NA_real_
   })
   
-  # Attach the column to the original df
-  df$TEMP_flexible_avg <- moving_avg_values
-  
-  return(df)
+  df$TEMP_flexible_avg30 <- moving_avg_values
+  df
 }
 
+climate.daily <- moving_average_flexible_30day(climate.daily)
+climate.daily$TEMP_flexible_avg30 <- as.numeric(climate.daily$TEMP_flexible_avg30)
 
 
-temp.dat$Date <- as.Date(temp.dat$Date)
-TEMP_flexible_avg <- moving_average_flexible(temp.dat)
+# --- 6. Predict across the full climate record
 
-
-
-TEMP_flexible_avg <- data.frame(
-  Date = TEMP_flexible_avg$Date,
-  TEMP_flexible_avg = TEMP_flexible_avg$TEMP_flexible_avg
-)
-
-
-
-temp.dat_flexlag <- temp.dat %>%
-  merge(TEMP_flexible_avg, by = "Date", all.x = TRUE) 
-
-#temp.dat_flexlag <- cbind(temp.dat, TEMP_flexible_avg)
-
-# Run the GLM model
-m6.flex <- glm(Temp ~ TEMP + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
-summary(m6.flex)
-nagelkerke(m6.flex) #0.884
-accuracy(list(m6.flex)) #0.791
-
-
-length(temp.dat$Temp)
-
-
-
-
-#Predict with it
-climate.daily$Date <- as.Date(climate.daily$Date)
-
-Climate_TEMP <- climate.daily %>% dplyr::select(Date, TEMP)
-
-
-TEMP_flexible_avg <- moving_average_flexible(Climate_TEMP)
-
-# Add the new column to the data
-Climate_TEMP <- cbind(climate.daily, TEMP_flexible_avg)
-
-#temp.dat_lag2 <- temp.dat_lag2[complete.cases(temp.dat_lag2), ]
-#Climate_TEMP <- Climate_TEMP[-c(1:4),]
-#Climate_TEMP <- Climate_TEMP[-c(7535),]
-
-#Climate_TEMP <- Climate_TEMP[!is.na(Climate_TEMP$TEMP_flexlag), ]
-
-
-preds <- data.frame(predict(m6.flex, newdata = Climate_TEMP, se.fit = TRUE))
+preds <- data.frame(predict(m6.flexFINAL, newdata = climate.daily, se.fit = TRUE))
 head(preds)
 
-
 preds.full <- cbind(climate.daily, preds)
-head(preds.full)
-
 preds.full <- preds.full %>% rename(temp.fit = fit)
-#preds.full <- preds.full[,-c(1,2)]
+
 hist(preds.full$temp.fit, breaks = 50)
 
-#Write the predictions
-write.csv(preds.full, "Newdata/Daily full predictions M6.flex.csv")
-
+# Write the predictions
+write.csv(preds.full, "Newdata/Daily Lake full predictions M6.flexFINAL.csv")
 
 str(preds.full)
 
+# Plot model predictors 
 
-
-p1 <- ggplot(temp.dat_flexlag, aes(x = TEMP, y = Temp)) +
+p1 <- ggplot(temp.dat_lag, aes(x = TEMP, y = Temp)) +
   geom_point(size = 1) +
-  geom_smooth() +  
-  theme_cowplot()+
-  labs(x = "Air Temperature (\u00B0C)", y = "Water Temperature (\u00B0C)")+
-  #scale_color_gradient(low = "blue", high = "red") +  # Reversed colors
+  geom_smooth() +
+  theme_cowplot() +
+  labs(x = "Air Temperature (\u00B0C)", y = "Water Temperature (\u00B0C)") +
   theme(legend.position = c(0.07, 0.8))
-p1
 
-p2 <- ggplot(temp.dat_flexlag, aes(x = DOY, y = Temp)) +
+p2 <- ggplot(temp.dat_lag, aes(x = DOY, y = Temp)) +
   geom_point(size = 1) +
-  geom_smooth() +  
-  theme_cowplot()+
-  labs(x = "Day of year", y = "")+
-  #scale_color_gradient(low = "blue", high = "red") +  # Reversed colors
+  geom_smooth() +
+  theme_cowplot() +
+  labs(x = "Day of year", y = "") +
   theme(legend.position = c(0.07, 0.8))
-p2
 
-p3 <- ggplot(temp.dat_flexlag, aes(x = TEMP_flexible_avg, y = Temp)) +
+p3 <- ggplot(temp.dat_lag, aes(x = TEMP_flexible_avg30, y = Temp)) +
   geom_point(size = 1) +
-  geom_smooth() +  
-  theme_cowplot()+
-  labs(x = "7 Day Moving Average (\u00B0C)", y = "")+
-  #scale_color_gradient(low = "blue", high = "red") +  # Reversed colors
+  geom_smooth() +
+  theme_cowplot() +
+  labs(x = "30-Day Moving Average (\u00B0C)", y = "") +
   theme(legend.position = c(0.07, 0.8))
-p3
 
-model_predictors <- p1+p3+p2
+model_predictors <- p1 + p3 + p2
 model_predictors
 
-ggsave(plot = model_predictors, 
-       "Figures/model_predictors.jpeg", 
-       width = 30, 
-       height = 10,
-       units = "cm",
-       dpi = 300)
+#ggsave(plot = model_predictors,
+#       "Figures/model_predictors_LAKE.jpeg",
+#       width = 30, height = 10, units = "cm", dpi = 300)
 
 
-# Plot the predictions ----------------------------------------------------
+# Plot the predictions ---------------------------------------------------------
 
+# Read back in
+preds.full <- fread("Newdata/Daily Lake full predictions M6.flexFINAL.csv")
+preds.full <- preds.full[, -c(1, 2)]
 
-
-#Read back in
-preds.full <- fread("Newdata/Daily full predictions M6.flex.csv") #Goes back to 1929
-preds.full <- preds.full[,-c(1,2)]
-
-
-
-
-
-#Add the missing time periods for plotting
-preds.full$Date <-  as.Date(preds.full$Date, format = "%Y-%m-%d")
+# Expand to a continuous hourly date spine so gaps appear in line plots
+preds.full$Date <- as.Date(preds.full$Date, format = "%Y-%m-%d")
 
 date_range <- range(preds.full$Date)
+min_date   <- as.Date(floor_date(date_range[1]))
+max_date   <- as.Date(ceiling_date(date_range[2]))
 
-min_date <- as.Date(floor_date(date_range[1]))
-max_date <- as.Date(ceiling_date(date_range[2]))
-
-Date <- data.frame(Date_Time = seq(as.POSIXct(min_date), as.POSIXct(max_date), by = "hour"))
-
-Date <- Date %>% 
+Date_spine <- data.frame(
+  Date_Time = seq(as.POSIXct(min_date), as.POSIXct(max_date), by = "hour")
+) %>%
   mutate(Date = format(Date_Time, "%Y-%m-%d"),
          Time = format(Date_Time, "%H:%M"))
 
-
-
-
-preds.full <- preds.full %>% 
+preds.full <- preds.full %>%
   mutate(Date = format(Date, "%Y-%m-%d"))
 
-preds.filtered <- merge(Date, preds.full, by = c("Date"), all = TRUE)
-#View(preds.filtered)
+preds.filtered <- merge(Date_spine, preds.full, by = "Date", all = TRUE)
 
 
-
-
-
-
-#Show the entire time period
+# Full historical record
 preds.unfiltered <- preds.filtered
 
-preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = temp.fit))+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 27, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  geom_line()+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y", expand = c(0.01, 0.01)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Mean Stream Temperature (C)")
-preds_unfiltered_plot
-
-
-
-
-ggsave(plot = preds_unfiltered_plot, 
-       "Figures/Historically predicted DAILY MEAN stream temps 1929-2024.jpeg", 
-       width = 80, 
-       height = 15,
-       units = "cm",
-       dpi = 300)
-
-
-
-
-
-
-#Filter the observations down to just the last 75 years 
-preds.filtered <- preds.filtered %>% 
-  filter(between(Date, as.Date("1949-06-20"), as.Date("2025-01-01"))) 
-
-
-# Convert "Date" variable to class "Date"
-#preds.filtered$Date <-  as.Date(preds.filtered$Date, format = "%Y-%m-%d")
-
-str(preds.filtered)
-
-#preds.filtered$Date <- as.Date(preds.filtered$Date)
-
-
-preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit))+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  geom_line()+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y", expand = c(0.01, 0.01)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Year", y = "Mean Daily Stream Temperature (C)")
-preds_plot
-
-
-
-
-ggsave(plot = preds_plot, 
-       "Figures/Historically predicted DAILY MEAN stream temps 1949-2024.jpeg", 
-       width = 70, 
-       height = 15,
-       units = "cm",
-       dpi = 300)
-
-
-
-# Boxplots instead of line plot
-preds_boxplot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit, group = as.Date(LOCAL_YEAR))) +
+preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = temp.fit)) +
   geom_hline(yintercept = 16, linewidth = 2, col = "red") +
-  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3) +
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 10, linewidth = 27, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
   geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
-  #geom_smooth(aes(x = as.Date(Date), y = temp.fit, group = as.Date(LOCAL_YEAR)), 
-  #            method = "lm", se = F, lwd = 1, col = "black") +
-  #geom_violin(fill = "#FFA500", width = 20, alpha = 0.4) +  
-  geom_boxplot(fill = "#FFA500", alpha = 0.8) +  
-  #geom_density_ridges(fill = "#FFA500", alpha = 0.4, scale = 2, rel_min_height = 0.01) +
+  geom_line() +
   theme_cowplot() +
   scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
-  scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
+  scale_x_date(breaks   = seq(as.Date("1929-01-01"), as.Date("2026-01-01"), by = "1 year"),
                date_labels = "%Y", expand = c(0.01, 0.01)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  labs(x = "Year", y = "Mean Daily Stream Temperature (C)")
-preds_boxplot
+  labs(x = "Date", y = "Mean Daily Lake Temperature (\u00B0C)")
+preds_unfiltered_plot
+
+#ggsave(plot = preds_unfiltered_plot,
+#       "Figures/Historically predicted DAILY MEAN lake temps 1929-2025.jpeg",
+#       width = 80, height = 15, units = "cm", dpi = 300)
 
 
+# Last ~75 years
+preds.filtered <- preds.filtered %>%
+  filter(between(Date, as.Date("1949-06-20"), as.Date("2026-01-01")))
 
-ggsave(plot = preds_boxplot, 
-       "Figures/Historically predicted DAILY MEAN stream temps 1949-2024 BOXPLOT.jpeg", 
-       width = 70, 
-       height = 15,
-       units = "cm",
-       dpi = 300)
-
-
-
-library(ggridges)
-
-#Cant get it to plot violin plots or density histograms.... 
-preds_density <- ggplot(preds.filtered, aes(x = temp.fit, y = factor(as.Date(Date)), group = as.Date(Date))) +
+preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit)) +
   geom_hline(yintercept = 16, linewidth = 2, col = "red") +
   geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3) +
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
   geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
-  geom_density_ridges(fill = "#FFA500", alpha = 0.4, scale = 2, rel_min_height = 0.01) +
+  geom_line() +
   theme_cowplot() +
-  scale_y_discrete() + # Using discrete scale for the Date factor on y-axis
-  scale_x_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  labs(x = "Mean Stream Temperature (C)", y = "Date")
-
-preds_density
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#Filter the observations down to just the last 20 years 
-preds.filtered2 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2003-06-20"), as.Date("2025-01-01"))) 
-
-
-preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit))+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  geom_line()+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2025-01-01"), by = "1 year"), 
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks   = seq(as.Date("1949-01-01"), as.Date("2026-01-01"), by = "1 year"),
                date_labels = "%Y", expand = c(0.01, 0.01)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Mean Stream Temperature (C)")
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Year", y = "Mean Daily Lake Temperature (\u00B0C)")
+preds_plot
+
+ggsave(plot = preds_plot,
+      "Figures/Historically predicted DAILY MEAN lake temps 1949-2025.jpeg",
+       width = 70, height = 15, units = "cm", dpi = 300)
+
+
+# Last ~20 years
+preds.filtered2 <- preds.filtered %>%
+  filter(between(Date, as.Date("2003-06-20"), as.Date("2026-01-01")))
+
+preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit)) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_line() +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks   = seq(as.Date("2003-01-01"), as.Date("2026-01-01"), by = "1 year"),
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Date", y = "Mean Daily Lake Temperature (\u00B0C)")
 preds_plot2
 
+#ggsave(plot = preds_plot2,
+#       "Figures/Historically predicted DAILY MEAN lake temps 2003-2025.jpeg",
+#       width = 60, height = 15, units = "cm", dpi = 300)
 
 
+# Last ~10 years (monthly x-axis labels)
+preds.filtered3 <- preds.filtered %>%
+  filter(between(Date, as.Date("2013-06-20"), as.Date("2026-01-01")))
 
-ggsave(plot = preds_plot2, 
-       "Figures/Historically predicted DAILY MEAN stream temps 2003-2024.jpeg", 
-       width = 60, 
-       height = 15,
-       units = "cm",
-       dpi = 300)
-
-
-
-
-
-#Filter the observations down to just the last 20 years 
-preds.filtered3 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2013-06-20"), as.Date("2025-01-01"))) 
-
-
-preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit))+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  geom_line()+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  #scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2025-01-01"), by = "3 months"), 
-  #             date_labels = "%Y-%m") +
-  scale_x_date(breaks = "3 months", date_labels = "%Y-%B") +  # Set breaks to one month and format the labels as YYYY-MonthName
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Mean Stream Temperature (C)")
+preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit)) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_line() +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks = "3 months", date_labels = "%Y-%B") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Date", y = "Mean Daily Lake Temperature (\u00B0C)")
 preds_plot3
 
-
-
-
-ggsave(plot = preds_plot3, 
-       "Figures/Historically predicted DAILY MEAN stream temps 2013-2024.jpeg", 
-       width = 60, 
-       height = 15,
-       units = "cm",
-       dpi = 300)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ggsave(plot = preds_plot3,
+       "Figures/Historically predicted DAILY MEAN lake temps 2013-2025.jpeg",
+       width = 60, height = 15, units = "cm", dpi = 300)
 
 
 
@@ -1004,384 +779,210 @@ ggsave(plot = preds_plot3,
 # Repeat the prediction process with daily MAX temperatures --------------------
 
 
-#temp.dat <- fread("Newdata/Daily HOBO, climate, and discharge data.csv")
-temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
+# --- 1. Reload and prep the HOBO training data
 
-
+temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
+temp.dat$Date <- as.Date(temp.dat$Date)
 
 temp.dat <- temp.dat %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
+  filter(between(Date,
+                 as.Date(paste(year(Date), "-06-20", sep = "")),
+                 as.Date(paste(year(Date), "-10-10",  sep = ""))))
 
 
+# --- 2. Compute the 30-day flexible moving average of MAX_TEMPERATURE within each lake
+
+flex_avg <- function(x, dates, max_window) {
+  sapply(seq_along(dates), function(i) {
+    for (w in max_window:2) {
+      vals <- x[dates %in% seq(dates[i] - (w - 1), dates[i], by = "1 day")]
+      if (length(vals) == w) return(mean(vals))
+    }
+    NA_real_
+  })
+}
+
+temp.dat_lag <- data.table(temp.dat)
+temp.dat_lag[order(Lake, Date), TEMP_flexible_avg30 := flex_avg(MAX_TEMPERATURE, Date, 30), by = Lake]
 
 
+# --- 3. Refit the final MAX model
+
+m6.flexFINAL.max <- glm(Max_Temp ~ MAX_TEMPERATURE + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
+summary(m6.flexFINAL.max)
+nagelkerke(m6.flexFINAL.max)
+accuracy(list(m6.flexFINAL.max))
 
 
+# --- 4. Load and prep the full climate record
 
 climate.daily <- fread("Newdata/climate.daily.csv")
 
-
-climate.daily <- climate.daily %>% 
-  #rename("TEMP" = MAX_TEMPERATURE) %>% 
-  mutate(Date = as.Date(Date)) %>% 
-  mutate(DOY = yday(Date)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
-  filter(!is.na(MAX_TEMPERATURE))  #Removed about 400 days out of 32,642 without climate data
-
-
+climate.daily <- climate.daily %>%
+  mutate(Date = as.Date(Date),
+         DOY  = yday(Date)) %>%
+  filter(between(as.Date(Date),
+                 as.Date(paste(year(Date), "-06-20", sep = "")),
+                 as.Date(paste(year(Date), "-10-10",  sep = "")))) %>%
+  filter(!is.na(MAX_TEMPERATURE))
 
 
+# --- 5. Compute the 30-day flexible moving average of MAX_TEMPERATURE on the climate record
 
-#Create the model
-if(FALSE) { 
-  moving_average_flexible <- function(df) {
-    moving_avg_values <- sapply(df$Date, function(current_date) {
-      # Try moving averages from 7 days down to 3 days
-      for (window in 7:2) {
-        previous_days <- (current_date - (window - 1)):current_date
-        temp_values <- df$MAX_TEMPERATURE[df$Date %in% previous_days]
-        
-        # If we have all required values, calculate the moving average
-        if (length(temp_values) == window) {
-          return(mean(temp_values))
-        }
-      }
-      
-      return(NA)  # Return NA if not enough data for even a 3-day moving average
-    })
-    
-    return(moving_avg_values)
-  }
-}
-
-
-
-moving_average_flexible <- function(df) {
-  # Ensure correct types and ordering
+moving_average_flexible_30day <- function(df) {
   df <- df[order(df$Date), ]
   df$Date <- as.Date(df$Date)
   df$TEMP <- as.numeric(df$TEMP)
   
-  # Vector to store results
   moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
-    
     current_date <- df$Date[i]
-    
-    # Try windows from 7 down to 2
-    for (window in 7:2) {
-      previous_days <- seq(current_date - (window - 1),
-                           current_date,
-                           by = "1 day")
-      
-      # Extract temps for those exact days
-      temp_values <- df$TEMP[df$Date %in% previous_days]
-      
-      if (length(temp_values) == window) {
-        return(mean(temp_values))
-      }
+    for (window in 30:2) {
+      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
+      temp_values   <- df$TEMP[df$Date %in% previous_days]
+      if (length(temp_values) == window) return(mean(temp_values))
     }
-    
-    return(NA_real_)
+    NA_real_
   })
   
-  # Attach the column to the original df
-  df$TEMP_flexible_avg <- moving_avg_values
-  
-  return(df)
+  df$TEMP_flexible_avg30 <- moving_avg_values
+  df
 }
 
-
-
-temp.dat$Date <- as.Date(temp.dat$Date)
-TEMP_flexible_avg <- moving_average_flexible(temp.dat)
-
-
-
-TEMP_flexible_avg <- data.frame(
-  Date = TEMP_flexible_avg$Date,
-  TEMP_flexible_avg = TEMP_flexible_avg$TEMP_flexible_avg
-)
-
-
-
-temp.dat_flexlag <- temp.dat %>%
-  merge(TEMP_flexible_avg, by = "Date", all.x = TRUE) 
-
-
-
-#temp.dat$Date <- as.Date(temp.dat$Date) 
-#TEMP_flexible_avg <- moving_average_flexible(temp.dat)
-
-#temp.dat_flexlag <- cbind(temp.dat, TEMP_flexible_avg)
-
-# Run the GLM model
-m6.flex <- glm(Max_Temp ~ MAX_TEMPERATURE + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
-summary(m6.flex)
-nagelkerke(m6.flex) #0.851
-accuracy(list(m6.flex)) #0.732
-
-
-
-
-#Predict with it
-climate.daily$Date <- as.Date(climate.daily$Date)
-
-Climate_TEMP <- climate.daily %>% 
-  dplyr::select(Date, MAX_TEMPERATURE) %>% 
+Climate_MAX <- climate.daily %>%
+  dplyr::select(Date, MAX_TEMPERATURE) %>%
   dplyr::rename(TEMP = MAX_TEMPERATURE)
 
+Climate_MAX <- moving_average_flexible_30day(Climate_MAX)
+
+climate.daily$TEMP_flexible_avg30 <- as.numeric(Climate_MAX$TEMP_flexible_avg30)
 
 
-TEMP_flexible_avg <- moving_average_flexible(Climate_TEMP)
+# --- 6. Predict across the full climate record
 
-# Add the new column to the data
-Climate_TEMP <- cbind(climate.daily, TEMP_flexible_avg)
-Climate_TEMP$TEMP_flexible_avg <- as.numeric(Climate_TEMP$TEMP_flexible_avg)
-
-
-
-
-
-
-preds <- data.frame(predict(m6.flex, newdata = Climate_TEMP, se.fit = TRUE))
+preds <- data.frame(predict(m6.flexFINAL.max, newdata = climate.daily, se.fit = TRUE))
 head(preds)
 
-
 preds.full <- cbind(climate.daily, preds)
-head(preds.full)
-
-
-preds.full$Date <- as.Date(preds.full$Date)
 preds.full <- preds.full %>% rename(temp.fit = fit)
-#preds.full <- preds.full[,-c(1,2)]
+
+hist(preds.full$temp.fit, breaks = 50)
+
+write.csv(preds.full, "Newdata/Daily MAX Lake full predictions M6.flexFINAL.csv")
+
+str(preds.full)
 
 
-#Write the predictions
-write.csv(preds.full, "Newdata/Daily MAX Temp full predictions M6.flex.csv")
+# --- 7. Plot the predictions
 
+preds.full <- fread("Newdata/Daily MAX Lake full predictions M6.flexFINAL.csv")
+preds.full <- preds.full[, -c(1, 2)]
 
-
-#Add the missing time periods for plotting
-preds.full$Date <-  as.Date(preds.full$Date, format = "%Y-%m-%d")
+preds.full$Date <- as.Date(preds.full$Date, format = "%Y-%m-%d")
 
 date_range <- range(preds.full$Date)
+min_date   <- as.Date(floor_date(date_range[1]))
+max_date   <- as.Date(ceiling_date(date_range[2]))
 
-min_date <- as.Date(floor_date(date_range[1]))
-max_date <- as.Date(ceiling_date(date_range[2]))
-
-Date <- data.frame(Date_Time = seq(as.POSIXct(min_date), as.POSIXct(max_date), by = "hour"))
-
-Date <- Date %>% 
+Date_spine <- data.frame(
+  Date_Time = seq(as.POSIXct(min_date), as.POSIXct(max_date), by = "hour")
+) %>%
   mutate(Date = format(Date_Time, "%Y-%m-%d"),
          Time = format(Date_Time, "%H:%M"))
 
-
-preds.full <- preds.full %>% 
+preds.full <- preds.full %>%
   mutate(Date = format(Date, "%Y-%m-%d"))
 
+preds.filtered <- merge(Date_spine, preds.full, by = "Date", all = TRUE)
 
 
-preds.filtered <- merge(Date, preds.full, by = c("Date"), all = TRUE)
-#View(preds.filtered)
-
-
-
-
-
+# Full historical record
 preds.unfiltered <- preds.filtered
 
-preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 27, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2024-01-01"), by = "1 year"), 
-               date_labels = "%Y", expand = c(0.01, 0.01)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Max Stream Temperature (C)")
-preds_unfiltered_plot
-
-
-
-
-ggsave(plot = preds_unfiltered_plot, 
-       "Figures/Historically predicted DAILY MAX stream temps 1929-2024.jpeg", 
-       width = 80, 
-       height = 15,
-       units = "cm",
-       dpi = 300)
-
-
-
-
-
-
-
-
-
-
-#Filter the observations down to just the last 50 years 
-preds.filtered <- preds.filtered %>% 
-  filter(between(Date, as.Date("1949-06-15"), as.Date("2025-09-15"))) 
-
-
-# Convert "Date" variable to class "Date"
-#preds.filtered$Date <-  as.Date(preds.filtered$Date, format = "%Y-%m-%d")
-
-str(preds.filtered)
-
-#preds.filtered$Date <- as.Date(preds.filtered$Date)
-
-
-preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 25, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20, 25))+
-  scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y", expand = c(0.01, 0.01)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Year", y = "Max Daily Stream Temperature (C)")
-preds_plot
-
-
-
-
-ggsave(plot = preds_plot, 
-       "Figures/Historically predicted DAILY MAX stream temps 1949-2024.jpeg", 
-       width = 70, 
-       height = 15,
-       units = "cm",
-       dpi = 300)
-
-
-
-
-
-
-
-# Boxplots instead of line plot
-preds_boxplot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit, group = as.Date(LOCAL_YEAR))) +
+preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = temp.fit)) +
   geom_hline(yintercept = 16, linewidth = 2, col = "red") +
-  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3) +
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 10, linewidth = 27, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
   geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
-  #geom_violin(fill = "#FFA500", width = 20, alpha = 0.4) +  
-  geom_boxplot(fill = "red3", alpha = 0.8) +  
-  #geom_density_ridges(fill = "#FFA500", alpha = 0.4, scale = 2, rel_min_height = 0.01) +
+  geom_line() +
   theme_cowplot() +
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
-  scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20, 25)) +
+  scale_x_date(breaks   = seq(as.Date("1929-01-01"), as.Date("2026-01-01"), by = "1 year"),
                date_labels = "%Y", expand = c(0.01, 0.01)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  labs(x = "Year", y = "Max Daily Stream Temperature (C)")
-preds_boxplot
+  labs(x = "Date", y = "Max Daily Lake Temperature (\u00B0C)")
+preds_unfiltered_plot
+
+#ggsave(plot = preds_unfiltered_plot,
+#       "Figures/Historically predicted DAILY MAX lake temps 1929-2025.jpeg",
+#       width = 80, height = 15, units = "cm", dpi = 300)
 
 
+# Last ~75 years
+preds.filtered <- preds.filtered %>%
+  filter(between(Date, as.Date("1949-06-20"), as.Date("2026-01-01")))
 
-ggsave(plot = preds_boxplot, 
-       "Figures/Historically predicted DAILY MAX stream temps 1949-2024 BOXPLOT.jpeg", 
-       width = 70, 
-       height = 15,
-       units = "cm",
-       dpi = 300)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#Filter the observations down to just the last 20 years 
-preds.filtered2 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2003-06-20"), as.Date("2025-01-01"))) 
-
-
-preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2025-01-01"), by = "1 year"), 
+preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit)) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_line() +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20, 25)) +
+  scale_x_date(breaks   = seq(as.Date("1949-01-01"), as.Date("2026-01-01"), by = "1 year"),
                date_labels = "%Y", expand = c(0.01, 0.01)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Max Stream Temperature (C)")
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Year", y = "Max Daily Lake Temperature (\u00B0C)")
+preds_plot
+
+ggsave(plot = preds_plot,
+       "Figures/Historically predicted DAILY MAX lake temps 1949-2025.jpeg",
+       width = 70, height = 15, units = "cm", dpi = 300)
+
+
+# Last ~20 years
+preds.filtered2 <- preds.filtered %>%
+  filter(between(Date, as.Date("2003-06-20"), as.Date("2026-01-01")))
+
+preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit)) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_line() +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20, 25)) +
+  scale_x_date(breaks   = seq(as.Date("2003-01-01"), as.Date("2026-01-01"), by = "1 year"),
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Date", y = "Max Daily Lake Temperature (\u00B0C)")
 preds_plot2
 
+#ggsave(plot = preds_plot2,
+#       "Figures/Historically predicted DAILY MAX lake temps 2003-2025.jpeg",
+#       width = 60, height = 15, units = "cm", dpi = 300)
 
 
+# Last ~10 years (monthly x-axis labels)
+preds.filtered3 <- preds.filtered %>%
+  filter(between(Date, as.Date("2013-06-20"), as.Date("2026-01-01")))
 
-ggsave(plot = preds_plot2, 
-       "Figures/Historically predicted DAILY MAX stream temps 2003-2024.jpeg", 
-       width = 60, 
-       height = 15,
-       units = "cm",
-       dpi = 300)
-
-
-
-
-
-#Filter the observations down to just the last 20 years 
-preds.filtered3 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2013-06-20"), as.Date("2025-01-01"))) 
-
-
-preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 15, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  #scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2023-01-01"), by = "3 months"), 
-  #             date_labels = "%Y-%m") +
-  scale_x_date(breaks = "3 months", date_labels = "%Y-%B") +  # Set breaks to one month and format the labels as YYYY-MonthName
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Max Stream Temperature (C)")
+preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit)) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_line() +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20, 25)) +
+  scale_x_date(breaks = "3 months", date_labels = "%Y-%B") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Date", y = "Max Daily Lake Temperature (\u00B0C)")
 preds_plot3
 
-
-
-
-#ggsave(plot = preds_plot3, 
-#       "Figures/Historically predicted DAILY MAX stream temps 2013-2023.jpeg", 
-#       width = 60, 
-#       height = 15,
-#       units = "cm",
-#       dpi = 300)
-
-
-
-
-
-
-
-
-
-
-
-
-
+ggsave(plot = preds_plot3,
+       "Figures/Historically predicted DAILY MAX lake temps 2013-2025.jpeg",
+       width = 60, height = 15, units = "cm", dpi = 300)
 
 
 
@@ -1389,327 +990,210 @@ preds_plot3
 # Repeat the prediction process with daily MIN temperatures --------------------
 
 
-#temp.dat <- fread("Newdata/Daily HOBO, climate, and discharge data.csv")
-temp.dat <- fread("Newdata/Daily HOBO and climate data.csv")
+# --- 1. Reload and prep the HOBO training data
 
-
+temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
+temp.dat$Date <- as.Date(temp.dat$Date)
 
 temp.dat <- temp.dat %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
+  filter(between(Date,
+                 as.Date(paste(year(Date), "-06-20", sep = "")),
+                 as.Date(paste(year(Date), "-10-10",  sep = ""))))
 
 
+# --- 2. Compute the 30-day flexible moving average of MIN_TEMPERATURE within each lake
+
+flex_avg <- function(x, dates, max_window) {
+  sapply(seq_along(dates), function(i) {
+    for (w in max_window:2) {
+      vals <- x[dates %in% seq(dates[i] - (w - 1), dates[i], by = "1 day")]
+      if (length(vals) == w) return(mean(vals))
+    }
+    NA_real_
+  })
+}
+
+temp.dat_lag <- data.table(temp.dat)
+temp.dat_lag[order(Lake, Date), TEMP_flexible_avg30 := flex_avg(MIN_TEMPERATURE, Date, 30), by = Lake]
 
 
+# --- 3. Refit the final MIN model
+
+m6.flexFINAL.min <- glm(Min_Temp ~ MIN_TEMPERATURE + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
+summary(m6.flexFINAL.min)
+nagelkerke(m6.flexFINAL.min)
+accuracy(list(m6.flexFINAL.min))
 
 
+# --- 4. Load and prep the full climate record
 
 climate.daily <- fread("Newdata/climate.daily.csv")
 
-
-climate.daily <- climate.daily %>% 
-  #rename("TEMP" = MAX_TEMPERATURE) %>% 
-  mutate(Date = as.Date(Date)) %>% 
-  mutate(DOY = yday(Date)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
-  filter(!is.na(MIN_TEMPERATURE))  #Removed about 400 days out of 32,642 without climate data
-
-
+climate.daily <- climate.daily %>%
+  mutate(Date = as.Date(Date),
+         DOY  = yday(Date)) %>%
+  filter(between(as.Date(Date),
+                 as.Date(paste(year(Date), "-06-20", sep = "")),
+                 as.Date(paste(year(Date), "-9-15",  sep = "")))) %>%
+  filter(!is.na(MIN_TEMPERATURE))
 
 
+# --- 5. Compute the 30-day flexible moving average of MIN_TEMPERATURE on the climate record
 
-#Create the model
-if(FALSE) {
-  moving_average_flexible <- function(df) {
-    moving_avg_values <- sapply(df$Date, function(current_date) {
-      # Try moving averages from 7 days down to 3 days
-      for (window in 7:2) {
-        previous_days <- (current_date - (window - 1)):current_date
-        temp_values <- df$MIN_TEMPERATURE[df$Date %in% previous_days]
-        
-        # If we have all required values, calculate the moving average
-        if (length(temp_values) == window) {
-          return(mean(temp_values))
-        }
-      }
-      
-      return(NA)  # Return NA if not enough data for even a 3-day moving average
-    })
-    
-    return(moving_avg_values)
-  }
-}
-
-
-moving_average_flexible <- function(df) {
-  # Ensure correct types and ordering
+moving_average_flexible_30day <- function(df) {
   df <- df[order(df$Date), ]
   df$Date <- as.Date(df$Date)
   df$TEMP <- as.numeric(df$TEMP)
   
-  # Vector to store results
   moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
-    
     current_date <- df$Date[i]
-    
-    # Try windows from 7 down to 2
-    for (window in 7:2) {
-      previous_days <- seq(current_date - (window - 1),
-                           current_date,
-                           by = "1 day")
-      
-      # Extract temps for those exact days
-      temp_values <- df$TEMP[df$Date %in% previous_days]
-      
-      if (length(temp_values) == window) {
-        return(mean(temp_values))
-      }
+    for (window in 30:2) {
+      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
+      temp_values   <- df$TEMP[df$Date %in% previous_days]
+      if (length(temp_values) == window) return(mean(temp_values))
     }
-    
-    return(NA_real_)
+    NA_real_
   })
   
-  # Attach the column to the original df
-  df$TEMP_flexible_avg <- moving_avg_values
-  
-  return(df)
+  df$TEMP_flexible_avg30 <- moving_avg_values
+  df
 }
 
-
-
-temp.dat$Date <- as.Date(temp.dat$Date)
-TEMP_flexible_avg <- moving_average_flexible(temp.dat)
-
-
-
-TEMP_flexible_avg <- data.frame(
-  Date = TEMP_flexible_avg$Date,
-  TEMP_flexible_avg = TEMP_flexible_avg$TEMP_flexible_avg
-)
-
-
-
-temp.dat_flexlag <- temp.dat %>%
-  merge(TEMP_flexible_avg, by = "Date", all.x = TRUE) 
-
-
-
-
-
-#temp.dat$Date <- as.Date(temp.dat$Date) 
-#TEMP_flexible_avg <- moving_average_flexible(temp.dat)
-
-#temp.dat_flexlag <- cbind(temp.dat, TEMP_flexible_avg)
-
-# Run the GLM model
-m6.flex <- glm(Min_Temp ~ MIN_TEMPERATURE + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
-summary(m6.flex)
-nagelkerke(m6.flex) #0.883
-accuracy(list(m6.flex)) #0.789
-
-
-
-
-#Predict with it
-climate.daily$Date <- as.Date(climate.daily$Date)
-
-Climate_TEMP <- climate.daily %>% 
-  dplyr::select(Date, MIN_TEMPERATURE)  %>% 
+Climate_MIN <- climate.daily %>%
+  dplyr::select(Date, MIN_TEMPERATURE) %>%
   dplyr::rename(TEMP = MIN_TEMPERATURE)
 
+Climate_MIN <- moving_average_flexible_30day(Climate_MIN)
 
-TEMP_flexible_avg <- moving_average_flexible(Climate_TEMP)
-
-# Add the new column to the data
-Climate_TEMP <- cbind(climate.daily, TEMP_flexible_avg)
-Climate_TEMP$TEMP_flexible_avg <- as.numeric(Climate_TEMP$TEMP_flexible_avg)
+climate.daily$TEMP_flexible_avg30 <- as.numeric(Climate_MIN$TEMP_flexible_avg30)
 
 
+# --- 6. Predict across the full climate record
 
-
-
-
-preds <- data.frame(predict(m6.flex, newdata = Climate_TEMP, se.fit = TRUE))
+preds <- data.frame(predict(m6.flexFINAL.min, newdata = climate.daily, se.fit = TRUE))
 head(preds)
 
-
 preds.full <- cbind(climate.daily, preds)
-head(preds.full)
-
-
-preds.full$Date <- as.Date(preds.full$Date)
 preds.full <- preds.full %>% rename(temp.fit = fit)
-#preds.full <- preds.full[,-c(1,2)]
 
-#Write the predictions
-write.csv(preds.full, "Newdata/Daily MIN Temp full predictions M6.flex.csv")
+hist(preds.full$temp.fit, breaks = 50)
+
+write.csv(preds.full, "Newdata/Daily MIN Lake full predictions M6.flexFINAL.csv")
+
+str(preds.full)
 
 
+# --- 7. Plot the predictions
 
-#Add the missing time periods for plotting
-preds.full$Date <-  as.Date(preds.full$Date, format = "%Y-%m-%d")
+preds.full <- fread("Newdata/Daily MIN Lake full predictions M6.flexFINAL.csv")
+preds.full <- preds.full[, -c(1, 2)]
+
+preds.full$Date <- as.Date(preds.full$Date, format = "%Y-%m-%d")
 
 date_range <- range(preds.full$Date)
+min_date   <- as.Date(floor_date(date_range[1]))
+max_date   <- as.Date(ceiling_date(date_range[2]))
 
-min_date <- as.Date(floor_date(date_range[1]))
-max_date <- as.Date(ceiling_date(date_range[2]))
-
-Date <- data.frame(Date_Time = seq(as.POSIXct(min_date), as.POSIXct(max_date), by = "hour"))
-
-Date <- Date %>% 
+Date_spine <- data.frame(
+  Date_Time = seq(as.POSIXct(min_date), as.POSIXct(max_date), by = "hour")
+) %>%
   mutate(Date = format(Date_Time, "%Y-%m-%d"),
          Time = format(Date_Time, "%H:%M"))
 
-
-
-
-preds.full <- preds.full %>% 
+preds.full <- preds.full %>%
   mutate(Date = format(Date, "%Y-%m-%d"))
 
-preds.filtered <- merge(Date, preds.full, by = c("Date"), all = TRUE)
-#View(preds.filtered)
+preds.filtered <- merge(Date_spine, preds.full, by = "Date", all = TRUE)
 
 
-
-
+# Full historical record
 preds.unfiltered <- preds.filtered
 
-preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 27, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1929-01-01"), as.Date("2025-01-01"), by = "1 year"), 
-               date_labels = "%Y", expand = c(0, 0)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Min Stream Temperature (C)")
+preds_unfiltered_plot <- ggplot(preds.unfiltered, aes(x = as.Date(Date), y = temp.fit)) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 27, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_line() +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks   = seq(as.Date("1929-01-01"), as.Date("2026-01-01"), by = "1 year"),
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Date", y = "Min Daily Lake Temperature (\u00B0C)")
 preds_unfiltered_plot
 
+#ggsave(plot = preds_unfiltered_plot,
+#       "Figures/Historically predicted DAILY MIN lake temps 1929-2025.jpeg",
+#       width = 80, height = 15, units = "cm", dpi = 300)
 
 
+# Last ~75 years
+preds.filtered <- preds.filtered %>%
+  filter(between(Date, as.Date("1949-06-20"), as.Date("2026-01-01")))
 
-#ggsave(plot = preds_unfiltered_plot, 
-#       "Figures/Historically predicted DAILY MIN stream temps 1929-2024.jpeg", 
-#       width = 80, 
-#       height = 15,
-#       units = "cm",
-#       dpi = 300)
-
-
-
-
-
-
-
-
-
-
-#Filter the observations down to just the last 50 years 
-preds.filtered <- preds.filtered %>% 
-  filter(between(Date, as.Date("1973-05-01"), as.Date("2023-09-30"))) 
-
-
-# Convert "Date" variable to class "Date"
-#preds.filtered$Date <-  as.Date(preds.filtered$Date, format = "%Y-%m-%d")
-
-str(preds.filtered)
-
-#preds.filtered$Date <- as.Date(preds.filtered$Date)
-
-
-preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 15, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2023-01-01"), by = "1 year"), 
-               date_labels = "%Y", expand = c(0, 0)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Stream Temperature (C)")
+preds_plot <- ggplot(preds.filtered, aes(x = as.Date(Date), y = temp.fit)) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 30, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_line() +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks   = seq(as.Date("1949-01-01"), as.Date("2026-01-01"), by = "1 year"),
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Year", y = "Min Daily Lake Temperature (\u00B0C)")
 preds_plot
 
+ggsave(plot = preds_plot,
+       "Figures/Historically predicted DAILY MIN lake temps 1949-2025.jpeg",
+       width = 70, height = 15, units = "cm", dpi = 300)
 
 
+# Last ~20 years
+preds.filtered2 <- preds.filtered %>%
+  filter(between(Date, as.Date("2003-06-20"), as.Date("2026-01-01")))
 
-#ggsave(plot = preds_plot, 
-#       "Figures/Historically predicted DAILY MIN stream temps 1973-2023.jpeg", 
-#       width = 60, 
-#       height = 15,
-#       units = "cm",
-#       dpi = 300)
-
-
-
-
-
-
-#Filter the observations down to just the last 20 years 
-preds.filtered2 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2003-05-01"), as.Date("2023-09-30"))) 
-
-
-preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 17, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2023-01-01"), by = "1 year"), 
-               date_labels = "%Y", expand = c(0, 0)) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Stream Temperature (C)")
+preds_plot2 <- ggplot(preds.filtered2, aes(x = as.Date(Date), y = temp.fit)) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_line() +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks   = seq(as.Date("2003-01-01"), as.Date("2026-01-01"), by = "1 year"),
+               date_labels = "%Y", expand = c(0.01, 0.01)) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Date", y = "Min Daily Lake Temperature (\u00B0C)")
 preds_plot2
 
+#ggsave(plot = preds_plot2,
+#       "Figures/Historically predicted DAILY MIN lake temps 2003-2025.jpeg",
+#       width = 60, height = 15, units = "cm", dpi = 300)
 
 
+# Last ~10 years (monthly x-axis labels)
+preds.filtered3 <- preds.filtered %>%
+  filter(between(Date, as.Date("2013-06-20"), as.Date("2026-01-01")))
 
-#ggsave(plot = preds_plot2, 
-#       "Figures/Historically predicted DAILY MIN stream temps 2003-2023.jpeg", 
-#       width = 60, 
-#       height = 15,
-#       units = "cm",
-#       dpi = 300)
-
-
-
-
-
-#Filter the observations down to just the last 20 years 
-preds.filtered3 <- preds.filtered %>% 
-  filter(between(Date, as.Date("2013-05-01"), as.Date("2023-09-30"))) 
-
-
-preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit))+
-  geom_line()+
-  geom_hline(yintercept = 16, linewidth = 2, col = "red")+
-  geom_hline(yintercept = 10, linewidth = 15, col = "blue", alpha = 0.3)+
-  geom_hline(yintercept = 8, linewidth = 2, col = "blue")+
-  geom_hline(yintercept = 12, linewidth = 2, col = "blue")+
-  theme_cowplot()+
-  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20))+
-  #scale_x_date(breaks = seq(as.Date("1973-01-01"), as.Date("2023-01-01"), by = "3 months"), 
-  #             date_labels = "%Y-%m") +
-  scale_x_date(breaks = "3 months", date_labels = "%Y-%B") +  # Set breaks to one month and format the labels as YYYY-MonthName
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(x = "Date", y = "Stream Temperature (C)")
+preds_plot3 <- ggplot(preds.filtered3, aes(x = as.Date(Date), y = temp.fit)) +
+  geom_hline(yintercept = 16, linewidth = 2, col = "red") +
+  geom_hline(yintercept = 10, linewidth = 36, col = "blue", alpha = 0.3) +
+  geom_hline(yintercept = 8,  linewidth = 2, col = "blue") +
+  geom_hline(yintercept = 12, linewidth = 2, col = "blue") +
+  geom_line() +
+  theme_cowplot() +
+  scale_y_continuous(breaks = c(-15, -10, -5, 0, 5, 10, 15, 20)) +
+  scale_x_date(breaks = "3 months", date_labels = "%Y-%B") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Date", y = "Min Daily Lake Temperature (\u00B0C)")
 preds_plot3
 
-
-
-
-#ggsave(plot = preds_plot3, 
-#       "Figures/Historically predicted DAILY MIN stream temps 2013-2023.jpeg", 
-#       width = 60, 
-#       height = 15,
-#       units = "cm",
-#       dpi = 300)
+ggsave(plot = preds_plot3,
+       "Figures/Historically predicted DAILY MIN lake temps 2013-2025.jpeg",
+       width = 60, height = 15, units = "cm", dpi = 300)
 
 
 
@@ -1718,14 +1202,7 @@ preds_plot3
 
 
 
-
-
-
-
-
-
-
-
+#-----------------------
 
 
 

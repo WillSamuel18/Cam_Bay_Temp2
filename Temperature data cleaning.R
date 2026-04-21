@@ -1118,7 +1118,7 @@ str(lake.dat)
 write.csv(lake.dat, "Newdata/HOBO LAKE Temp by day.csv")
 
 
-ggplot(lake.dat, aes(Date, Temp), group = Lake)+
+ggplot(lake.dat, aes(Date, Temp, group = Lake, color = Lake))+
   geom_line(linewidth = 0.75)+
   labs(x = "Date", y = "Temperature (C)")+
   theme_cowplot()
@@ -1134,12 +1134,12 @@ write.csv(lake.dat, "Newdata/HOBO LAKE Temp full time period.csv")
 
 
 
-Temp_data <- ggplot(lake.dat, aes(Date, Temp), group = lake)+
-  geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
+Temp_data <- ggplot(lake.dat, aes(Date, Temp, group = Lake, color = Lake))+
+  #geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
   geom_line(linewidth = 0.5)+
   #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
-  scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2025-12-31"), by = "1 year"),
-               date_labels = "%Y")+
+  #scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2025-12-31"), by = "1 year"),
+               #date_labels = "%Y")+
   labs(x = "Date", y = "Temperature (C)")+
   theme_cowplot()
 Temp_data
