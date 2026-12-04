@@ -30,6 +30,19 @@ set.seed(1)
 rm(list=ls(all=TRUE)) # clear the working environment
 
 
+# Season window ----------------------------------------------------------
+# One place to set the season used for model fitting, hindcasting, and summaries.
+# (Previously the exploratory models used Jun 10-Oct 10, the final model Jun 20-Oct 10,
+#  the MIN hindcast Jun 20-Sep 15, and the summaries Jun 20-Sep 15.)
+season_start <- "06-20"
+season_end   <- "10-10"
+
+in_season <- function(d) {
+  d <- as.Date(d)
+  between(d, as.Date(paste0(year(d), "-", season_start)), as.Date(paste0(year(d), "-", season_end)))
+}
+
+
 
 # Quick data prep ---------------------------------------------------------
 
@@ -117,8 +130,7 @@ temp.dat <- temp.dat %>%
   # mutate(DOY = yday(Date)) %>% 
   #rename(TEMP = MEAN_TEMPERATURE) %>% 
   #filter(!is.na(TEMP) & !is.na(Temp) & !is.na(discharge)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-10", sep = "")), 
-                 as.Date(paste(year(Date), "-10-10", sep = ""))))
+  filter(in_season(Date))
 #filter(Temp > 0)
 
 
@@ -457,7 +469,11 @@ print(relative_importance)
 
 
 #Estimate error
-cv.err.6_flex <- cv.glm(datAIC, m6.flexFINAL, K = 10)$delta
+#FIX (Nov 2026): cross-validate on the same rows the final model was fit to
+#(previously used datAIC, which had different rows). delta = CV mean squared error (C^2); sqrt = CV RMSE (C)
+cv_dat <- temp.dat_lag %>% dplyr::select(Temp, TEMP, TEMP_flexible_avg30, DOY) %>% tidyr::drop_na()
+m6.flexFINAL.cv <- glm(Temp ~ TEMP + TEMP_flexible_avg30 + DOY, data = cv_dat)
+cv.err.6_flex <- cv.glm(cv_dat, m6.flexFINAL.cv, K = 10)$delta
 cv.err.6_flex
 sqrt(cv.err.6_flex)
 #RMSE = 2.039 degrees C
@@ -503,8 +519,8 @@ MAE #mean absolute error = 1.57 degrees C
 
 
 
-# Create Q-Q plot
-residuals <- resid(m4)
+# Create Q-Q plot (FIX Nov 2026: was using m4 instead of the final model)
+residuals <- resid(m6.flexFINAL)
 
 
 qqnorm(residuals)
@@ -542,9 +558,7 @@ temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
 temp.dat$Date <- as.Date(temp.dat$Date)
 
 temp.dat <- temp.dat %>%
-  filter(between(Date,
-                 as.Date(paste(year(Date), "-06-20", sep = "")),
-                 as.Date(paste(year(Date), "-10-10",  sep = ""))))
+  filter(in_season(Date))
 
 
 # 2. Compute the 30-day flexible moving average within each lake
@@ -580,9 +594,7 @@ climate.daily <- climate.daily %>%
   rename("TEMP" = MEAN_TEMPERATURE) %>%
   mutate(Date = as.Date(Date),
          DOY  = yday(Date)) %>%
-  filter(between(as.Date(Date),
-                 as.Date(paste(year(Date), "-06-20", sep = "")),
-                 as.Date(paste(year(Date), "-10-10",  sep = "")))) %>%
+  filter(in_season(Date)) %>%
   filter(!is.na(TEMP))
 
 
@@ -785,9 +797,7 @@ temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
 temp.dat$Date <- as.Date(temp.dat$Date)
 
 temp.dat <- temp.dat %>%
-  filter(between(Date,
-                 as.Date(paste(year(Date), "-06-20", sep = "")),
-                 as.Date(paste(year(Date), "-10-10",  sep = ""))))
+  filter(in_season(Date))
 
 
 # --- 2. Compute the 30-day flexible moving average of MAX_TEMPERATURE within each lake
@@ -821,9 +831,7 @@ climate.daily <- fread("Newdata/climate.daily.csv")
 climate.daily <- climate.daily %>%
   mutate(Date = as.Date(Date),
          DOY  = yday(Date)) %>%
-  filter(between(as.Date(Date),
-                 as.Date(paste(year(Date), "-06-20", sep = "")),
-                 as.Date(paste(year(Date), "-10-10",  sep = "")))) %>%
+  filter(in_season(Date)) %>%
   filter(!is.na(MAX_TEMPERATURE))
 
 
@@ -996,9 +1004,7 @@ temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
 temp.dat$Date <- as.Date(temp.dat$Date)
 
 temp.dat <- temp.dat %>%
-  filter(between(Date,
-                 as.Date(paste(year(Date), "-06-20", sep = "")),
-                 as.Date(paste(year(Date), "-10-10",  sep = ""))))
+  filter(in_season(Date))
 
 
 # --- 2. Compute the 30-day flexible moving average of MIN_TEMPERATURE within each lake
@@ -1032,9 +1038,7 @@ climate.daily <- fread("Newdata/climate.daily.csv")
 climate.daily <- climate.daily %>%
   mutate(Date = as.Date(Date),
          DOY  = yday(Date)) %>%
-  filter(between(as.Date(Date),
-                 as.Date(paste(year(Date), "-06-20", sep = "")),
-                 as.Date(paste(year(Date), "-9-15",  sep = "")))) %>%
+  filter(in_season(Date)) %>%
   filter(!is.na(MIN_TEMPERATURE))
 
 
@@ -1225,9 +1229,9 @@ ggsave(plot = preds_plot3,
 
 
 
-preds.full <- fread("Newdata/Daily full predictions M6.flex.csv") #Goes back to 1929
-preds.max.full <- fread("Newdata/Daily MAX Temp full predictions M6.flex.csv") #Goes back to 1929
-preds.min.full <- fread("Newdata/Daily MIN Temp full predictions M6.flex.csv") #Goes back to 1929
+preds.full <- fread("Newdata/Daily Lake full predictions M6.flexFINAL.csv")
+preds.max.full <- fread("Newdata/Daily MAX Lake full predictions M6.flexFINAL.csv")
+preds.min.full <- fread("Newdata/Daily MIN Lake full predictions M6.flexFINAL.csv")
 
 
 preds.full <- preds.full[,-c(1,2)]
@@ -1235,22 +1239,19 @@ preds.max.full <- preds.max.full[,-c(1,2)]
 preds.min.full <- preds.min.full[,-c(1,2)]
 
 
-#Filter to just the open water fish spawning season
+#Filter to the lake season window (set at top of script)
 preds.full <- preds.full %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
-                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  filter(in_season(Date)) %>% 
   rename(mean_temp = temp.fit)
 
 
 preds.max.full <- preds.max.full %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
-                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  filter(in_season(Date)) %>% 
   rename(max_temp = temp.fit)
 
 
 preds.min.full <- preds.min.full %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
-                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  filter(in_season(Date)) %>% 
   rename(min_temp = temp.fit)
 
 
@@ -1291,14 +1292,14 @@ preds_boxplot <- ggplot(preds.full, aes(group = as.Date(LOCAL_YEAR))) +
   scale_x_date(breaks = seq(as.Date("1949-01-01"), as.Date("2025-01-01"), by = "1 year"), 
                date_labels = "%Y") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  labs(x = "Date", y = "Mean Stream Temperature (C)")
+  labs(x = "Date", y = "Mean Lake Temperature (C)")
 preds_boxplot
 
 
 
 
 ggsave(plot = preds_boxplot, 
-       "Figures/Historically predicted DAILY MEAN stream temps 1949-2024 BOXPLOT.jpeg", 
+       "Figures/Historically predicted DAILY MEAN lake temps 1949-2025 BOXPLOT.jpeg", 
        width = 70, 
        height = 15,
        units = "cm",
@@ -1350,20 +1351,23 @@ preds.min.full <- preds.min.full %>%
 
 obs_per_year <- preds.full %>%
   group_by(LOCAL_YEAR) %>%
+  #FIX (Nov 2026): median is computed BEFORE mean_temp is overwritten; previously median_temp
+  #was the median of the single yearly mean (so it just equaled mean_temp).
   summarize(num_measurements = n(), 
-            mean_temp = mean(mean_temp, na.rm = TRUE),
             median_temp = median(mean_temp, na.rm = TRUE),
+            mean_temp = mean(mean_temp, na.rm = TRUE),
             mean_above_16 = (sum(mean_above_16, na.rm = TRUE)/num_measurements)*100,
-            mean_between_8_12 = (sum(between_8_12, na.rm = TRUE)/num_measurements)*100)
+            mean_between_8_12 = (sum(between_8_12, na.rm = TRUE)/num_measurements)*100) %>%
+  relocate(mean_temp, .before = median_temp)
 
 
 
 #percent_days_above_16 = count(temp.fit > 16)/num_measurements)
 print(n = 100, obs_per_year)
-mean(obs_per_year$mean_temp, na.rm = TRUE) #6.81
-median(obs_per_year$median_temp, na.rm = TRUE) #6.82
-mean(obs_per_year$mean_between_8_12, na.rm = TRUE) #29.78 of days between 8 and 12 C
-median(obs_per_year$mean_between_8_12, na.rm = TRUE) #31.25 of days between 8 and 12 C
+mean(obs_per_year$mean_temp, na.rm = TRUE)
+median(obs_per_year$median_temp, na.rm = TRUE)
+mean(obs_per_year$mean_between_8_12, na.rm = TRUE)
+median(obs_per_year$mean_between_8_12, na.rm = TRUE)
 
 
 
@@ -1377,9 +1381,9 @@ obs_per_year_max <- preds.max.full %>%
 
 
 print(n = 100, obs_per_year_max)
-max(obs_per_year_max$max_temp, na.rm = TRUE) # 22.36
-mean(obs_per_year_max$max_above_16, na.rm = TRUE) #6.4 of days above 16 C
-median(obs_per_year_max$max_above_16, na.rm = TRUE) #2.86 of days above 16 C
+max(obs_per_year_max$max_temp, na.rm = TRUE)
+mean(obs_per_year_max$max_above_16, na.rm = TRUE)
+median(obs_per_year_max$max_above_16, na.rm = TRUE)
 
 
 
@@ -1396,7 +1400,7 @@ obs_per_year_min <- preds.min.full %>%
   summarize(num_measurements = n(), 
             min_temp = min(min_temp, na.rm = TRUE),
             min_below_8 = (sum(min_below_8, na.rm = TRUE)/num_measurements)*100)
-print(n = 100, obs_per_year_max)
+print(n = 100, obs_per_year_min)
 
 
 
@@ -1405,7 +1409,10 @@ mins <- obs_per_year_min[,c(3,4)]
 
 
 
-summary_table <- cbind(obs_per_year, maxes, mins)
+#FIX (Nov 2026): join by year rather than cbind, so rows can't misalign if years differ
+summary_table <- obs_per_year %>%
+  left_join(dplyr::select(obs_per_year_max, -num_measurements), by = "LOCAL_YEAR") %>%
+  left_join(dplyr::select(obs_per_year_min, -num_measurements), by = "LOCAL_YEAR")
 
 
 summary_table <- summary_table %>% 
@@ -1418,23 +1425,18 @@ summary_table <- summary_table %>%
 
 
 
-write.csv(summary_table, "Newdata/Summary Table.csv")
+write.csv(summary_table, "Newdata/Summary Table LAKE.csv")
 
 
 
 str(summary_table)
-summary(lm(mean_temp ~ LOCAL_YEAR, data = summary_table)) #0.027935 * 75 yrs = 2.09 C 
-summary(lm(max_temp ~ LOCAL_YEAR, data = summary_table)) #0.02824 * 75 yrs = 2.118 C
-summary(lm(min_temp ~ LOCAL_YEAR, data = summary_table)) #0.02524 * 75 yrs = 1.893 C
-#Both all temps have increased significantly 
+summary(lm(mean_temp ~ LOCAL_YEAR, data = summary_table))
+summary(lm(max_temp ~ LOCAL_YEAR, data = summary_table))
+summary(lm(min_temp ~ LOCAL_YEAR, data = summary_table))
 
 summary(lm(percent_of_days_with_max_above_16 ~ LOCAL_YEAR, data = summary_table))
-#The number of ice-free days with a max temp above 16 has increased significantly (8% more frequent) p = 0.002
-#There is on average, 6.96 more days (8%) with a max temp above 16 per year 
 
 summary(lm(percent_of_days_with_mean_between_8_12 ~ LOCAL_YEAR, data = summary_table))
-#The percent of days with a mean between 8 and 12 C has increased significantly, 
-#by 0.16 percent per year or 12.28% total, which is 87*0.1228 = 10.7 days total. 
 
 
 
@@ -1442,7 +1444,7 @@ summary(lm(percent_of_days_with_mean_between_8_12 ~ LOCAL_YEAR, data = summary_t
 
 
 
-stream_temp_trends <- ggplot()+
+lake_temp_trends <- ggplot()+
   #geom_point(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = mean_annual_max_temps),#
   #           col = "red3", fill = "red3", alpha = 0.8, shape = 22, size = 2) +#
   #geom_line(data = obs_per_year_max, aes(x = LOCAL_YEAR, y = mean_annual_max_temps), lwd = 0.5,
@@ -1461,14 +1463,14 @@ stream_temp_trends <- ggplot()+
               col = "red3") +
   scale_y_continuous(breaks = seq(-2, 20, by = 2)) +
   scale_x_continuous(breaks = seq(1930, 2025, by = 5)) +
-  labs(x = "Year", y = "Mean and Max Summer Stream Temperature (predicted)") +
+  labs(x = "Year", y = "Mean and Max Summer Lake Temperature (predicted)") +
   theme_cowplot()
 
-stream_temp_trends
+lake_temp_trends
 
 
-ggsave(plot = stream_temp_trends, 
-       "Figures/Historical trendline of mean and max summer stream temps.jpeg", 
+ggsave(plot = lake_temp_trends, 
+       "Figures/Historical trendline of mean and max summer lake temps.jpeg", 
        width = 25, 
        height = 16.5,
        units = "cm",
@@ -1478,7 +1480,7 @@ ggsave(plot = stream_temp_trends,
 
 
 
-annual_stream_temp_trends <- ggplot(preds.full, aes(x = DOY, y = mean_temp))+
+annual_lake_temp_trends <- ggplot(preds.full, aes(x = DOY, y = mean_temp))+
   geom_point(size = 2, alpha = 0.2)+
   geom_smooth(aes(group = LOCAL_YEAR, color = LOCAL_YEAR), se = F)+
   scale_color_viridis(option="D", discrete = FALSE, alpha = 0.7) +
@@ -1486,7 +1488,7 @@ annual_stream_temp_trends <- ggplot(preds.full, aes(x = DOY, y = mean_temp))+
   #scale_x_continuous(breaks = seq(1930, 2023, by = 5))+
   #scale_x_date(breaks = seq(as.Date("06-20"), as.Date("09-15"), by = "10 days"), 
   #             date_labels = "%m-%d") +
-  labs(x = "Day of Year", y = "Daily Mean Stream Temperature (predicted)", color = "Year")+
+  labs(x = "Day of Year", y = "Daily Mean Lake Temperature (predicted)", color = "Year")+
   theme_cowplot()+
   scale_x_continuous(expand = c(0.01, 0.01))+
   scale_y_continuous(expand = c(0.02, 0.05))+
@@ -1497,10 +1499,10 @@ annual_stream_temp_trends <- ggplot(preds.full, aes(x = DOY, y = mean_temp))+
         legend.direction = "horizontal") +  # Ensure legend items are arranged horizontally
   guides(color = guide_colorbar(barwidth = 10, barheight = 1.3))  # Adjust barwidth and barheight as needed
 
-annual_stream_temp_trends
+annual_lake_temp_trends
 
-ggsave(plot = annual_stream_temp_trends, 
-       "Figures/Mean Daily Summer Temperatures.jpeg", 
+ggsave(plot = annual_lake_temp_trends, 
+       "Figures/Mean Daily Summer LAKE Temperatures.jpeg", 
        width = 20, 
        height = 12,
        units = "cm",
@@ -1512,17 +1514,16 @@ ggsave(plot = annual_stream_temp_trends,
 preds.full <- preds.full %>%
   mutate(Decade = floor(LOCAL_YEAR / 10) * 10)
 
-mean(preds.full$mean_temp[preds.full$Decade == '1950'], na.rm = T) #6.34 deg C
-mean(preds.full$mean_temp[preds.full$Decade == '2020'], na.rm = T) #8.20 deg C
-#This warming trend aling with what the models showed earlier
+(mean_1950s <- mean(preds.full$mean_temp[preds.full$Decade == '1950'], na.rm = T))
+(mean_2020s <- mean(preds.full$mean_temp[preds.full$Decade == '2020'], na.rm = T))
 
 
 preds.full$mean_temp
 
 mean_temp_by_decade <- ggplot(preds.full)+
   geom_density(aes(x=mean_temp, group = Decade, fill = Decade), alpha = 0.4)+
-  geom_vline(xintercept = 6.36, linewidth = 2,  col = "black") +# col = "#1E6B74") +
-  geom_vline(xintercept = 8.26, linewidth = 2, col = "black") + # col = "#BF4E1E") +
+  geom_vline(xintercept = mean_1950s, linewidth = 2,  col = "black") +# col = "#1E6B74") +
+  geom_vline(xintercept = mean_2020s, linewidth = 2, col = "black") + # col = "#BF4E1E") +
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
   #scale_fill_gradient(low = "#1E6B74", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
   labs(x = "Mean Daily Temperature (\u00B0C)")+
@@ -1534,21 +1535,21 @@ mean_temp_by_decade <- ggplot(preds.full)+
 mean_temp_by_decade
 
 ggsave(plot = mean_temp_by_decade, 
-       "Figures/mean_temp_by_decade.jpeg", 
+       "Figures/mean_temp_by_decade_LAKE.jpeg", 
        width = 15, 
        height = 10,
        units = "cm",
        dpi = 300)
 
 
-mean(preds.full$max_temp[preds.full$Decade == '1950'], na.rm = T) #7.56 deg C
-mean(preds.full$max_temp[preds.full$Decade == '2020'], na.rm = T) #9.26 deg C
+(max_1950s <- mean(preds.full$max_temp[preds.full$Decade == '1950'], na.rm = T))
+(max_2020s <- mean(preds.full$max_temp[preds.full$Decade == '2020'], na.rm = T))
 
 max_temp_by_decade <- ggplot(preds.full)+
   geom_density(aes(x=max_temp, group = Decade, fill = Decade), alpha = 0.4)+
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
-  geom_vline(xintercept = 7.56, linewidth = 2, col = "black") +# col = "#1E6B74") +
-  geom_vline(xintercept = 9.26, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
+  geom_vline(xintercept = max_1950s, linewidth = 2, col = "black") +# col = "#1E6B74") +
+  geom_vline(xintercept = max_2020s, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
   labs(x = "Max Daily Temperature (\u00B0C)")+
   theme_cowplot()+
   scale_x_continuous(expand = c(0,0))+
@@ -1558,7 +1559,7 @@ max_temp_by_decade <- ggplot(preds.full)+
 max_temp_by_decade
 
 ggsave(plot = max_temp_by_decade, 
-       "Figures/max_temp_by_decade.jpeg", 
+       "Figures/max_temp_by_decade_LAKE.jpeg", 
        width = 15, 
        height = 10,
        units = "cm",
@@ -1621,22 +1622,22 @@ above_16_by_decade <- ggplot(summary_table)+
 above_16_by_decade
 
 ggsave(plot = above_16_by_decade, 
-       "Figures/above_16_by_decade.jpeg", 
+       "Figures/above_16_by_decade_LAKE.jpeg", 
        width = 15, 
        height = 10,
        units = "cm",
        dpi = 300)
 
 
-mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '1950'], na.rm = T) #25.9% of days, or 22.5 days
-mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '2020'], na.rm = T) #31.3% of days, or 27.2 days
+(pct812_1950s <- mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '1950'], na.rm = T))
+(pct812_2020s <- mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '2020'], na.rm = T))
 
 
 between_12_8_by_decade <- ggplot(summary_table)+
   geom_density(aes(x=percent_of_days_with_mean_between_8_12, group = Decade, fill = Decade), alpha = 0.5)+
   #scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
-  geom_vline(xintercept = 25.9, linewidth = 2,  col = "black") + # col = "#1E6B74") +
-  geom_vline(xintercept = 31.3, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
+  geom_vline(xintercept = pct812_1950s, linewidth = 2,  col = "black") + # col = "#1E6B74") +
+  geom_vline(xintercept = pct812_2020s, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
   #scale_fill_gradient(low = "#008E9B", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
   labs(x = "Percent of Days between 8 and 12 \u00B0C")+
@@ -1648,7 +1649,7 @@ between_12_8_by_decade <- ggplot(summary_table)+
 between_12_8_by_decade
 
 ggsave(plot = between_12_8_by_decade, 
-       "Figures/between_12_8_by_decade.jpeg", 
+       "Figures/between_12_8_by_decade_LAKE.jpeg", 
        width = 15, 
        height = 10,
        units = "cm",
@@ -1662,12 +1663,16 @@ ggsave(plot = between_12_8_by_decade,
 
 
 # Look at the temperature during migration timing -------------------------
+# PARKED (Nov 2026): this section was copied from the stream script. Migration happens through
+# Freshwater Creek, so it's unclear whether lake temps during migration windows are needed.
+# Wrapped in if (FALSE) so it doesn't run; decide whether to adapt or delete.
+if (FALSE) {
 
 
-preds.full <- fread("Newdata/Daily full predictions M6.flex.csv") #Goes back to 1929
-preds.max.full <- fread("Newdata/Daily MAX Temp full predictions M6.flex.csv") #Goes back to 1929
-preds.min.full <- fread("Newdata/Daily MIN Temp full predictions M6.flex.csv") #Goes back to 1929
-summary_table <- fread("Newdata/Summary Table.csv") 
+preds.full <- fread("Newdata/Daily Lake full predictions M6.flexFINAL.csv")
+preds.max.full <- fread("Newdata/Daily MAX Lake full predictions M6.flexFINAL.csv")
+preds.min.full <- fread("Newdata/Daily MIN Lake full predictions M6.flexFINAL.csv")
+summary_table <- fread("Newdata/Summary Table LAKE.csv") 
 migration.data <- fread("Data/entrymodel_paired_WS.csv") 
 
 
@@ -1677,22 +1682,19 @@ preds.max.full <- preds.max.full[,-c(1,2)]
 preds.min.full <- preds.min.full[,-c(1,2)]
 
 
-#Filter to just the open water fish spawning season
+#Filter to the lake season window (set at top of script)
 preds.full <- preds.full %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
-                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  filter(in_season(Date)) %>% 
   rename(mean_temp = temp.fit)
 
 
 preds.max.full <- preds.max.full %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
-                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  filter(in_season(Date)) %>% 
   rename(max_temp = temp.fit)
 
 
 preds.min.full <- preds.min.full %>%
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), 
-                 as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  filter(in_season(Date)) %>% 
   rename(min_temp = temp.fit)
 
 
@@ -1790,7 +1792,7 @@ migration_temps <- ggplot(preds.full_2014UP)+
 migration_temps
 
 ggsave(plot = migration_temps, 
-       "Figures/migration_temps.jpeg", 
+       "Figures/migration_temps_LAKE.jpeg", 
        width = 20, 
        height = 12,
        units = "cm",
@@ -1834,7 +1836,7 @@ migration_temps_full
 
 
 ggsave(plot = migration_temps_full, 
-       "Figures/migration_temps_full.jpeg", 
+       "Figures/migration_temps_full_LAKE.jpeg", 
        width = 20, 
        height = 12,
        units = "cm",
@@ -1882,30 +1884,10 @@ migration_temps_max <- ggplot(preds.full_2014UP)+
 migration_temps_max
 
 ggsave(plot = migration_temps_max, 
-       "Figures/migration_temps_max.jpeg", 
+       "Figures/migration_temps_max_LAKE.jpeg", 
        width = 20, 
        height = 12,
        units = "cm",
        dpi = 300)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+} # end parked migration section

@@ -270,6 +270,21 @@ TEMP <- temp.dat %>% dplyr::select(Date, TEMP)
 TEMP$Date <- as.Date(TEMP$Date)
 
 
+#FIX (Dec 2026): build the 24 hour lag and the moving averages from the full air temperature record, 
+#with one row per calendar day, instead of from temp.dat (which only has days with stream data). 
+#Before, the 3-7 day averages counted rows, so a window could reach across the gap between deployments 
+#(up to 699 days back). Days with no air temp stay in as NA, so a window with a missing day becomes NA.
+#Starting on Jun 1 2017 covers the first stream data with room for the 7 day window.
+temp.dat$Date <- as.Date(temp.dat$Date)
+
+climate.full <- fread("Newdata/climate.daily.csv") %>% 
+  dplyr::select(Date, TEMP = MEAN_TEMPERATURE) %>% 
+  mutate(Date = as.Date(Date)) %>% 
+  complete(Date = seq(min(Date), max(Date), by = "1 day")) %>% 
+  filter(Date >= as.Date("2017-06-01")) %>% 
+  arrange(Date)
+
+
 # Create a function to apply a lag based on the Date
 #lag_function <- function(df) {
   # Create a lag column by matching the current Date with the previous day
@@ -308,11 +323,11 @@ lag_function <- function(df) {
 }
 
 
-# Apply the function to get the 24-hour lag
-TEMP_lag_24h <- lag_function(temp.dat)
+# Apply the function to get the 24-hour lag (from the full air temp record)
+TEMP_lag_24h <- lag_function(climate.full) %>% dplyr::select(Date, TEMP_lag_24h)
 
-# Add the lag column to the data frame
-temp.dat_lag <- cbind(temp.dat, TEMP_lag_24h)
+# Add the lag column to the data frame, matched by date
+temp.dat_lag <- merge(temp.dat, TEMP_lag_24h, by = "Date", all.x = TRUE)
 
 # Remove the first row, as it does not have a lag value
 #Going to wait to remove this until I do the moving averages below
@@ -384,10 +399,12 @@ moving_average_3days <- function(df) {
 
 
 # Apply the function to get the 3-day moving average
-TEMP_3day_avg <- moving_average_3days(temp.dat)
+TEMP_3day_avg <- data.frame(Date = climate.full$Date, TEMP_3day_avg = moving_average_3days(climate.full))
 
 # Add the 3-day moving average column to the data frame
-temp.dat_3lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_3day_avg)
+temp.dat_3lag <- temp.dat %>% 
+  merge(TEMP_lag_24h, by = "Date", all.x = TRUE) %>% 
+  merge(TEMP_3day_avg, by = "Date", all.x = TRUE)
 
 # Remove rows with NA in TEMP_3day_avg and TEMP_lag_24h (if needed)
 #temp.dat_3lag <- temp.dat_3lag[!is.na(temp.dat_3lag$TEMP_3day_avg) & !is.na(temp.dat_3lag$TEMP_lag_24h), ]
@@ -443,9 +460,11 @@ moving_average_4days <- function(df) {
 }
 
 
-TEMP_4day_avg <- moving_average_4days(temp.dat)
+TEMP_4day_avg <- data.frame(Date = climate.full$Date, TEMP_4day_avg = moving_average_4days(climate.full))
 
-temp.dat_4lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_4day_avg)
+temp.dat_4lag <- temp.dat %>% 
+  merge(TEMP_lag_24h, by = "Date", all.x = TRUE) %>% 
+  merge(TEMP_4day_avg, by = "Date", all.x = TRUE)
 
 # Remove rows with NA in TEMP_4day_avg and TEMP_lag_24h (if needed)
 # temp.dat_4lag <- temp.dat_4lag[!is.na(temp.dat_4lag$TEMP_4day_avg) & !is.na(temp.dat_4lag$TEMP_lag_24h), ]
@@ -500,8 +519,10 @@ moving_average_5days <- function(df) {
 }
 
 
-TEMP_5day_avg <- moving_average_5days(temp.dat)
-temp.dat_5lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_5day_avg)
+TEMP_5day_avg <- data.frame(Date = climate.full$Date, TEMP_5day_avg = moving_average_5days(climate.full))
+temp.dat_5lag <- temp.dat %>% 
+  merge(TEMP_lag_24h, by = "Date", all.x = TRUE) %>% 
+  merge(TEMP_5day_avg, by = "Date", all.x = TRUE)
 
 # Run the GLM model for 5-day moving average
 m6.5 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_5day_avg + DOY, data = temp.dat_5lag)
@@ -553,8 +574,10 @@ moving_average_6days <- function(df) {
   out
 }
 
-TEMP_6day_avg <- moving_average_6days(temp.dat)
-temp.dat_6lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_6day_avg)
+TEMP_6day_avg <- data.frame(Date = climate.full$Date, TEMP_6day_avg = moving_average_6days(climate.full))
+temp.dat_6lag <- temp.dat %>% 
+  merge(TEMP_lag_24h, by = "Date", all.x = TRUE) %>% 
+  merge(TEMP_6day_avg, by = "Date", all.x = TRUE)
 
 # Run the GLM model for 6-day moving average
 m6.6 <- glm(Temp ~ TEMP + TEMP_lag_24h + TEMP_6day_avg + DOY, data = temp.dat_6lag)
@@ -616,8 +639,10 @@ moving_average_7days <- function(df) {
   out
 }
 
-TEMP_7day_avg <- moving_average_7days(temp.dat)
-temp.dat_7lag <- cbind(temp.dat, TEMP_lag_24h, TEMP_7day_avg)
+TEMP_7day_avg <- data.frame(Date = climate.full$Date, TEMP_7day_avg = moving_average_7days(climate.full))
+temp.dat_7lag <- temp.dat %>% 
+  merge(TEMP_lag_24h, by = "Date", all.x = TRUE) %>% 
+  merge(TEMP_7day_avg, by = "Date", all.x = TRUE)
 
 #I haven't created this function yet, its a few lines below
 ##temp.dat_flexlag <- temp.dat_flexlag[!is.na(temp.dat_flexlag$TEMP_7day_avg), ]
@@ -695,7 +720,8 @@ moving_average_flexible <- function(df) {
 
 
 # Apply the function to get the flexible moving average
-TEMP_flexible_avg <- moving_average_flexible(temp.dat)
+#Flexible moving average from the full air temp record too (rows with no air temp removed, so the window shrinks around gaps)
+TEMP_flexible_avg <- moving_average_flexible(climate.full %>% filter(!is.na(TEMP)))
 
 # Add the flexible moving average column to the data frame
 #TEMP_lag_24h <- data.frame(TEMP_lag_24h$TEMP_lag_24h)
@@ -709,12 +735,12 @@ TEMP_flexible_avg <- moving_average_flexible(temp.dat)
 
 
 TEMP_lag_24h <- data.frame(
-  Date = temp.dat$Date,
+  Date = TEMP_lag_24h$Date,
   TEMP_lag_24h = TEMP_lag_24h$TEMP_lag_24h
 )
 
 TEMP_flexible_avg <- data.frame(
-  Date = temp.dat$Date,
+  Date = TEMP_flexible_avg$Date,
   TEMP_flexible_avg = TEMP_flexible_avg$TEMP_flexible_avg
 )
 
@@ -731,6 +757,18 @@ accuracy(list(m6.flex)) #0.791
 
 
 length(TEMP_flexible_avg)
+
+
+#Curved day of year (Dec 2026): water temps rise and then fall through the season, so a straight DOY line 
+#doesn't fit the seasonal shape. DOY^2 lets it curve. The interaction lets the effect of the 7-day air temp 
+#change through the season (e.g., less response in late June when the creek is still full of snowmelt)
+m6.flex.DOY2 <- glm(Temp ~ TEMP + TEMP_flexible_avg + DOY + I(DOY^2), data = temp.dat_flexlag)
+summary(m6.flex.DOY2)
+accuracy(list(m6.flex.DOY2))
+
+m6.flex.DOY2.int <- glm(Temp ~ TEMP + TEMP_flexible_avg + DOY + I(DOY^2) + TEMP_flexible_avg:DOY, data = temp.dat_flexlag)
+summary(m6.flex.DOY2.int)
+accuracy(list(m6.flex.DOY2.int))
 
 
 # Run the GLM model
@@ -829,8 +867,8 @@ postVIF
 
 #Assess the models
 #I think I'll use just the GLM's since that will have a better fit to the seasonal changes
-models <- list(m3, m4, m4.5, m5, m6.3, m6.4, m6.5, m6.6, m6.7, m6.flex)
-mod.names <- c("m3", "m4", "m4.5", "m5", "m6.3", "m6.4", "m6.5", "m6.6", "m6.7", "m6.flex")
+models <- list(m3, m4, m4.5, m5, m6.3, m6.4, m6.5, m6.6, m6.7, m6.flex, m6.flex.DOY2, m6.flex.DOY2.int)
+mod.names <- c("m3", "m4", "m4.5", "m5", "m6.3", "m6.4", "m6.5", "m6.6", "m6.7", "m6.flex", "m6.flex.DOY2", "m6.flex.DOY2.int")
 
 #calculate AIC of each model
 aictab(cand.set = models, modnames = mod.names)
@@ -852,54 +890,59 @@ aictab(cand.set = models, modnames = mod.names)
 
 
 #K fold cross validtion (library boot)
-cv.glm(temp.dat, m3, K = 10)$delta
-#6.05% prediction error
-cv.glm(temp.dat, m4, K = 10)$delta
-#About 4.14% prediction error
+#NOTE (Nov 2026): cv.glm()$delta is the cross-validated mean squared error (MSE, in degrees C squared),
+#not a percent. sqrt(delta) gives the cross-validated RMSE in degrees C, which is what we report.
+sqrt(cv.glm(temp.dat, m3, K = 10)$delta)
+#CV RMSE (deg C): see output
+sqrt(cv.glm(temp.dat, m4, K = 10)$delta)
+#CV RMSE (deg C): see output
 
 temp.dat_lag <- temp.dat_lag[!is.na(temp.dat_lag$TEMP_lag_24h), ]
-cv.glm(temp.dat_lag, m4.5, K = 10)$delta
-#About 4.18% prediction error
+sqrt(cv.glm(temp.dat_lag, m4.5, K = 10)$delta)
+#CV RMSE (deg C): see output
 
-cv.glm(temp.dat_lag, m5, K = 10)$delta
-#About 3.38% prediction error
+sqrt(cv.glm(temp.dat_lag, m5, K = 10)$delta)
+#CV RMSE (deg C): see output
 
 temp.dat_3lag <- temp.dat_3lag[!is.na(temp.dat_3lag$TEMP_3day_avg), ]
 temp.dat_3lag <- temp.dat_3lag[!is.na(temp.dat_3lag$TEMP_lag_24h), ]
-cv.glm(temp.dat_3lag, m6.3, K = 10)$delta
-#About 2.85% prediction error
+sqrt(cv.glm(temp.dat_3lag, m6.3, K = 10)$delta)
+#CV RMSE (deg C): see output
 
 
 temp.dat_4lag <- temp.dat_4lag[!is.na(temp.dat_4lag$TEMP_4day_avg), ]
 temp.dat_4lag <- temp.dat_4lag[!is.na(temp.dat_4lag$TEMP_lag_24h), ]
-cv.glm(temp.dat_4lag, m6.4, K = 10)$delta
-#About 2.58% prediction error
+sqrt(cv.glm(temp.dat_4lag, m6.4, K = 10)$delta)
+#CV RMSE (deg C): see output
 
 
 temp.dat_5lag <- temp.dat_5lag[!is.na(temp.dat_5lag$TEMP_5day_avg), ]
 temp.dat_5lag <- temp.dat_5lag[!is.na(temp.dat_5lag$TEMP_lag_24h), ]
-cv.glm(temp.dat_5lag, m6.5, K = 10)$delta
-#About 2.46% prediction error
+sqrt(cv.glm(temp.dat_5lag, m6.5, K = 10)$delta)
+#CV RMSE (deg C): see output
 
 temp.dat_6lag <- temp.dat_6lag[!is.na(temp.dat_6lag$TEMP_6day_avg), ]
 temp.dat_6lag <- temp.dat_6lag[!is.na(temp.dat_6lag$TEMP_lag_24h), ]
-cv.glm(temp.dat_6lag, m6.6, K = 10)$delta
-#About 2.37% prediction error
+sqrt(cv.glm(temp.dat_6lag, m6.6, K = 10)$delta)
+#CV RMSE (deg C): see output
 
 temp.dat_7lag <- temp.dat_7lag[!is.na(temp.dat_7lag$TEMP_7day_avg), ]
 temp.dat_7lag <- temp.dat_7lag[!is.na(temp.dat_7lag$TEMP_lag_24h), ]
-cv.glm(temp.dat_7lag, m6.7, K = 10)$delta
-#About 2.33% prediction error
+sqrt(cv.glm(temp.dat_7lag, m6.7, K = 10)$delta)
+#CV RMSE (deg C): see output
 
 
 
 temp.dat_flexlag <- temp.dat_flexlag[!is.na(temp.dat_flexlag$TEMP_flexible_avg), ]
-(cv.err.6_flex <- cv.glm(temp.dat_flexlag, m6.flex, K = 10)$delta)
-#About 2.56% prediction error
+(cv.err.6_flex <- sqrt(cv.glm(temp.dat_flexlag, m6.flex, K = 10)$delta))
+#CV RMSE (deg C): see output
 
 #temp.dat_flexlag <- temp.dat_flexlag[!is.na(temp.dat_flexlag$TEMP_flexible_avg), ]
-(cv.err.6_flex <- cv.glm(temp.dat_flexlag, m6.flex2, K = 10)$delta)
-#About 2.58% prediction error
+(cv.err.6_flex <- sqrt(cv.glm(temp.dat_flexlag, m6.flex2, K = 10)$delta))
+#CV RMSE (deg C): see output
+
+sqrt(cv.glm(temp.dat_flexlag, m6.flex.DOY2, K = 10)$delta)
+sqrt(cv.glm(temp.dat_flexlag, m6.flex.DOY2.int, K = 10)$delta)
 
 
 
@@ -1087,7 +1130,8 @@ climate.daily <- climate.daily %>%
   rename("TEMP" = MEAN_TEMPERATURE) %>% 
   mutate(Date = as.Date(Date)) %>% 
   mutate(DOY = yday(Date)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  #Starts on Jun 14 so the 7-day moving average is complete by Jun 20. The extra days get dropped again before predicting
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-14", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
   filter(!is.na(TEMP))  #Removed about 400 days out of 32,642 without climate data
 
 
@@ -1153,7 +1197,9 @@ moving_average_flexible <- function(df) {
 
 
 temp.dat$Date <- as.Date(temp.dat$Date)
-TEMP_flexible_avg <- moving_average_flexible(temp.dat)
+#The moving average now comes from the full air temperature record (not just the days with stream data),
+#so the first days of each deployment get a complete 7-day window instead of a 2-6 day window
+TEMP_flexible_avg <- moving_average_flexible(climate.daily %>% dplyr::select(Date, TEMP))
 
 
 
@@ -1170,10 +1216,50 @@ temp.dat_flexlag <- temp.dat %>%
 #temp.dat_flexlag <- cbind(temp.dat, TEMP_flexible_avg)
 
 # Run the GLM model
-m6.flex <- glm(Temp ~ TEMP + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
+#FINAL MODEL (Dec 2026): added the curved day of year term (DOY^2) and the 7-day air temp x DOY interaction,
+#which had the lowest AICc and the lowest error when predicting years left out of the model
+m6.flex <- glm(Temp ~ TEMP + TEMP_flexible_avg + DOY + I(DOY^2) + TEMP_flexible_avg:DOY, data = temp.dat_flexlag)
 summary(m6.flex)
 nagelkerke(m6.flex) #0.884
 accuracy(list(m6.flex)) #0.791
+
+
+
+#Error-adjusted threshold days (Dec 2026) ----------------------------------
+#Point-estimate days only count a day if its predicted temp is past the threshold, which undercounts days in the tails
+#(the max model's point estimates caught only 3 of the 20 observed days above 16 C in held-out years).
+#Error-adjusted days add up each day's chance of being past the threshold, based on the size and shape of the
+#model's real errors on years it never saw. The predictions themselves don't change.
+
+#1. Leave-one-year-out: predict each logger year from a model fit to the other years, to get honest errors
+temp.dat_flexlag$year <- year(temp.dat_flexlag$Date)
+temp.dat_flexlag$loyo_fit <- NA
+for (yr in unique(temp.dat_flexlag$year)) {
+  m_loyo <- glm(formula(m6.flex), data = filter(temp.dat_flexlag, year != yr))
+  temp.dat_flexlag$loyo_fit[temp.dat_flexlag$year == yr] <- predict(m_loyo, newdata = filter(temp.dat_flexlag, year == yr))
+}
+temp.dat_flexlag$loyo_error <- temp.dat_flexlag$Temp - temp.dat_flexlag$loyo_fit
+
+#2. Errors get bigger on warmer days, so fit a line of error size vs predicted temp.
+#x sqrt(pi/2) turns the average error size into a standard deviation (floor of 0.1 C so it can't hit 0 on very cold days)
+spread_line <- lm(abs(loyo_error) ~ loyo_fit, data = temp.dat_flexlag)
+summary(spread_line)
+temp.dat_flexlag$typical_error <- pmax(predict(spread_line, newdata = temp.dat_flexlag) * sqrt(pi/2), 0.1)
+
+#3. Put every error in units of "typical misses". This keeps the real shape of the errors (a long upper tail)
+#instead of assuming a bell curve. error_shape(x) = share of errors at or below x typical misses
+error_shape <- ecdf(temp.dat_flexlag$loyo_error / temp.dat_flexlag$typical_error)
+
+#Check against the logger data: observed vs point-estimate vs error-adjusted days in the held-out years
+#(uses all years' errors, so it is slightly optimistic; the fully held-out version gave 19.6 of 20 days above 16 C for the max model)
+temp.dat_flexlag %>% 
+  filter(!is.na(loyo_fit)) %>% 
+  summarize(observed_above_16 = sum(Temp > 16), 
+            point_estimate_above_16 = sum(loyo_fit > 16), 
+            error_adjusted_above_16 = sum(1 - error_shape((16 - loyo_fit) / typical_error)),
+            observed_8_12 = sum(Temp >= 8 & Temp <= 12), 
+            point_estimate_8_12 = sum(loyo_fit >= 8 & loyo_fit <= 12), 
+            error_adjusted_8_12 = sum(error_shape((12 - loyo_fit) / typical_error) - error_shape((8 - loyo_fit) / typical_error)))
 
 
 length(temp.dat$Temp)
@@ -1188,6 +1274,12 @@ Climate_TEMP <- climate.daily %>% dplyr::select(Date, TEMP)
 
 
 TEMP_flexible_avg <- moving_average_flexible(Climate_TEMP)
+
+#Now drop the extra days before Jun 20 that were only needed to fill in the 7-day moving average
+TEMP_flexible_avg <- TEMP_flexible_avg %>% 
+  filter(between(Date, as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
+climate.daily <- climate.daily %>% 
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
 
 # Add the new column to the data
 Climate_TEMP <- cbind(climate.daily, TEMP_flexible_avg)
@@ -1207,6 +1299,18 @@ preds.full <- cbind(climate.daily, preds)
 head(preds.full)
 
 preds.full <- preds.full %>% rename(temp.fit = fit)
+
+
+#Chance each day is past the thresholds (error-adjusted). Uses the prediction before the zero floor, and adds the
+#small uncertainty in the fitted line itself (se.fit) to the typical miss
+preds.full <- preds.full %>% 
+  mutate(typical_error = sqrt(pmax(predict(spread_line, newdata = data.frame(loyo_fit = temp.fit)) * sqrt(pi/2), 0.1)^2 + se.fit^2),
+         p_above_16 = 1 - error_shape((16 - temp.fit) / typical_error),
+         p_8_12 = error_shape((12 - temp.fit) / typical_error) - error_shape((8 - temp.fit) / typical_error))
+
+#Water can't be colder than 0 C (a prediction below 0 just means the creek is frozen), so set negative predictions to 0. 
+#Otherwise values like -4 C pull down the yearly averages and minimums. This runs every time, so new data are handled too
+preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit))
 #preds.full <- preds.full[,-c(1,2)]
 hist(preds.full$temp.fit, breaks = 50)
 
@@ -1537,7 +1641,8 @@ climate.daily <- climate.daily %>%
   #rename("TEMP" = MAX_TEMPERATURE) %>% 
   mutate(Date = as.Date(Date)) %>% 
   mutate(DOY = yday(Date)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  #Starts on Jun 14 so the 7-day moving average is complete by Jun 20. The extra days get dropped again before predicting
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-14", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
   filter(!is.na(MAX_TEMPERATURE))  #Removed about 400 days out of 32,642 without climate data
 
 
@@ -1605,7 +1710,11 @@ moving_average_flexible <- function(df) {
 
 
 temp.dat$Date <- as.Date(temp.dat$Date)
-TEMP_flexible_avg <- moving_average_flexible(temp.dat)
+#FIX (Nov 2026): the moving average was previously built from MEAN air temp (TEMP) here,
+#but the hindcast below builds it from MAX air temp. Use MAX air temp in both places.
+#The moving average now comes from the full air temperature record (not just the days with stream data),
+#so the first days of each deployment get a complete 7-day window instead of a 2-6 day window
+TEMP_flexible_avg <- moving_average_flexible(climate.daily %>% dplyr::select(Date, TEMP = MAX_TEMPERATURE))
 
 
 
@@ -1627,10 +1736,47 @@ temp.dat_flexlag <- temp.dat %>%
 #temp.dat_flexlag <- cbind(temp.dat, TEMP_flexible_avg)
 
 # Run the GLM model
-m6.flex <- glm(Max_Temp ~ MAX_TEMPERATURE + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
+#FINAL MODEL (Dec 2026): added the curved day of year term (DOY^2) and the 7-day air temp x DOY interaction,
+#which had the lowest AICc and the lowest error when predicting years left out of the model
+m6.flex <- glm(Max_Temp ~ MAX_TEMPERATURE + TEMP_flexible_avg + DOY + I(DOY^2) + TEMP_flexible_avg:DOY, data = temp.dat_flexlag)
 summary(m6.flex)
 nagelkerke(m6.flex) #0.851
 accuracy(list(m6.flex)) #0.732
+
+
+
+#Error-adjusted threshold days (Dec 2026) ----------------------------------
+#Point-estimate days only count a day if its predicted temp is past the threshold, which undercounts days in the tails
+#(the max model's point estimates caught only 3 of the 20 observed days above 16 C in held-out years).
+#Error-adjusted days add up each day's chance of being past the threshold, based on the size and shape of the
+#model's real errors on years it never saw. The predictions themselves don't change.
+
+#1. Leave-one-year-out: predict each logger year from a model fit to the other years, to get honest errors
+temp.dat_flexlag$year <- year(temp.dat_flexlag$Date)
+temp.dat_flexlag$loyo_fit <- NA
+for (yr in unique(temp.dat_flexlag$year)) {
+  m_loyo <- glm(formula(m6.flex), data = filter(temp.dat_flexlag, year != yr))
+  temp.dat_flexlag$loyo_fit[temp.dat_flexlag$year == yr] <- predict(m_loyo, newdata = filter(temp.dat_flexlag, year == yr))
+}
+temp.dat_flexlag$loyo_error <- temp.dat_flexlag$Max_Temp - temp.dat_flexlag$loyo_fit
+
+#2. Errors get bigger on warmer days, so fit a line of error size vs predicted temp.
+#x sqrt(pi/2) turns the average error size into a standard deviation (floor of 0.1 C so it can't hit 0 on very cold days)
+spread_line <- lm(abs(loyo_error) ~ loyo_fit, data = temp.dat_flexlag)
+summary(spread_line)
+temp.dat_flexlag$typical_error <- pmax(predict(spread_line, newdata = temp.dat_flexlag) * sqrt(pi/2), 0.1)
+
+#3. Put every error in units of "typical misses". This keeps the real shape of the errors (a long upper tail)
+#instead of assuming a bell curve. error_shape(x) = share of errors at or below x typical misses
+error_shape <- ecdf(temp.dat_flexlag$loyo_error / temp.dat_flexlag$typical_error)
+
+#Check against the logger data: observed vs point-estimate vs error-adjusted days in the held-out years
+#(uses all years' errors, so it is slightly optimistic; the fully held-out version gave 19.6 of 20 days above 16 C for the max model)
+temp.dat_flexlag %>% 
+  filter(!is.na(loyo_fit)) %>% 
+  summarize(observed_above_16 = sum(Max_Temp > 16), 
+            point_estimate_above_16 = sum(loyo_fit > 16), 
+            error_adjusted_above_16 = sum(1 - error_shape((16 - loyo_fit) / typical_error)))
 
 
 
@@ -1645,6 +1791,12 @@ Climate_TEMP <- climate.daily %>%
 
 
 TEMP_flexible_avg <- moving_average_flexible(Climate_TEMP)
+
+#Now drop the extra days before Jun 20 that were only needed to fill in the 7-day moving average
+TEMP_flexible_avg <- TEMP_flexible_avg %>% 
+  filter(between(Date, as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
+climate.daily <- climate.daily %>% 
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
 
 # Add the new column to the data
 Climate_TEMP <- cbind(climate.daily, TEMP_flexible_avg)
@@ -1665,6 +1817,17 @@ head(preds.full)
 
 preds.full$Date <- as.Date(preds.full$Date)
 preds.full <- preds.full %>% rename(temp.fit = fit)
+
+
+#Chance each day is past the thresholds (error-adjusted). Uses the prediction before the zero floor, and adds the
+#small uncertainty in the fitted line itself (se.fit) to the typical miss
+preds.full <- preds.full %>% 
+  mutate(typical_error = sqrt(pmax(predict(spread_line, newdata = data.frame(loyo_fit = temp.fit)) * sqrt(pi/2), 0.1)^2 + se.fit^2),
+         p_above_16 = 1 - error_shape((16 - temp.fit) / typical_error))
+
+#Water can't be colder than 0 C (a prediction below 0 just means the creek is frozen), so set negative predictions to 0. 
+#Otherwise values like -4 C pull down the yearly averages and minimums. This runs every time, so new data are handled too
+preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit))
 #preds.full <- preds.full[,-c(1,2)]
 
 
@@ -1922,7 +2085,8 @@ climate.daily <- climate.daily %>%
   #rename("TEMP" = MAX_TEMPERATURE) %>% 
   mutate(Date = as.Date(Date)) %>% 
   mutate(DOY = yday(Date)) %>% 
-  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
+  #Starts on Jun 14 so the 7-day moving average is complete by Jun 20. The extra days get dropped again before predicting
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-14", sep = "")), as.Date(paste(year(Date), "-9-15", sep = "")))) %>% 
   filter(!is.na(MIN_TEMPERATURE))  #Removed about 400 days out of 32,642 without climate data
 
 
@@ -1989,7 +2153,11 @@ moving_average_flexible <- function(df) {
 
 
 temp.dat$Date <- as.Date(temp.dat$Date)
-TEMP_flexible_avg <- moving_average_flexible(temp.dat)
+#FIX (Nov 2026): the moving average was previously built from MEAN air temp (TEMP) here,
+#but the hindcast below builds it from MIN air temp. Use MIN air temp in both places.
+#The moving average now comes from the full air temperature record (not just the days with stream data),
+#so the first days of each deployment get a complete 7-day window instead of a 2-6 day window
+TEMP_flexible_avg <- moving_average_flexible(climate.daily %>% dplyr::select(Date, TEMP = MIN_TEMPERATURE))
 
 
 
@@ -2013,10 +2181,47 @@ temp.dat_flexlag <- temp.dat %>%
 #temp.dat_flexlag <- cbind(temp.dat, TEMP_flexible_avg)
 
 # Run the GLM model
-m6.flex <- glm(Min_Temp ~ MIN_TEMPERATURE + TEMP_flexible_avg + DOY, data = temp.dat_flexlag)
+#FINAL MODEL (Dec 2026): added the curved day of year term (DOY^2) and the 7-day air temp x DOY interaction,
+#which had the lowest AICc and the lowest error when predicting years left out of the model
+m6.flex <- glm(Min_Temp ~ MIN_TEMPERATURE + TEMP_flexible_avg + DOY + I(DOY^2) + TEMP_flexible_avg:DOY, data = temp.dat_flexlag)
 summary(m6.flex)
 nagelkerke(m6.flex) #0.883
 accuracy(list(m6.flex)) #0.789
+
+
+
+#Error-adjusted threshold days (Dec 2026) ----------------------------------
+#Point-estimate days only count a day if its predicted temp is past the threshold, which undercounts days in the tails
+#(the max model's point estimates caught only 3 of the 20 observed days above 16 C in held-out years).
+#Error-adjusted days add up each day's chance of being past the threshold, based on the size and shape of the
+#model's real errors on years it never saw. The predictions themselves don't change.
+
+#1. Leave-one-year-out: predict each logger year from a model fit to the other years, to get honest errors
+temp.dat_flexlag$year <- year(temp.dat_flexlag$Date)
+temp.dat_flexlag$loyo_fit <- NA
+for (yr in unique(temp.dat_flexlag$year)) {
+  m_loyo <- glm(formula(m6.flex), data = filter(temp.dat_flexlag, year != yr))
+  temp.dat_flexlag$loyo_fit[temp.dat_flexlag$year == yr] <- predict(m_loyo, newdata = filter(temp.dat_flexlag, year == yr))
+}
+temp.dat_flexlag$loyo_error <- temp.dat_flexlag$Min_Temp - temp.dat_flexlag$loyo_fit
+
+#2. Errors get bigger on warmer days, so fit a line of error size vs predicted temp.
+#x sqrt(pi/2) turns the average error size into a standard deviation (floor of 0.1 C so it can't hit 0 on very cold days)
+spread_line <- lm(abs(loyo_error) ~ loyo_fit, data = temp.dat_flexlag)
+summary(spread_line)
+temp.dat_flexlag$typical_error <- pmax(predict(spread_line, newdata = temp.dat_flexlag) * sqrt(pi/2), 0.1)
+
+#3. Put every error in units of "typical misses". This keeps the real shape of the errors (a long upper tail)
+#instead of assuming a bell curve. error_shape(x) = share of errors at or below x typical misses
+error_shape <- ecdf(temp.dat_flexlag$loyo_error / temp.dat_flexlag$typical_error)
+
+#Check against the logger data: observed vs point-estimate vs error-adjusted days in the held-out years
+#(uses all years' errors, so it is slightly optimistic; the fully held-out version gave 19.6 of 20 days above 16 C for the max model)
+temp.dat_flexlag %>% 
+  filter(!is.na(loyo_fit)) %>% 
+  summarize(observed_below_8 = sum(Min_Temp < 8), 
+            point_estimate_below_8 = sum(loyo_fit < 8), 
+            error_adjusted_below_8 = sum(error_shape((8 - loyo_fit) / typical_error)))
 
 
 
@@ -2030,6 +2235,12 @@ Climate_TEMP <- climate.daily %>%
 
 
 TEMP_flexible_avg <- moving_average_flexible(Climate_TEMP)
+
+#Now drop the extra days before Jun 20 that were only needed to fill in the 7-day moving average
+TEMP_flexible_avg <- TEMP_flexible_avg %>% 
+  filter(between(Date, as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
+climate.daily <- climate.daily %>% 
+  filter(between(as.Date(Date), as.Date(paste(year(Date), "-06-20", sep = "")), as.Date(paste(year(Date), "-9-15", sep = ""))))
 
 # Add the new column to the data
 Climate_TEMP <- cbind(climate.daily, TEMP_flexible_avg)
@@ -2050,6 +2261,17 @@ head(preds.full)
 
 preds.full$Date <- as.Date(preds.full$Date)
 preds.full <- preds.full %>% rename(temp.fit = fit)
+
+
+#Chance each day is past the thresholds (error-adjusted). Uses the prediction before the zero floor, and adds the
+#small uncertainty in the fitted line itself (se.fit) to the typical miss
+preds.full <- preds.full %>% 
+  mutate(typical_error = sqrt(pmax(predict(spread_line, newdata = data.frame(loyo_fit = temp.fit)) * sqrt(pi/2), 0.1)^2 + se.fit^2),
+         p_below_8 = error_shape((8 - temp.fit) / typical_error))
+
+#Water can't be colder than 0 C (a prediction below 0 just means the creek is frozen), so set negative predictions to 0. 
+#Otherwise values like -4 C pull down the yearly averages and minimums. This runs every time, so new data are handled too
+preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit))
 #preds.full <- preds.full[,-c(1,2)]
 
 #Write the predictions
@@ -2369,11 +2591,17 @@ preds.min.full <- preds.min.full %>%
 
 obs_per_year <- preds.full %>%
   group_by(LOCAL_YEAR) %>%
+  #FIX (Nov 2026): median is computed BEFORE mean_temp is overwritten; previously median_temp
+  #was the median of the single yearly mean (so it just equaled mean_temp).
   summarize(num_measurements = n(), 
-            mean_temp = mean(mean_temp, na.rm = TRUE),
             median_temp = median(mean_temp, na.rm = TRUE),
+            mean_temp = mean(mean_temp, na.rm = TRUE),
             mean_above_16 = (sum(mean_above_16, na.rm = TRUE)/num_measurements)*100,
-            mean_between_8_12 = (sum(between_8_12, na.rm = TRUE)/num_measurements)*100)
+            mean_between_8_12 = (sum(between_8_12, na.rm = TRUE)/num_measurements)*100,
+            #Error-adjusted versions (Dec 2026): sum of each day's chance instead of a yes/no count of the prediction
+            mean_above_16_adj = (sum(p_above_16, na.rm = TRUE)/num_measurements)*100,
+            mean_between_8_12_adj = (sum(p_8_12, na.rm = TRUE)/num_measurements)*100) %>%
+  relocate(mean_temp, .before = median_temp)
             
 
             
@@ -2392,7 +2620,8 @@ obs_per_year_max <- preds.max.full %>%
   summarize(num_measurements = n(), 
             mean_annual_max_temps = mean(max_temp, na.rm = TRUE),
             max_temp = max(max_temp, na.rm = TRUE),
-            max_above_16 = (sum(max_above_16, na.rm = TRUE)/num_measurements)*100)
+            max_above_16 = (sum(max_above_16, na.rm = TRUE)/num_measurements)*100,
+            max_above_16_adj = (sum(p_above_16, na.rm = TRUE)/num_measurements)*100)
 
 
 print(n = 100, obs_per_year_max)
@@ -2414,8 +2643,9 @@ obs_per_year_min <- preds.min.full %>%
   group_by(LOCAL_YEAR) %>%
   summarize(num_measurements = n(), 
             min_temp = min(min_temp, na.rm = TRUE),
-            min_below_8 = (sum(min_below_8, na.rm = TRUE)/num_measurements)*100)
-print(n = 100, obs_per_year_max)
+            min_below_8 = (sum(min_below_8, na.rm = TRUE)/num_measurements)*100,
+            min_below_8_adj = (sum(p_below_8, na.rm = TRUE)/num_measurements)*100)
+print(n = 100, obs_per_year_min)
 
 
 
@@ -2424,7 +2654,10 @@ mins <- obs_per_year_min[,c(3,4)]
 
 
 
-summary_table <- cbind(obs_per_year, maxes, mins)
+#FIX (Nov 2026): join by year rather than cbind, so rows can't misalign if years differ
+summary_table <- obs_per_year %>%
+  left_join(dplyr::select(obs_per_year_max, -num_measurements), by = "LOCAL_YEAR") %>%
+  left_join(dplyr::select(obs_per_year_min, -num_measurements), by = "LOCAL_YEAR")
 
 
 summary_table <- summary_table %>% 
@@ -2432,6 +2665,11 @@ summary_table <- summary_table %>%
          percent_of_days_with_mean_between_8_12 = mean_between_8_12,
          percent_of_days_with_max_above_16 = max_above_16,
          percent_of_days_with_min_below_8 = min_below_8,
+         #Point-estimate = count of days whose prediction is past the threshold. Error-adjusted = sum of each day's chance
+         percent_of_days_with_mean_above_16_error_adjusted = mean_above_16_adj,
+         percent_of_days_with_mean_between_8_12_error_adjusted = mean_between_8_12_adj,
+         percent_of_days_with_max_above_16_error_adjusted = max_above_16_adj,
+         percent_of_days_with_min_below_8_error_adjusted = min_below_8_adj
          )
 
 
@@ -2451,9 +2689,16 @@ summary(lm(percent_of_days_with_max_above_16 ~ LOCAL_YEAR, data = summary_table)
 #The number of ice-free days with a max temp above 16 has increased significantly (8% more frequent) p = 0.002
 #There is on average, 6.96 more days (8%) with a max temp above 16 per year 
 
+summary(lm(percent_of_days_with_max_above_16_error_adjusted ~ LOCAL_YEAR, data = summary_table))
+#Error-adjusted version of the same trend (Dec 2026). Report both
+
 summary(lm(percent_of_days_with_mean_between_8_12 ~ LOCAL_YEAR, data = summary_table))
 #The percent of days with a mean between 8 and 12 C has increased significantly, 
 #by 0.16 percent per year or 12.28% total, which is 87*0.1228 = 10.7 days total. 
+
+summary(lm(percent_of_days_with_mean_between_8_12_error_adjusted ~ LOCAL_YEAR, data = summary_table))
+#Error-adjusted version of the same trend (Dec 2026). Report both
+summary(lm(percent_of_days_with_min_below_8_error_adjusted ~ LOCAL_YEAR, data = summary_table))
 
 
 
@@ -2531,8 +2776,8 @@ ggsave(plot = annual_stream_temp_trends,
 preds.full <- preds.full %>%
   mutate(Decade = floor(LOCAL_YEAR / 10) * 10)
 
-mean(preds.full$mean_temp[preds.full$Decade == '1950'], na.rm = T) #6.34 deg C
-mean(preds.full$mean_temp[preds.full$Decade == '2020'], na.rm = T) #8.20 deg C
+(mean_1950s <- mean(preds.full$mean_temp[preds.full$Decade == '1950'], na.rm = T))
+(mean_2020s <- mean(preds.full$mean_temp[preds.full$Decade == '2020'], na.rm = T))
 #This warming trend aling with what the models showed earlier
 
 
@@ -2540,8 +2785,8 @@ preds.full$mean_temp
 
 mean_temp_by_decade <- ggplot(preds.full)+
   geom_density(aes(x=mean_temp, group = Decade, fill = Decade), alpha = 0.4)+
-  geom_vline(xintercept = 6.36, linewidth = 2,  col = "black") +# col = "#1E6B74") +
-  geom_vline(xintercept = 8.26, linewidth = 2, col = "black") + # col = "#BF4E1E") +
+  geom_vline(xintercept = mean_1950s, linewidth = 2,  col = "black") +# col = "#1E6B74") +
+  geom_vline(xintercept = mean_2020s, linewidth = 2, col = "black") + # col = "#BF4E1E") +
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
   #scale_fill_gradient(low = "#1E6B74", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
   labs(x = "Mean Daily Temperature (\u00B0C)")+
@@ -2560,14 +2805,14 @@ ggsave(plot = mean_temp_by_decade,
        dpi = 300)
 
 
-mean(preds.full$max_temp[preds.full$Decade == '1950'], na.rm = T) #7.56 deg C
-mean(preds.full$max_temp[preds.full$Decade == '2020'], na.rm = T) #9.26 deg C
+(max_1950s <- mean(preds.full$max_temp[preds.full$Decade == '1950'], na.rm = T))
+(max_2020s <- mean(preds.full$max_temp[preds.full$Decade == '2020'], na.rm = T))
 
 max_temp_by_decade <- ggplot(preds.full)+
   geom_density(aes(x=max_temp, group = Decade, fill = Decade), alpha = 0.4)+
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
-  geom_vline(xintercept = 7.56, linewidth = 2, col = "black") +# col = "#1E6B74") +
-  geom_vline(xintercept = 9.26, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
+  geom_vline(xintercept = max_1950s, linewidth = 2, col = "black") +# col = "#1E6B74") +
+  geom_vline(xintercept = max_2020s, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
   labs(x = "Max Daily Temperature (\u00B0C)")+
   theme_cowplot()+
   scale_x_continuous(expand = c(0,0))+
@@ -2647,15 +2892,15 @@ ggsave(plot = above_16_by_decade,
        dpi = 300)
 
 
-mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '1950'], na.rm = T) #25.9% of days, or 22.5 days
-mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '2020'], na.rm = T) #31.3% of days, or 27.2 days
+(pct812_1950s <- mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '1950'], na.rm = T))
+(pct812_2020s <- mean(summary_table$percent_of_days_with_mean_between_8_12[summary_table$Decade == '2020'], na.rm = T))
 
 
 between_12_8_by_decade <- ggplot(summary_table)+
   geom_density(aes(x=percent_of_days_with_mean_between_8_12, group = Decade, fill = Decade), alpha = 0.5)+
   #scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
-  geom_vline(xintercept = 25.9, linewidth = 2,  col = "black") + # col = "#1E6B74") +
-  geom_vline(xintercept = 31.3, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
+  geom_vline(xintercept = pct812_1950s, linewidth = 2,  col = "black") + # col = "#1E6B74") +
+  geom_vline(xintercept = pct812_2020s, linewidth = 2,  col = "black") + # col = "#BF4E1E") +
   #scale_fill_gradient(low = "#008E9B", high = "#BF4E1E") +  # Gradient from blue (oldest) to red (newest)
   scale_fill_gradient(low = "darkblue", high = "red3") +  # Gradient from blue (oldest) to red (newest)
   labs(x = "Percent of Days between 8 and 12 \u00B0C")+

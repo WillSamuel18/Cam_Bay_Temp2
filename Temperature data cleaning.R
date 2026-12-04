@@ -17,14 +17,16 @@ rm(list=ls(all=TRUE)) # clear the working environment
 # Clean up the Stream HOBO data --------------------------------------------------
 
 #Each has the prior years data in it
-HOBO_17 <- read.csv("Data/FWC_HOBO_2017.csv")
-HOBO_18 <- read.csv("Data/FWC_HOBO_2018.csv")
-HOBO_19 <- read.csv("Data/FWC_HOBO_2019.csv")
-HOBO_21 <- read.csv("Data/FWC_HOBO_2021_outside.csv")
-HOBO_22 <- read.csv("Data/FWC_HOBO_2022_outside.csv")
-HOBO_23 <- read.csv("Data/FWC_HOBO_2023_outside.csv")
-HOBO_24 <- read.csv("Data/FWC_HOBO_2024_outside.csv")
-HOBO_25 <- read.csv("Data/FWC_HOBO_2025_outside.csv")
+#fileEncoding = "latin1" (Dec 2026): newer R (4.2+) reads files as UTF-8, which breaks the column names with the degree symbol.
+#latin1 reads them the same way the older R did, so the rename lines below still work
+HOBO_17 <- read.csv("Data/FWC_HOBO_2017.csv", fileEncoding = "latin1")
+HOBO_18 <- read.csv("Data/FWC_HOBO_2018.csv", fileEncoding = "latin1")
+HOBO_19 <- read.csv("Data/FWC_HOBO_2019.csv", fileEncoding = "latin1")
+HOBO_21 <- read.csv("Data/FWC_HOBO_2021_outside.csv", fileEncoding = "latin1")
+HOBO_22 <- read.csv("Data/FWC_HOBO_2022_outside.csv", fileEncoding = "latin1")
+HOBO_23 <- read.csv("Data/FWC_HOBO_2023_outside.csv", fileEncoding = "latin1")
+HOBO_24 <- read.csv("Data/FWC_HOBO_2024_outside.csv", fileEncoding = "latin1")
+HOBO_25 <- read.csv("Data/FWC_HOBO_2025_outside.csv", fileEncoding = "latin1")
 
 
 
@@ -111,7 +113,9 @@ HOBO_23 <- HOBO_23 %>% rename("Date_Time" = Date.Time..GMT.03.00,
                               "Temp" = Temp..Â.C..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek..,
                               "Intensity_Lux" = Intensity..Lux..LGR.S.N..10234015..SEN.S.N..10234015..LBL...Freshwater.Creek.Light..)
 
-HOBO_23$parsed_date <- strptime(HOBO_23$Date_Time, format = "%d-%m-%y %H:%M")
+#This file uses a 12 hour clock with AM/PM (e.g., "18-08-22 07:09:35PM"), so it needs %I and %p.
+#Previously "%H:%M" read 07:09 PM as 07:09 AM, which shifted afternoon temps onto the previous day after the time zone change
+HOBO_23$parsed_date <- strptime(HOBO_23$Date_Time, format = "%d-%m-%y %I:%M:%S%p")
 HOBO_23$formatted_date <- format(HOBO_23$parsed_date, "%Y-%m-%d %H:%M")
 
 HOBO_23 <- HOBO_23[,-c(1,4)]
@@ -150,7 +154,8 @@ HOBO_25 <- HOBO_25 %>% rename("Date_Time" = Date.Time..GMT.06.00,
 HOBO_25$parsed_date <- strptime(HOBO_25$Date_Time, format = "%m/%d/%Y %H:%M")
 HOBO_25$formatted_date <- format(HOBO_25$parsed_date, "%Y-%m-%d %H:%M")
 
-HOBO_25 <- HOBO_25[-c(2),-c(1,2,5)]
+#Rows 1, 3, and 4 are the logger reading air temps before it went in the water (23-30 C on 8/17/2024), and row 2 is blank
+HOBO_25 <- HOBO_25[-c(1:4),-c(1,2,5)]
 
 HOBO_25 <- HOBO_25 %>% rename("Date_Time" = formatted_date)
 
@@ -203,6 +208,7 @@ str(temp.dat)
 temp.dat <- temp.dat %>%
   group_by(Date) %>%
   summarise(
+    Hours_logged = as.numeric(difftime(max(Date_Time[!is.na(Temp)]), min(Date_Time[!is.na(Temp)]), units = "hours")), #needs to come before Temp gets summarized
     Temp = mean(Temp, na.rm = TRUE),
     Intensity_Lux = mean(Intensity_Lux, na.rm = TRUE)) %>%
   left_join(
@@ -216,7 +222,9 @@ temp.dat <- temp.dat %>%
       group_by(Date) %>%
       slice_max(order_by = Temp, n = 1, with_ties = FALSE) %>%
       dplyr::select(Date, Max_Temp = Temp),
-    by = "Date")
+    by = "Date") %>% 
+  filter(Hours_logged >= 6) #Drop days with <6 hours of logging (deployment/retrieval days), their daily mean, min, and max are biased.
+#6 hours removes 2 days in the Jun 20 - Sep 15 season (7/31/2017, 7/28/2018) and gives the same model fit as a 20 hour cutoff, which removed 11 days
 
 
 
@@ -263,13 +271,14 @@ ggsave(plot = Temp_data,
 
 # Clean up the climate data -----------------------------------------------
 
-#This covers all the way to Jan 2025
+#This covers all the way to Dec 2026
 climate_1 <- read.csv("Data/climate-daily.csv")
 climate_2 <- read.csv("Data/climate-daily (1).csv")
 climate_3 <- read.csv("Data/climate-daily (2).csv")
 climate_4 <- read.csv("Data/climate-daily (3).csv")
 climate_5 <- read.csv("Data/climate-daily (4).csv")
 climate_6 <- read.csv("Data/climate-daily (5).csv")
+climate_7 <- read.csv("Data/climate-daily 6 (2026).csv") #Cambridge Bay A (2400603), Oct 2018 - Dec 2026, downloaded Dec 2026
 
 
 
@@ -280,15 +289,29 @@ climate_6 <- climate_6[,-c(7,37)]
 
 climate_6 <- climate_6 %>% rename("LOCAL_DATE" = formatted_date)
 
+#The 2026 download has an extra STN_ID column and is missing the MAX_REL_HUMIDITY columns, so match it to the others
+#It overlaps with climate_5 and climate_6 (Oct 2018 - Jan 2025), but the values are identical, 
+#and duplicate dates get collapsed to one value per day below
+climate_7 <- climate_7 %>% 
+  dplyr::select(-STN_ID) %>% 
+  mutate(MAX_REL_HUMIDITY = NA,
+         MAX_REL_HUMIDITY_FLAG = NA)
 
 
 
-climate <- rbind(climate_1, climate_2, climate_3, climate_4, climate_5, climate_6)
+
+climate <- rbind(climate_1, climate_2, climate_3, climate_4, climate_5, climate_6, climate_7)
 #View(climate)
 
 
 climate <- climate %>%
   mutate(Date = str_extract(LOCAL_DATE, "\\d{4}-\\d{2}-\\d{2}"))
+
+#Some dates have records from 2 stations (2002-2024). Cambridge Bay A (2400600, 2400601, 2400603) is the 
+#main airport station, so use it first and only use Cambridge Bay GSN (2400602) when A is missing that day.
+#GSN has a few clearly bad values (e.g., mean of -5 C on 2018-07-12 when A was 9.4 C)
+climate <- climate %>%
+  mutate(station_priority = ifelse(CLIMATE_IDENTIFIER == 2400602, 2, 1))
 
 
 
@@ -303,15 +326,19 @@ climate <- cbind(Date, climate)
 
 
 
+#Previously this took mean/max/min across both stations without na.rm, so if either station was 
+#missing a value the whole day became NA (~170 summer days lost from 2016-2023). 
+#Now it takes the first non-missing value, using the station priority above.
 climate.daily <- climate %>%
+  arrange(Date, station_priority) %>% 
   group_by(Date) %>% 
   summarize(LOCAL_DAY = first(LOCAL_DAY),
             LOCAL_MONTH = first(LOCAL_MONTH),
             LOCAL_YEAR = first(LOCAL_YEAR),
     
-            MEAN_TEMPERATURE = mean(MEAN_TEMPERATURE),
-            MAX_TEMPERATURE = max(MAX_TEMPERATURE),
-            MIN_TEMPERATURE = min(MIN_TEMPERATURE),
+            MEAN_TEMPERATURE = first(na.omit(MEAN_TEMPERATURE)),
+            MAX_TEMPERATURE = first(na.omit(MAX_TEMPERATURE)),
+            MIN_TEMPERATURE = first(na.omit(MIN_TEMPERATURE)),
             
             TOTAL_PRECIPITATION = max(TOTAL_PRECIPITATION),
             TOTAL_RAIN = max(TOTAL_RAIN),
@@ -629,7 +656,7 @@ ggsave(plot = discharge_2016,
 
 
 
-temp.dat <- read.csv("Newdata/Temp full time period.csv")
+temp.dat <- read.csv("Newdata/HOBO Temp full time period.csv")
 
 temp.dat$Date <- as.Date(temp.dat$Date)
 
@@ -737,6 +764,13 @@ Nakyulik_24 <- read.csv("Data/Lake Data/Lake data cleaned/Nakyulik_2024.csv")
 SecondLake_21 <- read.csv("Data/Lake Data/Lake data cleaned/SecondLake_2021_Top.csv")
 SecondLake_22 <- read.csv("Data/Lake Data/Lake data cleaned/SecondLake_2022_Top.csv")
 SecondLake_24 <- read.csv("Data/Lake Data/Lake data cleaned/SecondLake_2024.csv")
+
+
+
+#Missing datasets now getting put in google drive
+#2023-2024 Greiner, split in 2 files
+#2021, 2023 Nakyulik 
+#
 
 
 
@@ -1137,7 +1171,7 @@ write.csv(lake.dat, "Newdata/HOBO LAKE Temp full time period.csv")
 Temp_data <- ggplot(lake.dat, aes(Date, Temp, group = Lake, color = Lake))+
   #geom_line(color = "lightblue", linewidth = 3, alpha = 0.6)+
   geom_line(linewidth = 0.5)+
-  #scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
+  scale_x_date(breaks = c(2017, 2018, 2019, 2020, 2021, 2022, 2023))+
   #scale_x_date(breaks = seq(as.Date("2017-01-01"), as.Date("2025-12-31"), by = "1 year"),
                #date_labels = "%Y")+
   labs(x = "Date", y = "Temperature (C)")+
