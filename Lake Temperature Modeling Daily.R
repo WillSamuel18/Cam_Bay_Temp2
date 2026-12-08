@@ -41,6 +41,61 @@ in_season <- function(d) {
   d <- as.Date(d)
   between(d, as.Date(paste0(year(d), "-", season_start)), as.Date(paste0(year(d), "-", season_end)))
 }
+#Dec 2026: in_season() is now only used by the summary sections. The models are fit to the 4 C open-water season below,
+#and the summaries will switch to the 4 C season once we have the hindcast predictions.
+
+
+# Open-water season: 4 C threshold (Dec 2026) -----------------------------
+#The models are fit to the open-water season of each lake and year instead of a fixed calendar window.
+#Season = first day the daily lake mean stays above 4 C (3 days in a row) to the last day before it stays below 4 C (3 days in a row).
+#Why 4 C: under the ice these lakes warm up to ~2.3 C, so a 1-2 C threshold starts the season while the lake is still frozen.
+#The 4 C crossings line up with ice-off and ice-on from the loggers (within ~1 week on average), 4 C is the temperature of
+#maximum density of water (when the lakes turn over in spring and fall), and it's the threshold Matt suggested.
+season_threshold <- 4
+
+open_water_season <- function(df) {
+  df %>%
+    arrange(Lake, Date) %>%
+    group_by(Lake, Year = year(Date)) %>%
+    mutate(
+      above = Temp > season_threshold,
+      run_above = above & lead(above, 1, default = FALSE) & lead(above, 2, default = FALSE),    #first of 3 days in a row above 4 C
+      run_below = !above & lead(!above, 1, default = FALSE) & lead(!above, 2, default = FALSE), #first of 3 days in a row below 4 C
+      #Start: spring crossing before Aug 1, or the first day of data if the loggers went in after Jul 1 (season already going)
+      Season_start = if (any(run_above & month(Date) < 8)) min(Date[run_above & month(Date) < 8]) else
+        if (min(Date) >= as.Date(paste0(first(Year), "-07-01"))) min(Date) else as.Date(NA),
+      #End: the day before the fall crossing after Aug 1, or the last day of data if the loggers came out before Nov 1
+      Season_end = if (any(run_below & month(Date) >= 8)) min(Date[run_below & month(Date) >= 8]) - 1 else
+        if (max(Date) <= as.Date(paste0(first(Year), "-10-31"))) max(Date) else as.Date(NA),
+      Open_water = !is.na(Season_start) & !is.na(Season_end) & Date >= Season_start & Date <= Season_end
+    ) %>%
+    ungroup() %>%
+    dplyr::select(-above, -run_above, -run_below, -Year)
+}
+
+
+#Hindcast predictions are made over a wider window so the 4 C season can be found in the predictions later
+pred_start <- "05-15"
+pred_end   <- "10-31"
+
+in_pred_window <- function(d) {
+  d <- as.Date(d)
+  between(d, as.Date(paste0(year(d), "-", pred_start)), as.Date(paste0(year(d), "-", pred_end)))
+}
+
+
+#Flexible moving average, fast version (Dec 2026)
+#Same rule as the old flex_avg (mean of the last max_window days if they all have data, otherwise the longest
+#complete window down to 2 days), but it runs in seconds instead of 15+ minutes on the full air record.
+#x needs to be one row per calendar day in date order (missing days as NA).
+flex_avg_fast <- function(x, max_window) {
+  out <- rep(NA_real_, length(x))
+  for (w in 2:max_window) {
+    m <- frollmean(x, w)            #NA if any day in the window is missing
+    out <- ifelse(is.na(m), out, m) #a longer complete window replaces a shorter one
+  }
+  out
+}
 
 
 
@@ -54,6 +109,195 @@ climate.daily <- climate.daily[,-c(1)]
 
 lake.dat$Date <- as.Date(lake.dat$Date)
 climate.daily$Date <- as.Date(climate.daily$Date)
+
+
+#Flag the 4 C open-water season for each lake and year (see top of script)
+lake.dat <- open_water_season(lake.dat)
+
+lake.dat %>% 
+  group_by(Lake, Year = year(Date)) %>% 
+  summarise(Season_start = first(Season_start), Season_end = first(Season_end), Open_water_days = sum(Open_water), .groups = "drop") %>% 
+  print(n = 50)
+
+
+#Check the 4 C season against ice-off and ice-on (Dec 2026, Supplement S1)
+#Ice dates come from the daily temperature cycle of one bottom logger per lake ("Temperature data cleaning.R").
+#Spring: days from ice-off to the start of the 4 C season. Fall: days from ice-on to the fall 4 C crossing
+#(the first of 3 days below 4 C, the day after the season ends). Positive = the 4 C date comes after the ice date.
+ice_dates <- fread("Newdata/Lake ice dates from loggers.csv") %>%
+  mutate(Ice_off = as.Date(Ice_off), Ice_on = as.Date(Ice_on))
+
+season_vs_ice <- lake.dat %>%
+  group_by(Lake, Year = year(Date)) %>%
+  summarise(Season_start = first(Season_start), Season_end = first(Season_end), .groups = "drop") %>%
+  inner_join(ice_dates, by = c("Lake", "Year")) %>%
+  mutate(Spring_difference = as.numeric(Season_start - Ice_off),
+         Fall_difference = as.numeric((Season_end + 1) - Ice_on))
+season_vs_ice
+
+season_vs_ice %>%
+  summarise(Spring_n = sum(!is.na(Spring_difference)),
+            Spring_mean = mean(Spring_difference, na.rm = TRUE), Spring_mean_abs = mean(abs(Spring_difference), na.rm = TRUE),
+            Fall_n = sum(!is.na(Fall_difference)),
+            Fall_mean = mean(Fall_difference, na.rm = TRUE), Fall_mean_abs = mean(abs(Fall_difference), na.rm = TRUE))
+
+
+#How warm do the lakes get under the ice? (why a 1-2 C threshold would start the season too early)
+#Warmest daily lake mean from Jan 1 to May 31, for lake-years with at least 100 days of data in that window
+lake.dat %>%
+  filter(month(Date) <= 5) %>%
+  group_by(Lake, Year = year(Date)) %>%
+  filter(n() >= 100) %>%
+  summarise(Warmest_under_ice = max(Temp), .groups = "drop") %>%
+  print() %>%
+  summarise(Lowest = min(Warmest_under_ice), Highest = max(Warmest_under_ice))
+
+
+#Air temperature lag and moving averages (Dec 2026)
+#Computed by calendar date on the full air record, not just the days with lake data, so the averages are
+#complete on the first day of the season too. Done once here and saved for the hindcast sections below.
+air <- climate.daily %>%
+  dplyr::select(Date, MEAN_TEMPERATURE, MAX_TEMPERATURE, MIN_TEMPERATURE) %>%
+  complete(Date = seq(min(Date), max(Date), by = "1 day")) %>%
+  arrange(Date) %>%
+  mutate(TEMP_lag_24h        = lag(MEAN_TEMPERATURE),
+         TEMP_3day_avg       = flex_avg_fast(MEAN_TEMPERATURE, 3),
+         TEMP_flexible_avg7  = flex_avg_fast(MEAN_TEMPERATURE, 7),
+         TEMP_flexible_avg10 = flex_avg_fast(MEAN_TEMPERATURE, 10),
+         TEMP_flexible_avg15 = flex_avg_fast(MEAN_TEMPERATURE, 15),
+         TEMP_flexible_avg20 = flex_avg_fast(MEAN_TEMPERATURE, 20),
+         TEMP_flexible_avg30 = flex_avg_fast(MEAN_TEMPERATURE, 30),
+         MAX_3day_avg        = flex_avg_fast(MAX_TEMPERATURE, 3),
+         MAX_flexible_avg7   = flex_avg_fast(MAX_TEMPERATURE, 7),
+         MAX_flexible_avg10  = flex_avg_fast(MAX_TEMPERATURE, 10),
+         MAX_flexible_avg15  = flex_avg_fast(MAX_TEMPERATURE, 15),
+         MAX_flexible_avg20  = flex_avg_fast(MAX_TEMPERATURE, 20),
+         MAX_flexible_avg30  = flex_avg_fast(MAX_TEMPERATURE, 30),
+         MIN_3day_avg        = flex_avg_fast(MIN_TEMPERATURE, 3),
+         MIN_flexible_avg7   = flex_avg_fast(MIN_TEMPERATURE, 7),
+         MIN_flexible_avg10  = flex_avg_fast(MIN_TEMPERATURE, 10),
+         MIN_flexible_avg15  = flex_avg_fast(MIN_TEMPERATURE, 15),
+         MIN_flexible_avg20  = flex_avg_fast(MIN_TEMPERATURE, 20),
+         MIN_flexible_avg30  = flex_avg_fast(MIN_TEMPERATURE, 30)) %>%
+  dplyr::select(-MEAN_TEMPERATURE, -MAX_TEMPERATURE, -MIN_TEMPERATURE)
+
+climate.daily <- merge(climate.daily, air, by = "Date", all.x = TRUE)
+
+write.csv(climate.daily, "Newdata/climate.daily with moving averages.csv")
+
+
+# Air temperature index of the 4 C season (Dec 2026, Supplement S3) -------
+#The water temperature models only work inside the open-water season (the DOY^2 term), so they can't tell us when the
+#lakes crossed 4 C in past years. For the long-term record we use an air temperature index instead (Supplement S3 only):
+#  Start = first day from about May 1 to Aug 15 (DOY 121-227) that the 15-day air average is 4 C or warmer
+#  End   = first day from about Aug 1 to Nov 30 (DOY 213-334) that the 15-day air average drops below 4 C
+#Check against the lake 4 C dates we observed. Only real crossings count: the logger was already in before the spring
+#crossing, or still in after the fall crossing (fall date = first of the 3 days below 4 C = Season_end + 1).
+#Leave-one-year-out: predicted lake date = air date + the average lag (lake date - air date) in the other years.
+#Baseline to beat: the same date every year (the average lake date in the other years).
+
+#Observed lake crossing dates (day of year)
+lake_crossings <- lake.dat %>%
+  group_by(Lake, Year = year(Date)) %>%
+  summarise(Season_start = first(Season_start), Season_end = first(Season_end),
+            First_data = min(Date), Last_data = max(Date), .groups = "drop") %>%
+  mutate(Start_DOY = ifelse(!is.na(Season_start) & First_data < Season_start, yday(Season_start), NA),
+         End_DOY   = ifelse(!is.na(Season_end) & Last_data > Season_end, yday(Season_end + 1), NA))
+lake_crossings %>% summarise(Spring_crossings = sum(!is.na(Start_DOY)), Spring_years = n_distinct(Year[!is.na(Start_DOY)]),
+                             Fall_crossings = sum(!is.na(End_DOY)), Fall_years = n_distinct(Year[!is.na(End_DOY)]))
+
+#Air index dates for any threshold (uses the 15-day flexible air average from the section above)
+air_season_dates <- function(threshold) {
+  air %>%
+    mutate(Year = year(Date), DOY = yday(Date)) %>%
+    group_by(Year) %>%
+    summarise(Air_start = DOY[which(DOY >= 121 & DOY <= 227 & TEMP_flexible_avg15 >= threshold)[1]],
+              Air_end   = DOY[which(DOY >= 213 & DOY <= 334 & TEMP_flexible_avg15 < threshold)[1]], .groups = "drop")
+}
+
+#Leave-one-year-out errors (days): air date + average lag in the other years, and the same date every year
+air_index_error <- function(obs, air_date, years) {
+  sapply(seq_along(obs), function(i) {
+    other <- years != years[i]
+    obs[i] - (air_date[i] + mean(obs[other] - air_date[other]))
+  })
+}
+same_date_error <- function(obs, years) sapply(seq_along(obs), function(i) obs[i] - mean(obs[years != years[i]]))
+
+#Targets: the lake 4 C crossings, and ice-off/ice-on from the loggers (Ice dates from "Temperature data cleaning.R").
+#For the fall we also tried lower air thresholds, since the lakes keep cooling for a while after the air drops below 4 C.
+ice_doy <- ice_dates %>% mutate(Ice_off = yday(Ice_off), Ice_on = yday(Ice_on))
+targets <- list("Spring: lake rises above 4 C" = list(d = lake_crossings, col = "Start_DOY", side = "Air_start", thresholds = 4),
+                "Spring: ice-off (loggers)"    = list(d = ice_doy, col = "Ice_off", side = "Air_start", thresholds = 4),
+                "Fall: lake drops below 4 C"   = list(d = lake_crossings, col = "End_DOY", side = "Air_end", thresholds = c(-2, 0, 2, 4)),
+                "Fall: ice-on (loggers)"       = list(d = ice_doy, col = "Ice_on", side = "Air_end", thresholds = c(-2, 0, 2, 4)))
+season_check <- list()
+for (tn in names(targets)) {
+  tg <- targets[[tn]]
+  obs <- tg$d %>% filter(!is.na(.data[[tg$col]]))
+  y <- obs[[tg$col]]
+  season_check[[paste(tn, "null")]] <- data.frame(Target = tn, Lake_years = length(y), Years = n_distinct(obs$Year),
+                                                  Method = "Same date every year", Mean_lake_DOY = mean(y), Mean_air_DOY = NA,
+                                                  RMSE_days = sqrt(mean(same_date_error(y, obs$Year)^2)), r = NA)
+  for (thr in tg$thresholds) {
+    x <- (obs %>% left_join(air_season_dates(thr), by = "Year"))[[tg$side]]
+    season_check[[paste(tn, thr)]] <- data.frame(Target = tn, Lake_years = length(y), Years = n_distinct(obs$Year),
+                                                 Method = paste0("A: 15-day air average crosses ", thr, " C"),
+                                                 Mean_lake_DOY = mean(y), Mean_air_DOY = mean(x),
+                                                 RMSE_days = sqrt(mean(air_index_error(y, x, obs$Year)^2)), r = cor(y, x))
+  }
+}
+
+#Option B for comparison: lake date ~ mean air temp over a fixed window before it (spring Jun 1-30, fall Aug 15-Sep 15),
+#with a random intercept for lake. Leave-one-year-out the same way.
+air_windows <- list(Start_DOY = c(152, 181), End_DOY = c(227, 258))
+for (side in c("Start_DOY", "End_DOY")) {
+  win <- air_windows[[side]]
+  air_mean <- climate.daily %>% mutate(Year = year(Date), DOY = yday(Date)) %>% filter(DOY >= win[1] & DOY <= win[2]) %>%
+    group_by(Year) %>% summarise(Air_window = mean(MEAN_TEMPERATURE, na.rm = TRUE))
+  d <- lake_crossings %>% filter(!is.na(.data[[side]])) %>% left_join(air_mean, by = "Year") %>% mutate(y = .data[[side]])
+  B_error <- c()
+  for (yr in unique(d$Year)) {
+    train <- filter(d, Year != yr); test <- filter(d, Year == yr)
+    m <- if (n_distinct(train$Lake) > 1 & n_distinct(train$Year) > 2) lmer(y ~ Air_window + (1 | Lake), data = train) else lm(y ~ Air_window, data = train)
+    B_error <- c(B_error, test$y - predict(m, newdata = test, allow.new.levels = TRUE))
+  }
+  print(summary(lmer(y ~ Air_window + (1 | Lake), data = d))$coefficients) #days per C of air temp in the window
+  season_check[[paste(side, "B")]] <- data.frame(Target = ifelse(side == "Start_DOY", "Spring: lake rises above 4 C", "Fall: lake drops below 4 C"),
+                                                 Lake_years = nrow(d), Years = n_distinct(d$Year),
+                                                 Method = paste0("B: lake date ~ mean air ", ifelse(side == "Start_DOY", "Jun 1-30", "Aug 15-Sep 15"), " + lake"),
+                                                 Mean_lake_DOY = mean(d$y), Mean_air_DOY = NA,
+                                                 RMSE_days = sqrt(mean(B_error^2)), r = cor(d$y, d$Air_window))
+}
+season_check <- bind_rows(season_check) %>% arrange(Target)
+rownames(season_check) <- NULL
+season_check %>% mutate(across(where(is.numeric), ~ round(.x, 2)))
+write.csv(season_check, "Newdata/Air season index check.csv", row.names = FALSE)
+
+
+#The index for 1949-2026 and its trends (days per decade)
+air_season <- air_season_dates(4) %>% filter(Year >= 1949 & Year <= 2026) %>% mutate(Length = Air_end - Air_start)
+write.csv(air_season, "Newdata/Air 4 C season index.csv", row.names = FALSE)
+air_season_trends <- air_season %>%
+  pivot_longer(c(Air_start, Air_end, Length), names_to = "Index", values_to = "Days") %>%
+  group_by(Index) %>%
+  summarise(Mean = mean(Days, na.rm = TRUE), Earliest_or_shortest = min(Days, na.rm = TRUE), Latest_or_longest = max(Days, na.rm = TRUE),
+            Per_decade = 10 * coef(lm(Days ~ Year))[[2]], p = summary(lm(Days ~ Year))$coefficients[2, 4])
+
+#Option B's fall end over 1949-2026 for comparison (fit to all lake-years; years with at least 25 days of air temps in the
+#window). Days_per_C = how many days later the lakes drop below 4 C for each 1 C warmer Aug 15-Sep 15
+air_mean <- climate.daily %>% mutate(Year = year(Date), DOY = yday(Date)) %>% filter(DOY >= 227 & DOY <= 258) %>%
+  group_by(Year) %>% summarise(Air_window = mean(MEAN_TEMPERATURE, na.rm = TRUE), n = sum(!is.na(MEAN_TEMPERATURE))) %>%
+  filter(Year >= 1949 & Year <= 2026 & n >= 25)
+B_fit <- lm(End_DOY ~ Air_window, data = lake_crossings %>% filter(!is.na(End_DOY)) %>% left_join(air_mean, by = "Year"))
+air_mean$B_end <- predict(B_fit, newdata = air_mean)
+air_season_trends <- bind_rows(air_season_trends,
+  data.frame(Index = "B_end", Mean = mean(air_mean$B_end),
+             Earliest_or_shortest = min(air_mean$B_end), Latest_or_longest = max(air_mean$B_end),
+             Per_decade = 10 * coef(lm(B_end ~ Year, data = air_mean))[[2]], p = summary(lm(B_end ~ Year, data = air_mean))$coefficients[2, 4],
+             Days_per_C = coef(B_fit)[[2]]))
+air_season_trends
+write.csv(air_season_trends, "Newdata/Air season index trends.csv", row.names = FALSE)
 
 
 #temp.dat <- merge(lake.dat, climate.daily, by = c("Date"), all.x = TRUE)
@@ -130,7 +374,7 @@ temp.dat <- temp.dat %>%
   # mutate(DOY = yday(Date)) %>% 
   #rename(TEMP = MEAN_TEMPERATURE) %>% 
   #filter(!is.na(TEMP) & !is.na(Temp) & !is.na(discharge)) %>% 
-  filter(in_season(Date))
+  filter(Open_water == TRUE) #4 C open-water season for each lake and year (Dec 2026, was in_season(Date))
 #filter(Temp > 0)
 
 
@@ -250,27 +494,9 @@ r.squaredGLMM(m4)  # Marginal R2 (fixed effects only) and Conditional R2 (fixed 
 # Start fresh from temp.dat
 temp.dat_lag <- data.table(temp.dat)
 
-# 24h lag (within lake)
-temp.dat_lag[order(Lake, Date), TEMP_lag_24h := TEMP[match(Date - 1, Date)], by = Lake]
-
-# Single flexible rolling average function (within lake)
-flex_avg <- function(x, dates, max_window) {
-  sapply(seq_along(dates), function(i) {
-    for (w in max_window:2) {
-      vals <- x[dates %in% seq(dates[i] - (w-1), dates[i], by = "1 day")]
-      if (length(vals) == w) return(mean(vals))
-    }
-    NA_real_
-  })
-}
-
-# Apply for each window size, within each lake
-temp.dat_lag[order(Lake, Date), TEMP_3day_avg      := flex_avg(TEMP, Date, 3),  by = Lake]
-temp.dat_lag[order(Lake, Date), TEMP_flexible_avg7  := flex_avg(TEMP, Date, 7),  by = Lake]
-temp.dat_lag[order(Lake, Date), TEMP_flexible_avg10 := flex_avg(TEMP, Date, 10), by = Lake]
-temp.dat_lag[order(Lake, Date), TEMP_flexible_avg15 := flex_avg(TEMP, Date, 15), by = Lake]
-temp.dat_lag[order(Lake, Date), TEMP_flexible_avg20 := flex_avg(TEMP, Date, 20), by = Lake]
-temp.dat_lag[order(Lake, Date), TEMP_flexible_avg30 := flex_avg(TEMP, Date, 30), by = Lake]
+#Dec 2026: the 24h lag and the 3-30 day moving averages now come from the full air record (Quick data prep section),
+#by calendar date. Before, they were calculated within each lake on the in-season rows only, so they came up short
+#at the start of the season and across gaps in the lake data.
 
 
 
@@ -551,6 +777,165 @@ temp.dat.preds %>% filter(Temp > 15 & fit < 5) %>% dplyr::select(Date, Lake, Tem
 
 
 
+# Model selection: window, season shape and lake term (Dec 2026) ----------
+#Supplement S1, Tables S1.3 and S1.4. Three steps, each testing one question about what drives lake temperature:
+#  Step 1. Which moving-average window? air + average + DOY + DOY^2 + (1|Lake), with no average or a 3, 7, 10, 15, 20 or 30-day average
+#  Step 2. What shape does the season take? With the 15-day average: DOY only, or DOY + DOY^2 + average x DOY
+#  Step 3. How should lake go in? With the 15-day average and DOY + DOY^2: no lake term, or lake as a fixed effect
+#11 models for each of daily mean, max and min (33 total). The final model (15-day, DOY + DOY^2, random lake) is in Step 1.
+#Each model is scored three ways:
+#  AICc, with every model fit by maximum likelihood (REML = FALSE) so lmer and glm AICc values can be compared
+#  Leave-one-year-out RMSE (LOYOCV): refit without each year, then predict that year (lake offsets included)
+#  Leave-one-lake-out RMSE: refit without each lake, then predict it with no lake offset (= a lake outside the study).
+#  Not possible for a fixed lake effect, because a left-out lake has no coefficient.
+
+sel.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv") %>%
+  mutate(Date = as.Date(Date), Year = year(Date)) %>%
+  filter(Open_water == TRUE)
+
+#All the candidate models have to be fit to the same days, so keep the days that have every air term (mean, max and min)
+avg_windows <- c(3, 7, 10, 15, 20, 30)
+air_terms <- c("TEMP", "MAX_TEMPERATURE", "MIN_TEMPERATURE",
+               paste0(rep(c("TEMP", "MAX", "MIN"), each = length(avg_windows)),
+                      ifelse(avg_windows == 3, "_3day_avg", paste0("_flexible_avg", avg_windows))))
+sel.dat <- sel.dat %>% filter(if_all(all_of(air_terms), ~ !is.na(.x)))
+nrow(sel.dat) #1,328 open-water lake-days
+
+#Water and air temperature columns for each response
+responses <- list(Mean = c(water = "Temp", air = "TEMP", avg_prefix = "TEMP"),
+                  Max  = c(water = "Max_Temp", air = "MAX_TEMPERATURE", avg_prefix = "MAX"),
+                  Min  = c(water = "Min_Temp", air = "MIN_TEMPERATURE", avg_prefix = "MIN"))
+
+#The 11 candidate models (Window = 0 means no moving average)
+candidates <- bind_rows(
+  data.frame(Step = "1 Window", Window = c(0, 3, 7, 10, 15, 20, 30), DOY_form = "DOY + DOY^2", Lake_term = "Random"),
+  data.frame(Step = "2 Season shape", Window = 15, DOY_form = c("DOY", "DOY + DOY^2 + avg x DOY"), Lake_term = "Random"),
+  data.frame(Step = "3 Lake term", Window = 15, DOY_form = "DOY + DOY^2", Lake_term = c("None", "Fixed")))
+
+#Build the model formula for one response and one candidate
+make_formula <- function(resp, Window, DOY_form, Lake_term) {
+  avg <- if (Window == 0) NA else if (Window == 3) paste0(resp["avg_prefix"], "_3day_avg") else paste0(resp["avg_prefix"], "_flexible_avg", Window)
+  terms <- c(resp["air"], if (!is.na(avg)) avg, "DOY")
+  if (DOY_form != "DOY") terms <- c(terms, "I(DOY^2)")
+  if (DOY_form == "DOY + DOY^2 + avg x DOY") terms <- c(terms, paste0(avg, ":DOY"))
+  if (Lake_term == "Fixed") terms <- c(terms, "Lake")
+  if (Lake_term == "Random") terms <- c(terms, "(1 | Lake)")
+  as.formula(paste(resp["water"], "~", paste(terms, collapse = " + ")))
+}
+
+#Fit with lmer for a random lake effect, otherwise glm. Both by maximum likelihood.
+#lmer may say the predictors are on very different scales (DOY^2 is in the 10,000s). That's only a note, the fit is fine.
+fit_model <- function(f, dat, Lake_term) {
+  if (Lake_term == "Random") lmer(f, data = dat, REML = FALSE) else glm(f, data = dat)
+}
+
+#AICc = AIC with the small-sample correction (same as AICcmodavg::AICc and MuMIn::AICc)
+AICc_value <- function(m) {
+  ll <- logLik(m); k <- attr(ll, "df"); n <- nobs(m)
+  -2 * as.numeric(ll) + 2 * k + 2 * k * (k + 1) / (n - k - 1)
+}
+
+lake_selection <- list()
+for (r in names(responses)) {
+  resp <- responses[[r]]
+  for (i in seq_len(nrow(candidates))) {
+    cand <- candidates[i, ]
+    f <- make_formula(resp, cand$Window, cand$DOY_form, cand$Lake_term)
+    m <- fit_model(f, sel.dat, cand$Lake_term)
+
+    #Leave one year out (lake offsets included for random and fixed lake terms)
+    loyo_error <- c()
+    for (yr in sort(unique(sel.dat$Year))) {
+      m_loyo <- fit_model(f, filter(sel.dat, Year != yr), cand$Lake_term)
+      held_out <- filter(sel.dat, Year == yr)
+      pred <- if (cand$Lake_term == "Random") predict(m_loyo, newdata = held_out, allow.new.levels = TRUE) else predict(m_loyo, newdata = held_out)
+      loyo_error <- c(loyo_error, held_out[[resp["water"]]] - pred)
+    }
+
+    #Leave one lake out, predicted with no lake offset (not possible for a fixed lake effect)
+    lolo_error <- c()
+    if (cand$Lake_term != "Fixed") {
+      for (lk in sort(unique(sel.dat$Lake))) {
+        m_lolo <- fit_model(f, filter(sel.dat, Lake != lk), cand$Lake_term)
+        held_out <- filter(sel.dat, Lake == lk)
+        pred <- if (cand$Lake_term == "Random") predict(m_lolo, newdata = held_out, re.form = NA) else predict(m_lolo, newdata = held_out)
+        lolo_error <- c(lolo_error, held_out[[resp["water"]]] - pred)
+      }
+    }
+
+    lake_selection[[paste(r, i)]] <- data.frame(Response = r, cand, Formula = paste(deparse(f), collapse = ""),
+                                                K = attr(logLik(m), "df"), AICc = AICc_value(m),
+                                                RMSE_LOYO = sqrt(mean(loyo_error^2)),
+                                                RMSE_new_lake = if (length(lolo_error) > 0) sqrt(mean(lolo_error^2)) else NA)
+  }
+}
+lake_selection <- bind_rows(lake_selection) %>%
+  group_by(Response) %>%
+  mutate(Delta_AICc = AICc - min(AICc)) %>%
+  ungroup()
+
+lake_selection %>% dplyr::select(Response, Step, Window, DOY_form, Lake_term, Delta_AICc, RMSE_LOYO, RMSE_new_lake) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 3))) %>% print(n = 40)
+#Lowest leave-one-year-out error for each response
+lake_selection %>% group_by(Response) %>% slice_min(RMSE_LOYO, n = 2) %>% dplyr::select(Response, Window, DOY_form, Lake_term, RMSE_LOYO)
+
+write.csv(lake_selection, "Newdata/Lake model selection.csv", row.names = FALSE)
+
+
+#Fixed vs random lake effect: do they predict the study lakes differently? (Supplement S1)
+#Same final form (15-day average, DOY + DOY^2), lake as a fixed effect vs a random intercept, both fit to all the data
+fixed_vs_random <- list()
+for (r in names(responses)) {
+  resp <- responses[[r]]
+  m_fixed  <- fit_model(make_formula(resp, 15, "DOY + DOY^2", "Fixed"), sel.dat, "Fixed")
+  m_random <- fit_model(make_formula(resp, 15, "DOY + DOY^2", "Random"), sel.dat, "Random")
+  difference <- predict(m_fixed) - predict(m_random) #random-effect predictions include each lake's offset
+  fixed_vs_random[[r]] <- data.frame(Response = r, Mean_abs_difference = mean(abs(difference)), Max_abs_difference = max(abs(difference)))
+}
+bind_rows(fixed_vs_random)
+
+
+# Stratification test (Dec 2026) ------------------------------------------
+#Supplement S1. Matt's lake average mixes surface and bottom loggers, and the mix changes between years.
+#If the lakes stratify, the average would shift with the share of surface loggers, so we add that share
+#(from "Temperature data cleaning.R") to the final model and see if it helps.
+logger_depths <- fread("Newdata/Lake logger depths by day.csv") %>% mutate(Date = as.Date(Date))
+
+#How different are surface and bottom temps? Monthly average of surface minus bottom, on days with both
+logger_depths %>%
+  filter(!is.na(Top_temp) & !is.na(Bottom_temp)) %>%
+  group_by(Lake, Month = month(Date)) %>%
+  summarise(Surface_minus_bottom = mean(Top_temp - Bottom_temp), Days = n(), .groups = "drop") %>%
+  filter(Month %in% 6:9)
+
+strat.dat <- sel.dat %>%
+  left_join(logger_depths %>% dplyr::select(Lake, Date, Top_share), by = c("Lake", "Date")) %>%
+  mutate(Top_share = ifelse(is.na(Top_share), 0, Top_share)) #lakes with no surface loggers = 0
+
+strat_test <- list()
+for (r in names(responses)) {
+  resp <- responses[[r]]
+  f_final <- make_formula(resp, 15, "DOY + DOY^2", "Random")
+  f_strat <- update(f_final, . ~ . + Top_share)
+  for (f in list(f_final, f_strat)) {
+    m <- lmer(f, data = strat.dat, REML = FALSE)
+    loyo_error <- c()
+    for (yr in sort(unique(strat.dat$Year))) {
+      m_loyo <- lmer(f, data = filter(strat.dat, Year != yr), REML = FALSE)
+      held_out <- filter(strat.dat, Year == yr)
+      loyo_error <- c(loyo_error, held_out[[resp["water"]]] - predict(m_loyo, newdata = held_out, allow.new.levels = TRUE))
+    }
+    strat_test[[paste(r, length(strat_test))]] <- data.frame(Response = r, Model = ifelse("Top_share" %in% all.vars(f), "Final + surface share", "Final"),
+                                                             Surface_share_coef = if ("Top_share" %in% names(fixef(m))) fixef(m)[["Top_share"]] else NA,
+                                                             AICc = AICc_value(m), RMSE_LOYO = sqrt(mean(loyo_error^2)))
+  }
+}
+strat_test <- bind_rows(strat_test)
+strat_test
+#A stratification effect would make the surface share positive (more surface loggers = warmer lake average).
+
+
+
 # Predict back across the whole dataset  ----------------------------------
 
 
@@ -558,80 +943,73 @@ temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
 temp.dat$Date <- as.Date(temp.dat$Date)
 
 temp.dat <- temp.dat %>%
-  filter(in_season(Date))
+  filter(Open_water == TRUE) #4 C open-water season (Dec 2026)
 
 
-# 2. Compute the 30-day flexible moving average within each lake
-# Uses the same within-lake data.table approach as the original model build.
-
-flex_avg <- function(x, dates, max_window) {
-  sapply(seq_along(dates), function(i) {
-    for (w in max_window:2) {
-      vals <- x[dates %in% seq(dates[i] - (w - 1), dates[i], by = "1 day")]
-      if (length(vals) == w) return(mean(vals))
-    }
-    NA_real_
-  })
-}
+# 2. The 30-day flexible moving average is already in the data (from the full air record, see Quick data prep)
 
 temp.dat_lag <- data.table(temp.dat)
-temp.dat_lag[order(Lake, Date), TEMP_flexible_avg30 := flex_avg(TEMP, Date, 30), by = Lake]
 
 
 # --- 3. Refit the final model
 
-m6.flexFINAL <- glm(Temp ~ TEMP + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
-summary(m6.flexFINAL)
-nagelkerke(m6.flexFINAL)        # pseudo R2 ~0.881
-accuracy(list(m6.flexFINAL))    # Efron pseudo R2 ~0.78
+#OLD final model (before Dec 2026), kept for reference
+#m6.flexFINAL <- glm(Temp ~ TEMP + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
+#summary(m6.flexFINAL)
+#nagelkerke(m6.flexFINAL)        # pseudo R2 ~0.881
+#accuracy(list(m6.flexFINAL))    # Efron pseudo R2 ~0.78
+
+#FINAL model (Dec 2026): air + 15-day flexible average + DOY + DOY^2, with lake as a random effect.
+#Model selection is in the "Model selection" section above (11 models for each response, Supplement S1).
+#The random effect gives each lake its own offset (how much warmer or cooler it runs than the average lake).
+#lmer may say the predictors are on very different scales (DOY^2 is in the 10,000s). That's only a note, the fit is fine.
+m.lmerFINAL <- lmer(Temp ~ TEMP + TEMP_flexible_avg15 + DOY + I(DOY^2) + (1 | Lake), data = temp.dat_lag)
+summary(m.lmerFINAL)
+r.squaredGLMM(m.lmerFINAL)   #R2m = air and season only, R2c = with the lake offsets
+ranef(m.lmerFINAL)           #lake offsets (C, relative to the average lake)
+
+#Leave-one-year-out check: refit without each year, then predict that year (lake offsets included)
+loyo_error <- c()
+for (yr in sort(unique(year(temp.dat_lag$Date)))) {
+  m_loyo <- lmer(formula(m.lmerFINAL), data = filter(temp.dat_lag, year(Date) != yr))
+  held_out <- filter(temp.dat_lag, year(Date) == yr)
+  loyo_error <- c(loyo_error, held_out$Temp - predict(m_loyo, newdata = held_out, allow.new.levels = TRUE))
+}
+sqrt(mean(loyo_error^2, na.rm = TRUE)) #held-out-year RMSE (C)
 
 
 # --- 4. Load and prep the full climate record
 
-climate.daily <- fread("Newdata/climate.daily.csv")
+#Dec 2026: read the climate record with the moving averages already calculated on the full air record (Quick data prep),
+#then filter to the prediction window. Before, the 30-day average was calculated after filtering to the season, so it
+#was short at the start of every season, and it took 15+ minutes to run.
+climate.daily <- fread("Newdata/climate.daily with moving averages.csv")
 
 climate.daily <- climate.daily %>%
   rename("TEMP" = MEAN_TEMPERATURE) %>%
   mutate(Date = as.Date(Date),
          DOY  = yday(Date)) %>%
-  filter(in_season(Date)) %>%
-  filter(!is.na(TEMP))
+  filter(in_pred_window(Date)) %>% #wider window (May 15 - Oct 31) so the 4 C season can be found in the predictions
+  filter(!is.na(TEMP) & !is.na(TEMP_flexible_avg15))
 
 
-# --- 5. Compute the 30-day flexible moving average on the climate record 
-# The climate record is a single station (no lake grouping), so the moving
-# average is computed globally across the ordered time series.
+# --- 6. Predict across the full climate record, once for each study lake and once for the average lake
 
-moving_average_flexible_30day <- function(df) {
-  df <- df[order(df$Date), ]
-  df$Date <- as.Date(df$Date)
-  df$TEMP <- as.numeric(df$TEMP)
-  
-  moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
-    current_date <- df$Date[i]
-    for (window in 30:2) {
-      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
-      temp_values   <- df$TEMP[df$Date %in% previous_days]
-      if (length(temp_values) == window) return(mean(temp_values))
-    }
-    NA_real_
-  })
-  
-  df$TEMP_flexible_avg30 <- moving_avg_values
-  df
-}
+#Dec 2026: each study lake gets its own offset from the random effect. "AverageLake" isn't in the training
+#data, so allow.new.levels = TRUE gives it no offset (this is the equation for lakes outside this study).
+lake_names <- c(sort(unique(temp.dat_lag$Lake)), "AverageLake")
+climate.lakes <- tidyr::expand_grid(climate.daily, Lake = lake_names)
 
-climate.daily <- moving_average_flexible_30day(climate.daily)
-climate.daily$TEMP_flexible_avg30 <- as.numeric(climate.daily$TEMP_flexible_avg30)
+preds <- data.frame(fit = predict(m.lmerFINAL, newdata = climate.lakes, allow.new.levels = TRUE))
 
-
-# --- 6. Predict across the full climate record
-
-preds <- data.frame(predict(m6.flexFINAL, newdata = climate.daily, se.fit = TRUE))
+#Standard error of the fitted line (fixed effects only), the same as se.fit from a glm
+X <- model.matrix(~ TEMP + TEMP_flexible_avg15 + DOY + I(DOY^2), data = climate.lakes)
+preds$se.fit <- sqrt(rowSums((X %*% as.matrix(vcov(m.lmerFINAL))) * X))
 head(preds)
 
-preds.full <- cbind(climate.daily, preds)
+preds.full <- cbind(climate.lakes, preds)
 preds.full <- preds.full %>% rename(temp.fit = fit)
+preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit)) #zero floor, like the stream
 
 hist(preds.full$temp.fit, breaks = 50)
 
@@ -656,11 +1034,11 @@ p2 <- ggplot(temp.dat_lag, aes(x = DOY, y = Temp)) +
   labs(x = "Day of year", y = "") +
   theme(legend.position = c(0.07, 0.8))
 
-p3 <- ggplot(temp.dat_lag, aes(x = TEMP_flexible_avg30, y = Temp)) +
+p3 <- ggplot(temp.dat_lag, aes(x = TEMP_flexible_avg15, y = Temp)) +
   geom_point(size = 1) +
   geom_smooth() +
   theme_cowplot() +
-  labs(x = "30-Day Moving Average (\u00B0C)", y = "") +
+  labs(x = "15-Day Moving Average (\u00B0C)", y = "") +
   theme(legend.position = c(0.07, 0.8))
 
 model_predictors <- p1 + p3 + p2
@@ -676,6 +1054,9 @@ model_predictors
 # Read back in
 preds.full <- fread("Newdata/Daily Lake full predictions M6.flexFINAL.csv")
 preds.full <- preds.full[, -c(1, 2)]
+
+#Dec 2026: plot the average lake for now (the study lakes are the same line shifted up or down by their offset)
+preds.full <- preds.full %>% filter(Lake == "AverageLake")
 
 # Expand to a continuous hourly date spine so gaps appear in line plots
 preds.full$Date <- as.Date(preds.full$Date, format = "%Y-%m-%d")
@@ -797,81 +1178,71 @@ temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
 temp.dat$Date <- as.Date(temp.dat$Date)
 
 temp.dat <- temp.dat %>%
-  filter(in_season(Date))
+  filter(Open_water == TRUE) #4 C open-water season (Dec 2026)
 
 
-# --- 2. Compute the 30-day flexible moving average of MAX_TEMPERATURE within each lake
-
-flex_avg <- function(x, dates, max_window) {
-  sapply(seq_along(dates), function(i) {
-    for (w in max_window:2) {
-      vals <- x[dates %in% seq(dates[i] - (w - 1), dates[i], by = "1 day")]
-      if (length(vals) == w) return(mean(vals))
-    }
-    NA_real_
-  })
-}
+# --- 2. 15-day flexible moving average of MAX_TEMPERATURE (from the full air record, see Quick data prep)
 
 temp.dat_lag <- data.table(temp.dat)
-temp.dat_lag[order(Lake, Date), TEMP_flexible_avg30 := flex_avg(MAX_TEMPERATURE, Date, 30), by = Lake]
+#temp.dat_lag$TEMP_flexible_avg30 <- temp.dat_lag$MAX_flexible_avg30 #old final model
+temp.dat_lag$TEMP_flexible_avg15 <- temp.dat_lag$MAX_flexible_avg15
 
 
 # --- 3. Refit the final MAX model
 
-m6.flexFINAL.max <- glm(Max_Temp ~ MAX_TEMPERATURE + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
-summary(m6.flexFINAL.max)
-nagelkerke(m6.flexFINAL.max)
-accuracy(list(m6.flexFINAL.max))
+#OLD final model (before Dec 2026), kept for reference
+#m6.flexFINAL.max <- glm(Max_Temp ~ MAX_TEMPERATURE + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
+#summary(m6.flexFINAL.max)
+#nagelkerke(m6.flexFINAL.max)
+#accuracy(list(m6.flexFINAL.max))
+
+#FINAL MAX model (Dec 2026): same form as the mean model, with lake as a random effect
+m.lmerFINAL.max <- lmer(Max_Temp ~ MAX_TEMPERATURE + TEMP_flexible_avg15 + DOY + I(DOY^2) + (1 | Lake), data = temp.dat_lag)
+summary(m.lmerFINAL.max)
+r.squaredGLMM(m.lmerFINAL.max)   #R2m = air and season only, R2c = with the lake offsets
+ranef(m.lmerFINAL.max)           #lake offsets (C, relative to the average lake)
+
+#Leave-one-year-out check
+loyo_error <- c()
+for (yr in sort(unique(year(temp.dat_lag$Date)))) {
+  m_loyo <- lmer(formula(m.lmerFINAL.max), data = filter(temp.dat_lag, year(Date) != yr))
+  held_out <- filter(temp.dat_lag, year(Date) == yr)
+  loyo_error <- c(loyo_error, held_out$Max_Temp - predict(m_loyo, newdata = held_out, allow.new.levels = TRUE))
+}
+sqrt(mean(loyo_error^2, na.rm = TRUE)) #held-out-year RMSE (C)
 
 
 # --- 4. Load and prep the full climate record
 
-climate.daily <- fread("Newdata/climate.daily.csv")
+#Dec 2026: moving averages from the full air record (Quick data prep), then filter to the prediction window
+climate.daily <- fread("Newdata/climate.daily with moving averages.csv")
 
 climate.daily <- climate.daily %>%
   mutate(Date = as.Date(Date),
          DOY  = yday(Date)) %>%
-  filter(in_season(Date)) %>%
-  filter(!is.na(MAX_TEMPERATURE))
+  filter(in_pred_window(Date)) %>% #wider window (May 15 - Oct 31) so the 4 C season can be found in the predictions
+  filter(!is.na(MAX_TEMPERATURE) & !is.na(MAX_flexible_avg15))
+
+# --- 5. 15-day flexible moving average of MAX_TEMPERATURE (already calculated on the full air record)
+#climate.daily$TEMP_flexible_avg30 <- climate.daily$MAX_flexible_avg30 #old final model
+climate.daily$TEMP_flexible_avg15 <- climate.daily$MAX_flexible_avg15
 
 
-# --- 5. Compute the 30-day flexible moving average of MAX_TEMPERATURE on the climate record
+# --- 6. Predict across the full climate record, once for each study lake and once for the average lake
 
-moving_average_flexible_30day <- function(df) {
-  df <- df[order(df$Date), ]
-  df$Date <- as.Date(df$Date)
-  df$TEMP <- as.numeric(df$TEMP)
-  
-  moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
-    current_date <- df$Date[i]
-    for (window in 30:2) {
-      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
-      temp_values   <- df$TEMP[df$Date %in% previous_days]
-      if (length(temp_values) == window) return(mean(temp_values))
-    }
-    NA_real_
-  })
-  
-  df$TEMP_flexible_avg30 <- moving_avg_values
-  df
-}
+lake_names <- c(sort(unique(temp.dat_lag$Lake)), "AverageLake")
+climate.lakes <- tidyr::expand_grid(climate.daily, Lake = lake_names)
 
-Climate_MAX <- climate.daily %>%
-  dplyr::select(Date, MAX_TEMPERATURE) %>%
-  dplyr::rename(TEMP = MAX_TEMPERATURE)
+preds <- data.frame(fit = predict(m.lmerFINAL.max, newdata = climate.lakes, allow.new.levels = TRUE))
 
-Climate_MAX <- moving_average_flexible_30day(Climate_MAX)
-
-climate.daily$TEMP_flexible_avg30 <- as.numeric(Climate_MAX$TEMP_flexible_avg30)
-
-
-# --- 6. Predict across the full climate record
-
-preds <- data.frame(predict(m6.flexFINAL.max, newdata = climate.daily, se.fit = TRUE))
+#Standard error of the fitted line (fixed effects only), the same as se.fit from a glm
+X <- model.matrix(~ MAX_TEMPERATURE + TEMP_flexible_avg15 + DOY + I(DOY^2), data = climate.lakes)
+preds$se.fit <- sqrt(rowSums((X %*% as.matrix(vcov(m.lmerFINAL.max))) * X))
 head(preds)
 
-preds.full <- cbind(climate.daily, preds)
+preds.full <- cbind(climate.lakes, preds)
 preds.full <- preds.full %>% rename(temp.fit = fit)
+preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit)) #zero floor, like the stream
 
 hist(preds.full$temp.fit, breaks = 50)
 
@@ -884,6 +1255,9 @@ str(preds.full)
 
 preds.full <- fread("Newdata/Daily MAX Lake full predictions M6.flexFINAL.csv")
 preds.full <- preds.full[, -c(1, 2)]
+
+#Dec 2026: plot the average lake for now (the study lakes are the same line shifted up or down by their offset)
+preds.full <- preds.full %>% filter(Lake == "AverageLake")
 
 preds.full$Date <- as.Date(preds.full$Date, format = "%Y-%m-%d")
 
@@ -1004,81 +1378,71 @@ temp.dat <- fread("Newdata/Daily HOBO LAKE and climate data.csv")
 temp.dat$Date <- as.Date(temp.dat$Date)
 
 temp.dat <- temp.dat %>%
-  filter(in_season(Date))
+  filter(Open_water == TRUE) #4 C open-water season (Dec 2026)
 
 
-# --- 2. Compute the 30-day flexible moving average of MIN_TEMPERATURE within each lake
-
-flex_avg <- function(x, dates, max_window) {
-  sapply(seq_along(dates), function(i) {
-    for (w in max_window:2) {
-      vals <- x[dates %in% seq(dates[i] - (w - 1), dates[i], by = "1 day")]
-      if (length(vals) == w) return(mean(vals))
-    }
-    NA_real_
-  })
-}
+# --- 2. 15-day flexible moving average of MIN_TEMPERATURE (from the full air record, see Quick data prep)
 
 temp.dat_lag <- data.table(temp.dat)
-temp.dat_lag[order(Lake, Date), TEMP_flexible_avg30 := flex_avg(MIN_TEMPERATURE, Date, 30), by = Lake]
+#temp.dat_lag$TEMP_flexible_avg30 <- temp.dat_lag$MIN_flexible_avg30 #old final model
+temp.dat_lag$TEMP_flexible_avg15 <- temp.dat_lag$MIN_flexible_avg15
 
 
 # --- 3. Refit the final MIN model
 
-m6.flexFINAL.min <- glm(Min_Temp ~ MIN_TEMPERATURE + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
-summary(m6.flexFINAL.min)
-nagelkerke(m6.flexFINAL.min)
-accuracy(list(m6.flexFINAL.min))
+#OLD final model (before Dec 2026), kept for reference
+#m6.flexFINAL.min <- glm(Min_Temp ~ MIN_TEMPERATURE + TEMP_flexible_avg30 + DOY, data = temp.dat_lag)
+#summary(m6.flexFINAL.min)
+#nagelkerke(m6.flexFINAL.min)
+#accuracy(list(m6.flexFINAL.min))
+
+#FINAL MIN model (Dec 2026): same form as the mean model, with lake as a random effect
+m.lmerFINAL.min <- lmer(Min_Temp ~ MIN_TEMPERATURE + TEMP_flexible_avg15 + DOY + I(DOY^2) + (1 | Lake), data = temp.dat_lag)
+summary(m.lmerFINAL.min)
+r.squaredGLMM(m.lmerFINAL.min)   #R2m = air and season only, R2c = with the lake offsets
+ranef(m.lmerFINAL.min)           #lake offsets (C, relative to the average lake)
+
+#Leave-one-year-out check
+loyo_error <- c()
+for (yr in sort(unique(year(temp.dat_lag$Date)))) {
+  m_loyo <- lmer(formula(m.lmerFINAL.min), data = filter(temp.dat_lag, year(Date) != yr))
+  held_out <- filter(temp.dat_lag, year(Date) == yr)
+  loyo_error <- c(loyo_error, held_out$Min_Temp - predict(m_loyo, newdata = held_out, allow.new.levels = TRUE))
+}
+sqrt(mean(loyo_error^2, na.rm = TRUE)) #held-out-year RMSE (C)
 
 
 # --- 4. Load and prep the full climate record
 
-climate.daily <- fread("Newdata/climate.daily.csv")
+#Dec 2026: moving averages from the full air record (Quick data prep), then filter to the prediction window
+climate.daily <- fread("Newdata/climate.daily with moving averages.csv")
 
 climate.daily <- climate.daily %>%
   mutate(Date = as.Date(Date),
          DOY  = yday(Date)) %>%
-  filter(in_season(Date)) %>%
-  filter(!is.na(MIN_TEMPERATURE))
+  filter(in_pred_window(Date)) %>% #wider window (May 15 - Oct 31) so the 4 C season can be found in the predictions
+  filter(!is.na(MIN_TEMPERATURE) & !is.na(MIN_flexible_avg15))
+
+# --- 5. 15-day flexible moving average of MIN_TEMPERATURE (already calculated on the full air record)
+#climate.daily$TEMP_flexible_avg30 <- climate.daily$MIN_flexible_avg30 #old final model
+climate.daily$TEMP_flexible_avg15 <- climate.daily$MIN_flexible_avg15
 
 
-# --- 5. Compute the 30-day flexible moving average of MIN_TEMPERATURE on the climate record
+# --- 6. Predict across the full climate record, once for each study lake and once for the average lake
 
-moving_average_flexible_30day <- function(df) {
-  df <- df[order(df$Date), ]
-  df$Date <- as.Date(df$Date)
-  df$TEMP <- as.numeric(df$TEMP)
-  
-  moving_avg_values <- sapply(seq_len(nrow(df)), function(i) {
-    current_date <- df$Date[i]
-    for (window in 30:2) {
-      previous_days <- seq(current_date - (window - 1), current_date, by = "1 day")
-      temp_values   <- df$TEMP[df$Date %in% previous_days]
-      if (length(temp_values) == window) return(mean(temp_values))
-    }
-    NA_real_
-  })
-  
-  df$TEMP_flexible_avg30 <- moving_avg_values
-  df
-}
+lake_names <- c(sort(unique(temp.dat_lag$Lake)), "AverageLake")
+climate.lakes <- tidyr::expand_grid(climate.daily, Lake = lake_names)
 
-Climate_MIN <- climate.daily %>%
-  dplyr::select(Date, MIN_TEMPERATURE) %>%
-  dplyr::rename(TEMP = MIN_TEMPERATURE)
+preds <- data.frame(fit = predict(m.lmerFINAL.min, newdata = climate.lakes, allow.new.levels = TRUE))
 
-Climate_MIN <- moving_average_flexible_30day(Climate_MIN)
-
-climate.daily$TEMP_flexible_avg30 <- as.numeric(Climate_MIN$TEMP_flexible_avg30)
-
-
-# --- 6. Predict across the full climate record
-
-preds <- data.frame(predict(m6.flexFINAL.min, newdata = climate.daily, se.fit = TRUE))
+#Standard error of the fitted line (fixed effects only), the same as se.fit from a glm
+X <- model.matrix(~ MIN_TEMPERATURE + TEMP_flexible_avg15 + DOY + I(DOY^2), data = climate.lakes)
+preds$se.fit <- sqrt(rowSums((X %*% as.matrix(vcov(m.lmerFINAL.min))) * X))
 head(preds)
 
-preds.full <- cbind(climate.daily, preds)
+preds.full <- cbind(climate.lakes, preds)
 preds.full <- preds.full %>% rename(temp.fit = fit)
+preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit)) #zero floor, like the stream
 
 hist(preds.full$temp.fit, breaks = 50)
 
@@ -1091,6 +1455,9 @@ str(preds.full)
 
 preds.full <- fread("Newdata/Daily MIN Lake full predictions M6.flexFINAL.csv")
 preds.full <- preds.full[, -c(1, 2)]
+
+#Dec 2026: plot the average lake for now (the study lakes are the same line shifted up or down by their offset)
+preds.full <- preds.full %>% filter(Lake == "AverageLake")
 
 preds.full$Date <- as.Date(preds.full$Date, format = "%Y-%m-%d")
 
@@ -1237,6 +1604,12 @@ preds.min.full <- fread("Newdata/Daily MIN Lake full predictions M6.flexFINAL.cs
 preds.full <- preds.full[,-c(1,2)]
 preds.max.full <- preds.max.full[,-c(1,2)]
 preds.min.full <- preds.min.full[,-c(1,2)]
+
+#Dec 2026: summarize the average lake for now (closest to the old no-lake model).
+#Lake-by-lake summaries come with the error-adjusted threshold days and the 4 C season (later steps).
+preds.full <- preds.full %>% filter(Lake == "AverageLake")
+preds.max.full <- preds.max.full %>% filter(Lake == "AverageLake")
+preds.min.full <- preds.min.full %>% filter(Lake == "AverageLake")
 
 
 #Filter to the lake season window (set at top of script)
@@ -1680,6 +2053,12 @@ migration.data <- fread("Data/entrymodel_paired_WS.csv")
 preds.full <- preds.full[,-c(1,2)]
 preds.max.full <- preds.max.full[,-c(1,2)]
 preds.min.full <- preds.min.full[,-c(1,2)]
+
+#Dec 2026: summarize the average lake for now (closest to the old no-lake model).
+#Lake-by-lake summaries come with the error-adjusted threshold days and the 4 C season (later steps).
+preds.full <- preds.full %>% filter(Lake == "AverageLake")
+preds.max.full <- preds.max.full %>% filter(Lake == "AverageLake")
+preds.min.full <- preds.min.full %>% filter(Lake == "AverageLake")
 
 
 #Filter to the lake season window (set at top of script)

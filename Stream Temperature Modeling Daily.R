@@ -1094,6 +1094,93 @@ ggplot(temp.dat.preds4, aes(x = fit, y = Temp))+
 
 
 
+# Model selection table for the supplement (Dec 2026) ---------------------
+#Supplement S1, Table S1.2: the 12 candidate models above, for daily mean, max and min water temp, scored by
+#  AICc (lowest = best fit for the number of terms)
+#  Efron pseudo R2 (1 - SSE/SST, same as rsq_manual above)
+#  Leave-one-year-out RMSE (LOYOCV): refit without each summer, then predict that summer. This is the test that matters
+#  most for us, because the hindcast predicts summers with no water temp data. (The 10-fold cv.glm above mixes days
+#  from the same summer into training and testing, so it is a bit optimistic.)
+#The air terms are rebuilt here for mean, max and min air temp from the full air record (one row per calendar day),
+#so every model is fit to the same 400 days: lag = the day before, 3-7 day averages need every day in the window,
+#and the flexible 7-day average is the longest complete run of days up to 7 (same rule as the hindcast tool).
+flex_avg_fast <- function(x, max_window) {
+  out <- rep(NA_real_, length(x))
+  for (w in 2:max_window) {
+    m <- frollmean(x, w)            #NA if any day in the window is missing
+    out <- ifelse(is.na(m), out, m) #a longer complete window replaces a shorter one
+  }
+  out
+}
+
+air.full <- fread("Newdata/climate.daily.csv") %>%
+  mutate(Date = as.Date(Date)) %>%
+  dplyr::select(Date, MEAN_TEMPERATURE, MAX_TEMPERATURE, MIN_TEMPERATURE) %>%
+  complete(Date = seq(min(Date), max(Date), by = "1 day")) %>%
+  arrange(Date)
+
+#Candidate models, written with generic names: water, air, lag (air the day before), avg3-avg7, flex7
+stream_candidates <- c("M3"     = "water ~ air",
+                       "M4"     = "water ~ air + DOY",
+                       "M4.5"   = "water ~ lag + DOY",
+                       "M5"     = "water ~ air + lag + DOY",
+                       "M6.3"   = "water ~ air + lag + avg3 + DOY",
+                       "M6.4"   = "water ~ air + lag + avg4 + DOY",
+                       "M6.5"   = "water ~ air + lag + avg5 + DOY",
+                       "M6.6"   = "water ~ air + lag + avg6 + DOY",
+                       "M6.7"   = "water ~ air + lag + avg7 + DOY",
+                       "M6flex" = "water ~ air + flex7 + DOY",
+                       "M6flex + DOY2" = "water ~ air + flex7 + DOY + I(DOY^2)",
+                       "M6flex + DOY2 + avg x DOY (final)" = "water ~ air + flex7 + DOY + I(DOY^2) + flex7:DOY")
+
+stream_responses <- list(Mean = c(water = "Temp", air = "MEAN_TEMPERATURE"),
+                         Max  = c(water = "Max_Temp", air = "MAX_TEMPERATURE"),
+                         Min  = c(water = "Min_Temp", air = "MIN_TEMPERATURE"))
+
+#AICc = AIC with the small-sample correction (same as aictab above)
+AICc_value <- function(m) {
+  ll <- logLik(m); k <- attr(ll, "df"); n <- nobs(m)
+  -2 * as.numeric(ll) + 2 * k + 2 * k * (k + 1) / (n - k - 1)
+}
+
+stream_selection <- list()
+for (r in names(stream_responses)) {
+  x <- air.full[[stream_responses[[r]]["air"]]]
+  air.terms <- data.frame(Date = air.full$Date, air = x, lag = dplyr::lag(x),
+                          avg3 = frollmean(x, 3), avg4 = frollmean(x, 4), avg5 = frollmean(x, 5),
+                          avg6 = frollmean(x, 6), avg7 = frollmean(x, 7), flex7 = flex_avg_fast(x, 7))
+  sel.dat <- fread("Newdata/Daily HOBO and climate data.csv") %>%
+    mutate(Date = as.Date(Date)) %>%
+    filter(between(Date, as.Date(paste0(year(Date), "-06-20")), as.Date(paste0(year(Date), "-09-15")))) %>%
+    mutate(water = .data[[stream_responses[[r]]["water"]]], DOY = yday(Date), Year = year(Date)) %>%
+    dplyr::select(Date, Year, DOY, water) %>%
+    left_join(air.terms, by = "Date") %>%
+    drop_na() #same days for every candidate
+  for (mod in names(stream_candidates)) {
+    m <- glm(as.formula(stream_candidates[[mod]]), data = sel.dat)
+    loyo_error <- c()
+    for (yr in sort(unique(sel.dat$Year))) {
+      m_loyo <- glm(as.formula(stream_candidates[[mod]]), data = filter(sel.dat, Year != yr))
+      held_out <- filter(sel.dat, Year == yr)
+      loyo_error <- c(loyo_error, held_out$water - predict(m_loyo, newdata = held_out))
+    }
+    stream_selection[[paste(r, mod)]] <- data.frame(Response = r, Model = mod, Formula = stream_candidates[[mod]], n = nrow(sel.dat),
+                                                    K = attr(logLik(m), "df"), AICc = AICc_value(m),
+                                                    Efron_R2 = 1 - sum((sel.dat$water - fitted(m))^2) / sum((sel.dat$water - mean(sel.dat$water))^2),
+                                                    RMSE_LOYO = sqrt(mean(loyo_error^2)))
+  }
+}
+stream_selection <- bind_rows(stream_selection) %>%
+  group_by(Response) %>%
+  mutate(Delta_AICc = AICc - min(AICc)) %>%
+  ungroup()
+
+stream_selection %>% dplyr::select(Response, Model, n, Delta_AICc, Efron_R2, RMSE_LOYO) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 3))) %>% print(n = 40)
+
+write.csv(stream_selection, "Newdata/Stream model selection.csv", row.names = FALSE)
+
+
 # Predict back across the whole dataset  ----------------------------------
 
 #temp.dat <- fread("Newdata/Daily HOBO, climate, and discharge data.csv")

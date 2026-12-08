@@ -1,0 +1,17 @@
+"Target","Lake_years","Years","Method","Mean_lake_DOY","Mean_air_DOY","RMSE_days","r"
+"Fall: ice-on (loggers)",15,4,"Same date every year",265.8,NA,12.039346650404,NA
+"Fall: ice-on (loggers)",15,4,"A: 15-day air average crosses -2 C",265.8,289.533333333333,14.1701859184116,0.395179526553047
+"Fall: ice-on (loggers)",15,4,"A: 15-day air average crosses 0 C",265.8,272.333333333333,12.0216383574395,0.323268579993252
+"Fall: ice-on (loggers)",15,4,"A: 15-day air average crosses 2 C",265.8,269.6,11.129014272508,0.414355144403602
+"Fall: ice-on (loggers)",15,4,"A: 15-day air average crosses 4 C",265.8,257.266666666667,13.1720287578564,0.267822370869115
+"Fall: lake drops below 4 C",18,5,"Same date every year",262.5,NA,10.8892464008616,NA
+"Fall: lake drops below 4 C",18,5,"A: 15-day air average crosses -2 C",262.5,287.055555555556,14.4192107409095,0.485927700924328
+"Fall: lake drops below 4 C",18,5,"A: 15-day air average crosses 0 C",262.5,271.055555555556,9.69499247147333,0.535628080190976
+"Fall: lake drops below 4 C",18,5,"A: 15-day air average crosses 2 C",262.5,268.444444444444,8.58990245360739,0.633277173772511
+"Fall: lake drops below 4 C",18,5,"A: 15-day air average crosses 4 C",262.5,255.777777777778,9.44287595511402,0.605595075856194
+"Fall: lake drops below 4 C",18,5,"B: lake date ~ mean air Aug 15-Sep 15 + lake",262.5,NA,9.30897407298285,0.697370768120076
+"Spring: ice-off (loggers)",14,4,"Same date every year",178.071428571429,NA,16.0667865262414,NA
+"Spring: ice-off (loggers)",14,4,"A: 15-day air average crosses 4 C",178.071428571429,174.357142857143,15.1633521727394,0.356359261538949
+"Spring: lake rises above 4 C",18,5,"Same date every year",182.833333333333,NA,5.59196234780497,NA
+"Spring: lake rises above 4 C",18,5,"A: 15-day air average crosses 4 C",182.833333333333,174.611111111111,6.06483075117631,-0.0335578993762496
+"Spring: lake rises above 4 C",18,5,"B: lake date ~ mean air Jun 1-30 + lake",182.833333333333,NA,6.22685485791148,-0.0605672839313159
