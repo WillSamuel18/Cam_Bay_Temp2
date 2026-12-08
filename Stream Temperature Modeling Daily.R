@@ -75,7 +75,8 @@ temp.dat <- temp.dat %>%
 View(temp.dat)
 
 #write.csv(temp.dat, "Newdata/Daily HOBO, climate, and discharge data.csv")
-write.csv(temp.dat, "Newdata/Daily HOBO and climate data.csv")
+#write.csv(temp.dat, "Newdata/Daily HOBO and climate data.csv")
+fwrite(temp.dat, "Newdata/Daily HOBO and climate data.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 
@@ -208,14 +209,14 @@ p2<-ggplot(temp.dat, aes(x = DOY, y = Temp, col = Date)) +
   labs(x = "DOY", y = "Water Temp (C)")
 p2
 
-p3<-ggplot(temp.dat, aes(x = discharge, y = Temp, col = Date)) +
-  scale_color_gradient(low = "red", high = "blue", ) +  
-  geom_point(alpha = 0.5) +
-  geom_smooth() +  
-  theme_cowplot()+
-  theme(legend.position = "bottom")+
-  labs(x = "Discharge (CMS)", y = "Water Temp (C)")
-p3
+#p3<-ggplot(temp.dat, aes(x = discharge, y = Temp, col = Date)) +
+#  scale_color_gradient(low = "red", high = "blue", ) +  
+#  geom_point(alpha = 0.5) +
+#  geom_smooth() +  
+#  theme_cowplot()+
+#  theme(legend.position = "bottom")+
+#  labs(x = "Discharge (CMS)", y = "Water Temp (C)")
+#p3
 
 panel <- p1+p2
 panel
@@ -1178,7 +1179,8 @@ stream_selection <- bind_rows(stream_selection) %>%
 stream_selection %>% dplyr::select(Response, Model, n, Delta_AICc, Efron_R2, RMSE_LOYO) %>%
   mutate(across(where(is.numeric), ~ round(.x, 3))) %>% print(n = 40)
 
-write.csv(stream_selection, "Newdata/Stream model selection.csv", row.names = FALSE)
+#write.csv(stream_selection, "Newdata/Stream model selection.csv", row.names = FALSE)
+fwrite(stream_selection, "Newdata/Stream model selection.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 # Predict back across the whole dataset  ----------------------------------
@@ -1402,7 +1404,8 @@ preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit)
 hist(preds.full$temp.fit, breaks = 50)
 
 #Write the predictions
-write.csv(preds.full, "Newdata/Daily full predictions M6.flex.csv")
+#write.csv(preds.full, "Newdata/Daily full predictions M6.flex.csv")
+fwrite(preds.full, "Newdata/Daily full predictions M6.flex.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 str(preds.full)
@@ -1919,7 +1922,8 @@ preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit)
 
 
 #Write the predictions
-write.csv(preds.full, "Newdata/Daily MAX Temp full predictions M6.flex.csv")
+#write.csv(preds.full, "Newdata/Daily MAX Temp full predictions M6.flex.csv")
+fwrite(preds.full, "Newdata/Daily MAX Temp full predictions M6.flex.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 
@@ -2362,7 +2366,8 @@ preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit)
 #preds.full <- preds.full[,-c(1,2)]
 
 #Write the predictions
-write.csv(preds.full, "Newdata/Daily MIN Temp full predictions M6.flex.csv")
+#write.csv(preds.full, "Newdata/Daily MIN Temp full predictions M6.flex.csv")
+fwrite(preds.full, "Newdata/Daily MIN Temp full predictions M6.flex.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 
@@ -2762,7 +2767,8 @@ summary_table <- summary_table %>%
 
 
 
-write.csv(summary_table, "Newdata/Summary Table.csv")
+#write.csv(summary_table, "Newdata/Summary Table.csv")
+fwrite(summary_table, "Newdata/Summary Table.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 

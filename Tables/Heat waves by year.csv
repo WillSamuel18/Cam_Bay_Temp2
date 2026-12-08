@@ -1,316 +1,628 @@
-"Site","Year","Metric","Point","Error_adjusted","Low_95","High_95","Share_with_heat_wave"
+Site,Year,Metric,Point,Error_adjusted,Low_95,High_95,Share_with_heat_wave
 "Freshwater Creek",1949,"Heat_waves",1,0.917,0,1,0.903
 "Freshwater Creek",1949,"Heat_wave_days",14,9.943,0,18,0.903
-"Freshwater Creek",1949,"Peak_intensity",6.87392815249267,8.58773034465254,5.12452901502188,11.7622963157576,0.903
+"Freshwater Creek",1949,"Peak_intensity",6.87392815249267,8.58773034465254,5.12452901502189,11.7622963157576,0.903
 "Freshwater Creek",1949,"Cumulative_intensity",65.5811179863148,58.7866119485347,0,122.252430960731,0.903
+"Freshwater Creek",1949,"Heat_wave_days_Out-migration_50",0,0.035,0,0,0.903
+"Freshwater Creek",1949,"Heat_wave_days_Out-migration_90",0,0.035,0,0,0.903
+"Freshwater Creek",1949,"Heat_wave_days_Return_50",0,0.007,0,0,0.903
+"Freshwater Creek",1949,"Heat_wave_days_Return_90",3,1.68,0,4,0.903
 "Freshwater Creek",1950,"Heat_waves",0,0.058,0,1,0.057
 "Freshwater Creek",1950,"Heat_wave_days",0,0.331,0,5.02499999999998,0.057
 "Freshwater Creek",1950,"Peak_intensity",NA,5.26373009333156,3.99479447183168,6.56091558400198,0.057
 "Freshwater Creek",1950,"Cumulative_intensity",0,1.33509902405505,0,22.9627251705891,0.057
+"Freshwater Creek",1950,"Heat_wave_days_Out-migration_50",0,0.003,0,0,0.057
+"Freshwater Creek",1950,"Heat_wave_days_Out-migration_90",0,0.015,0,0,0.057
+"Freshwater Creek",1950,"Heat_wave_days_Return_50",0,0.108,0,0,0.057
+"Freshwater Creek",1950,"Heat_wave_days_Return_90",0,0.13,0,0,0.057
 "Freshwater Creek",1951,"Heat_waves",0,0.259,0,1,0.236
 "Freshwater Creek",1951,"Heat_wave_days",0,2.293,0,17,0.236
 "Freshwater Creek",1951,"Peak_intensity",NA,7.39300929752939,4.54686636111859,9.42302868529787,0.236
 "Freshwater Creek",1951,"Cumulative_intensity",0,11.3265519194508,0,85.5610383894014,0.236
+"Freshwater Creek",1951,"Heat_wave_days_Out-migration_50",0,0,0,0,0.236
+"Freshwater Creek",1951,"Heat_wave_days_Out-migration_90",0,0,0,0,0.236
+"Freshwater Creek",1951,"Heat_wave_days_Return_50",0,0.082,0,1,0.236
+"Freshwater Creek",1951,"Heat_wave_days_Return_90",0,0.581,0,6,0.236
 "Freshwater Creek",1952,"Heat_waves",1,0.433,0,2,0.405
 "Freshwater Creek",1952,"Heat_wave_days",8,3.373,0,13,0.405
 "Freshwater Creek",1952,"Peak_intensity",3.95466041055719,5.68860349970359,3.32040927833411,8.56398583414342,0.405
 "Freshwater Creek",1952,"Cumulative_intensity",22.0107285434995,13.9677956352777,0,59.7268691281735,0.405
+"Freshwater Creek",1952,"Heat_wave_days_Out-migration_50",0,0.114,0,3,0.405
+"Freshwater Creek",1952,"Heat_wave_days_Out-migration_90",4,1.641,0,8,0.405
+"Freshwater Creek",1952,"Heat_wave_days_Return_50",0,0,0,0,0.405
+"Freshwater Creek",1952,"Heat_wave_days_Return_90",0,0,0,0,0.405
 "Freshwater Creek",1953,"Heat_waves",0,0.372,0,2,0.32
 "Freshwater Creek",1953,"Heat_wave_days",0,2.715,0,15,0.32
 "Freshwater Creek",1953,"Peak_intensity",NA,6.70554201290171,4.46584077742801,8.68484516866904,0.32
 "Freshwater Creek",1953,"Cumulative_intensity",0,13.4148759844386,0,77.9185161699496,0.32
+"Freshwater Creek",1953,"Heat_wave_days_Out-migration_50",0,0.008,0,0,0.32
+"Freshwater Creek",1953,"Heat_wave_days_Out-migration_90",0,0.012,0,0,0.32
+"Freshwater Creek",1953,"Heat_wave_days_Return_50",0,0.52,0,5,0.32
+"Freshwater Creek",1953,"Heat_wave_days_Return_90",0,0.869,0,8,0.32
 "Freshwater Creek",1954,"Heat_waves",3,1.867,1,3,0.992
 "Freshwater Creek",1954,"Heat_wave_days",35,23.329,7,38,0.992
 "Freshwater Creek",1954,"Peak_intensity",8.89942875855327,10.4614679026121,6.55271518649276,13.6368725315261,0.992
 "Freshwater Creek",1954,"Cumulative_intensity",163.411633131638,140.445282779361,36.3200767239236,257.120851580598,0.992
+"Freshwater Creek",1954,"Heat_wave_days_Out-migration_50",4,1.634,0,7,0.992
+"Freshwater Creek",1954,"Heat_wave_days_Out-migration_90",6,2.515,0,10,0.992
+"Freshwater Creek",1954,"Heat_wave_days_Return_50",8,6.484,0,8,0.992
+"Freshwater Creek",1954,"Heat_wave_days_Return_90",13,10.845,0,13,0.992
 "Freshwater Creek",1955,"Heat_waves",0,0.258,0,2,0.22
 "Freshwater Creek",1955,"Heat_wave_days",0,1.61,0,12,0.22
 "Freshwater Creek",1955,"Peak_intensity",NA,5.76140888720507,3.85639906551543,8.04014526126862,0.22
 "Freshwater Creek",1955,"Cumulative_intensity",0,7.18215746755206,0,51.5112272406911,0.22
+"Freshwater Creek",1955,"Heat_wave_days_Out-migration_50",0,0.013,0,0,0.22
+"Freshwater Creek",1955,"Heat_wave_days_Out-migration_90",0,0.118,0,1,0.22
+"Freshwater Creek",1955,"Heat_wave_days_Return_50",0,0.397,0,6,0.22
+"Freshwater Creek",1955,"Heat_wave_days_Return_90",0,0.451,0,6,0.22
 "Freshwater Creek",1956,"Heat_waves",1,0.93,0,2,0.805
 "Freshwater Creek",1956,"Heat_wave_days",12,8.579,0,21,0.805
 "Freshwater Creek",1956,"Peak_intensity",4.55260844594175,5.59211172468185,3.5608026859215,8.51456567578107,0.805
 "Freshwater Creek",1956,"Cumulative_intensity",41.9734458933421,35.56388612435,0,92.965549610167,0.805
+"Freshwater Creek",1956,"Heat_wave_days_Out-migration_50",10,5.833,0,11,0.805
+"Freshwater Creek",1956,"Heat_wave_days_Out-migration_90",12,7.502,0,15,0.805
+"Freshwater Creek",1956,"Heat_wave_days_Return_50",0,0,0,0,0.805
+"Freshwater Creek",1956,"Heat_wave_days_Return_90",0,0,0,0,0.805
 "Freshwater Creek",1957,"Heat_waves",0,0.356,0,1,0.333
 "Freshwater Creek",1957,"Heat_wave_days",0,2.513,0,11,0.333
-"Freshwater Creek",1957,"Peak_intensity",NA,6.45372421764777,4.32900109108303,8.84017743344111,0.333
+"Freshwater Creek",1957,"Peak_intensity",NA,6.45372421764777,4.32900109108303,8.84017743344112,0.333
 "Freshwater Creek",1957,"Cumulative_intensity",0,12.509546103614,0,66.8961501174466,0.333
+"Freshwater Creek",1957,"Heat_wave_days_Out-migration_50",0,0.106,0,0,0.333
+"Freshwater Creek",1957,"Heat_wave_days_Out-migration_90",0,0.133,0,0,0.333
+"Freshwater Creek",1957,"Heat_wave_days_Return_50",0,1.262,0,5,0.333
+"Freshwater Creek",1957,"Heat_wave_days_Return_90",0,1.898,0,9,0.333
 "Freshwater Creek",1958,"Heat_waves",2,1.281,0,3,0.856
 "Freshwater Creek",1958,"Heat_wave_days",22,13.484,0,34,0.856
 "Freshwater Creek",1958,"Peak_intensity",5.0822804249872,6.47915710480766,4.09055306051323,9.13772382420217,0.856
-"Freshwater Creek",1958,"Cumulative_intensity",75.2786295836337,63.2259342170387,0,168.175842529127,0.856
+"Freshwater Creek",1958,"Cumulative_intensity",75.2786295836337,63.2259342170388,0,168.175842529127,0.856
+"Freshwater Creek",1958,"Heat_wave_days_Out-migration_50",0,0.014,0,0,0.856
+"Freshwater Creek",1958,"Heat_wave_days_Out-migration_90",0,0.056,0,0,0.856
+"Freshwater Creek",1958,"Heat_wave_days_Return_50",8,4.713,0,8,0.856
+"Freshwater Creek",1958,"Heat_wave_days_Return_90",10,7.11,0,17,0.856
 "Freshwater Creek",1959,"Heat_waves",0,0.021,0,0,0.021
 "Freshwater Creek",1959,"Heat_wave_days",0,0.117,0,0,0.021
 "Freshwater Creek",1959,"Peak_intensity",NA,5.72312368852484,4.32071799720714,6.50996821472077,0.021
 "Freshwater Creek",1959,"Cumulative_intensity",0,0.537637917518229,0,0,0.021
+"Freshwater Creek",1959,"Heat_wave_days_Out-migration_50",0,0.095,0,0,0.021
+"Freshwater Creek",1959,"Heat_wave_days_Out-migration_90",0,0.102,0,0,0.021
+"Freshwater Creek",1959,"Heat_wave_days_Return_50",0,0.015,0,0,0.021
+"Freshwater Creek",1959,"Heat_wave_days_Return_90",0,0.015,0,0,0.021
 "Freshwater Creek",1960,"Heat_waves",1,1.236,0,3,0.791
 "Freshwater Creek",1960,"Heat_wave_days",6,9.969,0,27,0.791
-"Freshwater Creek",1960,"Peak_intensity",3.68232316715542,6.12354510866732,3.51496062133265,8.12809282571904,0.791
+"Freshwater Creek",1960,"Peak_intensity",3.68232316715543,6.12354510866732,3.51496062133265,8.12809282571904,0.791
 "Freshwater Creek",1960,"Cumulative_intensity",20.1925070371534,42.7584965332332,0,125.30915687016,0.791
+"Freshwater Creek",1960,"Heat_wave_days_Out-migration_50",4,2.984,0,8,0.791
+"Freshwater Creek",1960,"Heat_wave_days_Out-migration_90",6,4.845,0,14,0.791
+"Freshwater Creek",1960,"Heat_wave_days_Return_50",0,1.613,0,8,0.791
+"Freshwater Creek",1960,"Heat_wave_days_Return_90",0,2.433,0,13,0.791
 "Freshwater Creek",1961,"Heat_waves",0,0.405,0,2,0.356
 "Freshwater Creek",1961,"Heat_wave_days",0,2.98,0,15.025,0.356
 "Freshwater Creek",1961,"Peak_intensity",NA,5.74870466319645,3.39108729148106,8.15614251865832,0.356
 "Freshwater Creek",1961,"Cumulative_intensity",0,12.6581436875778,0,69.2670492357302,0.356
+"Freshwater Creek",1961,"Heat_wave_days_Out-migration_50",0,0.672,0,6,0.356
+"Freshwater Creek",1961,"Heat_wave_days_Out-migration_90",0,0.976,0,9,0.356
+"Freshwater Creek",1961,"Heat_wave_days_Return_50",0,0,0,0,0.356
+"Freshwater Creek",1961,"Heat_wave_days_Return_90",0,0.005,0,0,0.356
 "Freshwater Creek",1962,"Heat_waves",1,0.994,0,2,0.784
 "Freshwater Creek",1962,"Heat_wave_days",12,8.821,0,23.025,0.784
 "Freshwater Creek",1962,"Peak_intensity",4.25215581622678,6.35653457032012,3.53156724219486,8.72141204629729,0.784
 "Freshwater Creek",1962,"Cumulative_intensity",39.1225735092864,39.8023086417921,0,116.983942241239,0.784
+"Freshwater Creek",1962,"Heat_wave_days_Out-migration_50",0,0.029,0,0,0.784
+"Freshwater Creek",1962,"Heat_wave_days_Out-migration_90",3,1.885,0,7,0.784
+"Freshwater Creek",1962,"Heat_wave_days_Return_50",0,0.293,0,5,0.784
+"Freshwater Creek",1962,"Heat_wave_days_Return_90",0,0.382,0,6.02499999999998,0.784
 "Freshwater Creek",1963,"Heat_waves",0,0.239,0,1,0.228
 "Freshwater Creek",1963,"Heat_wave_days",0,1.872,0,12,0.228
-"Freshwater Creek",1963,"Peak_intensity",NA,6.90628093351774,4.31781128876364,8.23329869176784,0.228
+"Freshwater Creek",1963,"Peak_intensity",NA,6.90628093351775,4.31781128876364,8.23329869176784,0.228
 "Freshwater Creek",1963,"Cumulative_intensity",0,9.09220302607532,0,62.5433711027973,0.228
+"Freshwater Creek",1963,"Heat_wave_days_Out-migration_50",0,0.005,0,0,0.228
+"Freshwater Creek",1963,"Heat_wave_days_Out-migration_90",0,0.025,0,0,0.228
+"Freshwater Creek",1963,"Heat_wave_days_Return_50",0,0,0,0,0.228
+"Freshwater Creek",1963,"Heat_wave_days_Return_90",0,0.012,0,0,0.228
 "Freshwater Creek",1964,"Heat_waves",0,0.226,0,1,0.218
 "Freshwater Creek",1964,"Heat_wave_days",0,1.559,0,10,0.218
 "Freshwater Creek",1964,"Peak_intensity",NA,6.27526449594022,4.32631988282697,8.28195091156822,0.218
 "Freshwater Creek",1964,"Cumulative_intensity",0,7.49610417199146,0,47.8861453968516,0.218
+"Freshwater Creek",1964,"Heat_wave_days_Out-migration_50",0,0.06,0,0,0.218
+"Freshwater Creek",1964,"Heat_wave_days_Out-migration_90",0,0.06,0,0,0.218
+"Freshwater Creek",1964,"Heat_wave_days_Return_50",0,0.039,0,1,0.218
+"Freshwater Creek",1964,"Heat_wave_days_Return_90",0,0.527,0,6,0.218
 "Freshwater Creek",1965,"Heat_waves",0,0.046,0,1,0.045
 "Freshwater Creek",1965,"Heat_wave_days",0,0.26,0,5,0.045
 "Freshwater Creek",1965,"Peak_intensity",NA,4.8897318713614,3.41279007203441,5.659419365117,0.045
 "Freshwater Creek",1965,"Cumulative_intensity",0,1.0756460720273,0,21.8535716802345,0.045
+"Freshwater Creek",1965,"Heat_wave_days_Out-migration_50",0,0.049,0,0,0.045
+"Freshwater Creek",1965,"Heat_wave_days_Out-migration_90",0,0.064,0,0,0.045
+"Freshwater Creek",1965,"Heat_wave_days_Return_50",0,0,0,0,0.045
+"Freshwater Creek",1965,"Heat_wave_days_Return_90",0,0.007,0,0,0.045
 "Freshwater Creek",1966,"Heat_waves",1,0.841,0,3,0.618
 "Freshwater Creek",1966,"Heat_wave_days",7,6.325,0,22,0.618
-"Freshwater Creek",1966,"Peak_intensity",4.39575307917889,6.47999987379615,3.65617713537661,8.80640936797103,0.618
+"Freshwater Creek",1966,"Peak_intensity",4.39575307917889,6.47999987379615,3.65617713537662,8.80640936797103,0.618
 "Freshwater Creek",1966,"Cumulative_intensity",25.790304398827,28.9705634956898,0,107.120054465133,0.618
+"Freshwater Creek",1966,"Heat_wave_days_Out-migration_50",0,0.473,0,7,0.618
+"Freshwater Creek",1966,"Heat_wave_days_Out-migration_90",0,1.5,0,12,0.618
+"Freshwater Creek",1966,"Heat_wave_days_Return_50",1,0.953,0,5,0.618
+"Freshwater Creek",1966,"Heat_wave_days_Return_90",6,3.257,0,13,0.618
 "Freshwater Creek",1967,"Heat_waves",0,0.017,0,0,0.017
 "Freshwater Creek",1967,"Heat_wave_days",0,0.085,0,0,0.017
 "Freshwater Creek",1967,"Peak_intensity",NA,5.93103272694717,4.83074136097685,6.67919529589819,0.017
 "Freshwater Creek",1967,"Cumulative_intensity",0,0.368658823168159,0,0,0.017
+"Freshwater Creek",1967,"Heat_wave_days_Out-migration_50",0,0.002,0,0,0.017
+"Freshwater Creek",1967,"Heat_wave_days_Out-migration_90",0,0.01,0,0,0.017
+"Freshwater Creek",1967,"Heat_wave_days_Return_50",0,0,0,0,0.017
+"Freshwater Creek",1967,"Heat_wave_days_Return_90",0,0,0,0,0.017
 "Freshwater Creek",1968,"Heat_waves",0,0.124,0,1,0.118
 "Freshwater Creek",1968,"Heat_wave_days",0,0.78,0,7,0.118
 "Freshwater Creek",1968,"Peak_intensity",NA,6.33394232734781,4.27574116373187,7.72894631143227,0.118
 "Freshwater Creek",1968,"Cumulative_intensity",0,3.74263771675184,0,36.7471615243468,0.118
+"Freshwater Creek",1968,"Heat_wave_days_Out-migration_50",0,0.125,0,2.02499999999998,0.118
+"Freshwater Creek",1968,"Heat_wave_days_Out-migration_90",0,0.174,0,5,0.118
+"Freshwater Creek",1968,"Heat_wave_days_Return_50",0,0.382,0,5,0.118
+"Freshwater Creek",1968,"Heat_wave_days_Return_90",0,0.474,0,7,0.118
 "Freshwater Creek",1969,"Heat_waves",1,1.173,0,3,0.881
 "Freshwater Creek",1969,"Heat_wave_days",11,10.545,0,25,0.881
 "Freshwater Creek",1969,"Peak_intensity",6.14175307917889,7.75242525997603,4.4493210493395,10.711011932001,0.881
 "Freshwater Creek",1969,"Cumulative_intensity",50.0475457086999,55.6574044215085,0,135.673626828337,0.881
+"Freshwater Creek",1969,"Heat_wave_days_Out-migration_50",0,0.027,0,0,0.881
+"Freshwater Creek",1969,"Heat_wave_days_Out-migration_90",0,0.519,0,5,0.881
+"Freshwater Creek",1969,"Heat_wave_days_Return_50",4,1.946,0,5,0.881
+"Freshwater Creek",1969,"Heat_wave_days_Return_90",9,5.85,0,10,0.881
 "Freshwater Creek",1970,"Heat_waves",1,0.691,0,2,0.548
 "Freshwater Creek",1970,"Heat_wave_days",5,4.859,0,17.025,0.548
 "Freshwater Creek",1970,"Peak_intensity",5.05887936601033,6.10806392009352,3.97054907674726,9.24003774577321,0.548
 "Freshwater Creek",1970,"Cumulative_intensity",20.3706543755528,21.9600120636009,0,79.0658500392743,0.548
+"Freshwater Creek",1970,"Heat_wave_days_Out-migration_50",0,0.153,0,3,0.548
+"Freshwater Creek",1970,"Heat_wave_days_Out-migration_90",0,0.964,0,8,0.548
+"Freshwater Creek",1970,"Heat_wave_days_Return_50",5,1.945,0,7,0.548
+"Freshwater Creek",1970,"Heat_wave_days_Return_90",5,2.101,0,8.02499999999998,0.548
 "Freshwater Creek",1971,"Heat_waves",0,0.434,0,2,0.396
 "Freshwater Creek",1971,"Heat_wave_days",0,3.639,0,16,0.396
 "Freshwater Creek",1971,"Peak_intensity",NA,6.81443974370047,3.81342481241107,8.15897832294749,0.396
 "Freshwater Creek",1971,"Cumulative_intensity",0,17.7215117223877,0,82.9044489411018,0.396
+"Freshwater Creek",1971,"Heat_wave_days_Out-migration_50",0,0.012,0,0,0.396
+"Freshwater Creek",1971,"Heat_wave_days_Out-migration_90",0,0.125,0,3,0.396
+"Freshwater Creek",1971,"Heat_wave_days_Return_50",0,0.151,0,3,0.396
+"Freshwater Creek",1971,"Heat_wave_days_Return_90",0,0.345,0,6,0.396
 "Freshwater Creek",1972,"Heat_waves",0,0.045,0,1,0.044
 "Freshwater Creek",1972,"Heat_wave_days",0,0.284,0,5.02499999999998,0.044
 "Freshwater Creek",1972,"Peak_intensity",NA,5.72924182057069,4.16595997302734,6.6527729837629,0.044
 "Freshwater Creek",1972,"Cumulative_intensity",0,1.30156735079147,0,26.4960790235265,0.044
+"Freshwater Creek",1972,"Heat_wave_days_Out-migration_50",0,0,0,0,0.044
+"Freshwater Creek",1972,"Heat_wave_days_Out-migration_90",0,0,0,0,0.044
+"Freshwater Creek",1972,"Heat_wave_days_Return_50",0,0,0,0,0.044
+"Freshwater Creek",1972,"Heat_wave_days_Return_90",0,0,0,0,0.044
 "Freshwater Creek",1973,"Heat_waves",2,1.548,1,3,0.983
 "Freshwater Creek",1973,"Heat_wave_days",23,18.326,5.975,31.025,0.983
-"Freshwater Creek",1973,"Peak_intensity",6.13173049853373,8.6099121779017,4.72291193740346,11.0336509449622,0.983
+"Freshwater Creek",1973,"Peak_intensity",6.13173049853373,8.6099121779017,4.72291193740347,11.0336509449622,0.983
 "Freshwater Creek",1973,"Cumulative_intensity",107.170035224689,103.338097723435,22.0134675783801,200.009223712856,0.983
+"Freshwater Creek",1973,"Heat_wave_days_Out-migration_50",0,0,0,0,0.983
+"Freshwater Creek",1973,"Heat_wave_days_Out-migration_90",0,0.22,0,4,0.983
+"Freshwater Creek",1973,"Heat_wave_days_Return_50",8,3.33,0,8,0.983
+"Freshwater Creek",1973,"Heat_wave_days_Return_90",8,3.994,0,12,0.983
 "Freshwater Creek",1974,"Heat_waves",1,0.814,0,2,0.662
 "Freshwater Creek",1974,"Heat_wave_days",11,6.935,0,20,0.662
 "Freshwater Creek",1974,"Peak_intensity",4.26518084066471,7.23987058213861,3.91306759522217,8.84604730184079,0.662
 "Freshwater Creek",1974,"Cumulative_intensity",38.3605465298143,34.8172078372431,0,106.354163596168,0.662
+"Freshwater Creek",1974,"Heat_wave_days_Out-migration_50",0,0.091,0,1,0.662
+"Freshwater Creek",1974,"Heat_wave_days_Out-migration_90",0,1.031,0,9,0.662
+"Freshwater Creek",1974,"Heat_wave_days_Return_50",0,0,0,0,0.662
+"Freshwater Creek",1974,"Heat_wave_days_Return_90",0,0.016,0,0,0.662
 "Freshwater Creek",1975,"Heat_waves",1,0.919,0,2,0.803
 "Freshwater Creek",1975,"Heat_wave_days",9,8.693,0,22.025,0.803
 "Freshwater Creek",1975,"Peak_intensity",7.03988377321603,8.58991927779023,5.14432144152088,11.6693057493435,0.803
 "Freshwater Creek",1975,"Cumulative_intensity",43.4076107526882,49.3602913014673,0,132.878624665907,0.803
+"Freshwater Creek",1975,"Heat_wave_days_Out-migration_50",0,0.005,0,0,0.803
+"Freshwater Creek",1975,"Heat_wave_days_Out-migration_90",0,0.012,0,0,0.803
+"Freshwater Creek",1975,"Heat_wave_days_Return_50",0,0.651,0,4.02499999999998,0.803
+"Freshwater Creek",1975,"Heat_wave_days_Return_90",4,3.689,0,9.02499999999998,0.803
 "Freshwater Creek",1976,"Heat_waves",1,0.382,0,1,0.376
 "Freshwater Creek",1976,"Heat_wave_days",7,3.087,0,13,0.376
 "Freshwater Creek",1976,"Peak_intensity",4.00688445747801,7.06028045913275,3.79863196395355,8.5483406558276,0.376
 "Freshwater Creek",1976,"Cumulative_intensity",20.5434859237537,15.1917963721787,0,69.1046299592072,0.376
+"Freshwater Creek",1976,"Heat_wave_days_Out-migration_50",0,0,0,0,0.376
+"Freshwater Creek",1976,"Heat_wave_days_Out-migration_90",0,0,0,0,0.376
+"Freshwater Creek",1976,"Heat_wave_days_Return_50",0,0,0,0,0.376
+"Freshwater Creek",1976,"Heat_wave_days_Return_90",0,0.009,0,0,0.376
 "Freshwater Creek",1977,"Heat_waves",0,0.164,0,1,0.157
 "Freshwater Creek",1977,"Heat_wave_days",0,1.155,0,10.025,0.157
-"Freshwater Creek",1977,"Peak_intensity",NA,5.32015434228281,3.73493152985568,6.75458905761085,0.157
+"Freshwater Creek",1977,"Peak_intensity",NA,5.32015434228281,3.73493152985568,6.75458905761086,0.157
 "Freshwater Creek",1977,"Cumulative_intensity",0,4.89902797934827,0,46.1698707789019,0.157
+"Freshwater Creek",1977,"Heat_wave_days_Out-migration_50",0,0.01,0,0,0.157
+"Freshwater Creek",1977,"Heat_wave_days_Out-migration_90",0,0.218,0,4,0.157
+"Freshwater Creek",1977,"Heat_wave_days_Return_50",0,0.045,0,0,0.157
+"Freshwater Creek",1977,"Heat_wave_days_Return_90",0,0.051,0,0,0.157
 "Freshwater Creek",1978,"Heat_waves",0,0.023,0,0,0.023
 "Freshwater Creek",1978,"Heat_wave_days",0,0.148,0,0,0.023
 "Freshwater Creek",1978,"Peak_intensity",NA,5.69071326522173,3.90864972153765,7.17648210905085,0.023
 "Freshwater Creek",1978,"Cumulative_intensity",0,0.661355849769742,0,0,0.023
+"Freshwater Creek",1978,"Heat_wave_days_Out-migration_50",0,0.039,0,0,0.023
+"Freshwater Creek",1978,"Heat_wave_days_Out-migration_90",0,0.039,0,0,0.023
+"Freshwater Creek",1978,"Heat_wave_days_Return_50",0,0.02,0,0,0.023
+"Freshwater Creek",1978,"Heat_wave_days_Return_90",0,0.058,0,0,0.023
 "Freshwater Creek",1979,"Heat_waves",0,0.004,0,0,0.004
 "Freshwater Creek",1979,"Heat_wave_days",0,0.02,0,0,0.004
 "Freshwater Creek",1979,"Peak_intensity",NA,4.25459295360169,4.13845927120912,4.41318826032847,0.004
 "Freshwater Creek",1979,"Cumulative_intensity",0,0.0736701706634502,0,0,0.004
+"Freshwater Creek",1979,"Heat_wave_days_Out-migration_50",0,0,0,0,0.004
+"Freshwater Creek",1979,"Heat_wave_days_Out-migration_90",0,0,0,0,0.004
+"Freshwater Creek",1979,"Heat_wave_days_Return_50",0,0,0,0,0.004
+"Freshwater Creek",1979,"Heat_wave_days_Return_90",0,0,0,0,0.004
 "Freshwater Creek",1980,"Heat_waves",1,0.637,0,2,0.518
 "Freshwater Creek",1980,"Heat_wave_days",5,4.618,0,18.025,0.518
 "Freshwater Creek",1980,"Peak_intensity",4.27615812909313,6.21879200933675,3.47698496250048,8.15586908247334,0.518
 "Freshwater Creek",1980,"Cumulative_intensity",18.866186912743,21.5767175537921,0,93.2099232166047,0.518
+"Freshwater Creek",1980,"Heat_wave_days_Out-migration_50",0,0.185,0,3,0.518
+"Freshwater Creek",1980,"Heat_wave_days_Out-migration_90",0,0.464,0,7,0.518
+"Freshwater Creek",1980,"Heat_wave_days_Return_50",0,0.531,0,6,0.518
+"Freshwater Creek",1980,"Heat_wave_days_Return_90",4,1.721,0,9,0.518
 "Freshwater Creek",1981,"Heat_waves",0,0.313,0,1,0.293
 "Freshwater Creek",1981,"Heat_wave_days",0,2.169,0,12,0.293
 "Freshwater Creek",1981,"Peak_intensity",NA,6.05047121309931,3.25107845647528,7.90506276323016,0.293
-"Freshwater Creek",1981,"Cumulative_intensity",0,10.2373774818722,0,59.9825985839778,0.293
+"Freshwater Creek",1981,"Cumulative_intensity",0,10.2373774818722,0,59.9825985839779,0.293
+"Freshwater Creek",1981,"Heat_wave_days_Out-migration_50",0,0.091,0,0,0.293
+"Freshwater Creek",1981,"Heat_wave_days_Out-migration_90",0,0.132,0,4,0.293
+"Freshwater Creek",1981,"Heat_wave_days_Return_50",0,0.301,0,2,0.293
+"Freshwater Creek",1981,"Heat_wave_days_Return_90",0,1.23,0,7,0.293
 "Freshwater Creek",1982,"Heat_waves",0,0.106,0,1,0.103
 "Freshwater Creek",1982,"Heat_wave_days",0,0.607,0,6,0.103
 "Freshwater Creek",1982,"Peak_intensity",NA,4.31531596612886,2.75511531114302,7.45580513633074,0.103
 "Freshwater Creek",1982,"Cumulative_intensity",0,2.13610566927135,0,24.8950127306257,0.103
+"Freshwater Creek",1982,"Heat_wave_days_Out-migration_50",0,0.372,0,6,0.103
+"Freshwater Creek",1982,"Heat_wave_days_Out-migration_90",0,0.372,0,6,0.103
+"Freshwater Creek",1982,"Heat_wave_days_Return_50",0,0.018,0,0,0.103
+"Freshwater Creek",1982,"Heat_wave_days_Return_90",0,0.031,0,0,0.103
 "Freshwater Creek",1983,"Heat_waves",2,1.178,0,3,0.817
 "Freshwater Creek",1983,"Heat_wave_days",17,10.397,0,27,0.817
 "Freshwater Creek",1983,"Peak_intensity",5.4652804249872,6.44984375862496,4.09633392314435,9.50413408914052,0.817
 "Freshwater Creek",1983,"Cumulative_intensity",63.9635538181458,48.4432748453662,0,129.497765743839,0.817
+"Freshwater Creek",1983,"Heat_wave_days_Out-migration_50",0,0,0,0,0.817
+"Freshwater Creek",1983,"Heat_wave_days_Out-migration_90",1,0.724,0,5,0.817
+"Freshwater Creek",1983,"Heat_wave_days_Return_50",4,2.516,0,6,0.817
+"Freshwater Creek",1983,"Heat_wave_days_Return_90",8,4.976,0,10,0.817
 "Freshwater Creek",1984,"Heat_waves",1,0.716,0,2,0.629
 "Freshwater Creek",1984,"Heat_wave_days",7,5.368,0,17,0.629
 "Freshwater Creek",1984,"Peak_intensity",3.57642129330944,5.1537997718091,3.19832433883935,7.52736980024543,0.629
-"Freshwater Creek",1984,"Cumulative_intensity",21.1368667634486,21.4547408178039,0,75.8097975280066,0.629
+"Freshwater Creek",1984,"Cumulative_intensity",21.1368667634486,21.454740817804,0,75.8097975280066,0.629
+"Freshwater Creek",1984,"Heat_wave_days_Out-migration_50",4,2.356,0,6,0.629
+"Freshwater Creek",1984,"Heat_wave_days_Out-migration_90",7,4.23,0,11,0.629
+"Freshwater Creek",1984,"Heat_wave_days_Return_50",0,0.192,0,4,0.629
+"Freshwater Creek",1984,"Heat_wave_days_Return_90",0,0.328,0,6,0.629
 "Freshwater Creek",1985,"Heat_waves",0,0.082,0,1,0.081
 "Freshwater Creek",1985,"Heat_wave_days",0,0.558,0,8,0.081
 "Freshwater Creek",1985,"Peak_intensity",NA,6.17093273719961,4.35722546495231,7.49654042186617,0.081
 "Freshwater Creek",1985,"Cumulative_intensity",0,2.70546477268982,0,38.3082806359025,0.081
+"Freshwater Creek",1985,"Heat_wave_days_Out-migration_50",0,0,0,0,0.081
+"Freshwater Creek",1985,"Heat_wave_days_Out-migration_90",0,0,0,0,0.081
+"Freshwater Creek",1985,"Heat_wave_days_Return_50",0,0,0,0,0.081
+"Freshwater Creek",1985,"Heat_wave_days_Return_90",0,0.028,0,0,0.081
 "Freshwater Creek",1986,"Heat_waves",0,0.2,0,1,0.195
 "Freshwater Creek",1986,"Heat_wave_days",0,1.148,0,7,0.195
 "Freshwater Creek",1986,"Peak_intensity",NA,5.10803107936376,3.2855012998114,7.16989763441855,0.195
 "Freshwater Creek",1986,"Cumulative_intensity",0,4.45476087500275,0,31.4045809508412,0.195
+"Freshwater Creek",1986,"Heat_wave_days_Out-migration_50",0,0.454,0,3,0.195
+"Freshwater Creek",1986,"Heat_wave_days_Out-migration_90",0,1.106,0,7,0.195
+"Freshwater Creek",1986,"Heat_wave_days_Return_50",0,0,0,0,0.195
+"Freshwater Creek",1986,"Heat_wave_days_Return_90",0,0,0,0,0.195
 "Freshwater Creek",1987,"Heat_waves",0,0.067,0,1,0.066
 "Freshwater Creek",1987,"Heat_wave_days",0,0.407,0,6,0.066
 "Freshwater Creek",1987,"Peak_intensity",NA,5.55183830024845,4.29974083479546,6.88285664830959,0.066
 "Freshwater Creek",1987,"Cumulative_intensity",0,1.7410834003317,0,26.4566906515027,0.066
+"Freshwater Creek",1987,"Heat_wave_days_Out-migration_50",0,0.03,0,0,0.066
+"Freshwater Creek",1987,"Heat_wave_days_Out-migration_90",0,0.056,0,0,0.066
+"Freshwater Creek",1987,"Heat_wave_days_Return_50",0,0,0,0,0.066
+"Freshwater Creek",1987,"Heat_wave_days_Return_90",0,0.058,0,0,0.066
 "Freshwater Creek",1988,"Heat_waves",2,0.888,0,2,0.692
 "Freshwater Creek",1988,"Heat_wave_days",11,6.702,0,21,0.692
-"Freshwater Creek",1988,"Peak_intensity",5.50675307917888,7.17326604029424,3.5926238600477,9.93478162285417,0.692
+"Freshwater Creek",1988,"Peak_intensity",5.50675307917889,7.17326604029424,3.5926238600477,9.93478162285417,0.692
 "Freshwater Creek",1988,"Cumulative_intensity",38.2618894428152,32.5295035434451,0,109.056518001066,0.692
+"Freshwater Creek",1988,"Heat_wave_days_Out-migration_50",0,0.042,0,0,0.692
+"Freshwater Creek",1988,"Heat_wave_days_Out-migration_90",3,1.616,0,8,0.692
+"Freshwater Creek",1988,"Heat_wave_days_Return_50",0,0.144,0,3,0.692
+"Freshwater Creek",1988,"Heat_wave_days_Return_90",4,1.908,0,8,0.692
 "Freshwater Creek",1989,"Heat_waves",3,1.868,0,3,0.957
 "Freshwater Creek",1989,"Heat_wave_days",23,16.855,0,36.025,0.957
 "Freshwater Creek",1989,"Peak_intensity",5.79301214076246,7.96954516641344,4.63004149972612,10.1088888878551,0.957
 "Freshwater Creek",1989,"Cumulative_intensity",88.2618249522879,84.8838114905375,0,195.356980029386,0.957
+"Freshwater Creek",1989,"Heat_wave_days_Out-migration_50",0,0,0,0,0.957
+"Freshwater Creek",1989,"Heat_wave_days_Out-migration_90",4,2.329,0,4,0.957
+"Freshwater Creek",1989,"Heat_wave_days_Return_50",6,4.759,0,8,0.957
+"Freshwater Creek",1989,"Heat_wave_days_Return_90",8,6.535,0,13,0.957
 "Freshwater Creek",1990,"Heat_waves",0,0.334,0,1,0.314
 "Freshwater Creek",1990,"Heat_wave_days",0,2.5,0,13,0.314
 "Freshwater Creek",1990,"Peak_intensity",NA,5.35084201724402,3.2893401148022,7.21293131628771,0.314
 "Freshwater Creek",1990,"Cumulative_intensity",0,10.0217754700916,0,59.534278552806,0.314
+"Freshwater Creek",1990,"Heat_wave_days_Out-migration_50",0,0.253,0,3,0.314
+"Freshwater Creek",1990,"Heat_wave_days_Out-migration_90",0,1.891,0,11,0.314
+"Freshwater Creek",1990,"Heat_wave_days_Return_50",0,0,0,0,0.314
+"Freshwater Creek",1990,"Heat_wave_days_Return_90",0,0,0,0,0.314
 "Freshwater Creek",1991,"Heat_waves",2,0.969,0,2,0.73
 "Freshwater Creek",1991,"Heat_wave_days",16,9.286,0,25,0.73
-"Freshwater Creek",1991,"Peak_intensity",5.14973665689149,8.08192390155824,4.206566252341,9.95798556228616,0.73
+"Freshwater Creek",1991,"Peak_intensity",5.1497366568915,8.08192390155824,4.206566252341,9.95798556228616,0.73
 "Freshwater Creek",1991,"Cumulative_intensity",57.0289220918866,48.9617044057933,0,137.014589422367,0.73
+"Freshwater Creek",1991,"Heat_wave_days_Out-migration_50",0,0.001,0,0,0.73
+"Freshwater Creek",1991,"Heat_wave_days_Out-migration_90",0,0.017,0,0,0.73
+"Freshwater Creek",1991,"Heat_wave_days_Return_50",0,0,0,0,0.73
+"Freshwater Creek",1991,"Heat_wave_days_Return_90",0,0,0,0,0.73
 "Freshwater Creek",1992,"Heat_waves",0,0.225,0,1,0.207
 "Freshwater Creek",1992,"Heat_wave_days",0,1.537,0,11,0.207
 "Freshwater Creek",1992,"Peak_intensity",NA,5.84921907551394,3.77115942767848,7.28092108319684,0.207
 "Freshwater Creek",1992,"Cumulative_intensity",0,6.93335643630914,0,51.2805296617772,0.207
+"Freshwater Creek",1992,"Heat_wave_days_Out-migration_50",0,0.015,0,0,0.207
+"Freshwater Creek",1992,"Heat_wave_days_Out-migration_90",0,0.057,0,0,0.207
+"Freshwater Creek",1992,"Heat_wave_days_Return_50",0,0,0,0,0.207
+"Freshwater Creek",1992,"Heat_wave_days_Return_90",0,0.002,0,0,0.207
 "Freshwater Creek",1993,"Heat_waves",1,0.699,0,2,0.538
 "Freshwater Creek",1993,"Heat_wave_days",8,5.51,0,21.025,0.538
-"Freshwater Creek",1993,"Peak_intensity",4.39220215053763,7.02852509942453,3.99658171830215,8.91387684335114,0.538
-"Freshwater Creek",1993,"Cumulative_intensity",29.3106068426197,26.8268568522494,0,106.080798098424,0.538
+"Freshwater Creek",1993,"Peak_intensity",4.39220215053764,7.02852509942454,3.99658171830215,8.91387684335114,0.538
+"Freshwater Creek",1993,"Cumulative_intensity",29.3106068426198,26.8268568522494,0,106.080798098424,0.538
+"Freshwater Creek",1993,"Heat_wave_days_Out-migration_50",0,0.267,0,6,0.538
+"Freshwater Creek",1993,"Heat_wave_days_Out-migration_90",0,0.608,0,6,0.538
+"Freshwater Creek",1993,"Heat_wave_days_Return_50",0,0.05,0,0,0.538
+"Freshwater Creek",1993,"Heat_wave_days_Return_90",2,0.826,0,3,0.538
 "Freshwater Creek",1994,"Heat_waves",2,1.322,0,3,0.838
 "Freshwater Creek",1994,"Heat_wave_days",16,11.853,0,31,0.838
-"Freshwater Creek",1994,"Peak_intensity",3.96692815249267,6.59240304351666,3.6479493234944,8.57182896333205,0.838
-"Freshwater Creek",1994,"Cumulative_intensity",51.3816594320703,52.4222810307959,0,148.431875417727,0.838
+"Freshwater Creek",1994,"Peak_intensity",3.96692815249267,6.59240304351667,3.6479493234944,8.57182896333205,0.838
+"Freshwater Creek",1994,"Cumulative_intensity",51.3816594320703,52.4222810307959,0,148.431875417728,0.838
+"Freshwater Creek",1994,"Heat_wave_days_Out-migration_50",5,2.933,0,6,0.838
+"Freshwater Creek",1994,"Heat_wave_days_Out-migration_90",9,5.31,0,13,0.838
+"Freshwater Creek",1994,"Heat_wave_days_Return_50",0,0.161,0,4,0.838
+"Freshwater Creek",1994,"Heat_wave_days_Return_90",0,1.161,0,9,0.838
 "Freshwater Creek",1995,"Heat_waves",1,0.925,0,2,0.784
 "Freshwater Creek",1995,"Heat_wave_days",13,9.153,0,22,0.784
 "Freshwater Creek",1995,"Peak_intensity",6.4372284457478,8.22989742369538,4.67161047232594,11.3307335805876,0.784
 "Freshwater Creek",1995,"Cumulative_intensity",52.5830573802542,49.7336578672209,0,120.93209136881,0.784
+"Freshwater Creek",1995,"Heat_wave_days_Out-migration_50",0,0.04,0,0,0.784
+"Freshwater Creek",1995,"Heat_wave_days_Out-migration_90",0,0.373,0,4.02499999999998,0.784
+"Freshwater Creek",1995,"Heat_wave_days_Return_50",0,0.009,0,0,0.784
+"Freshwater Creek",1995,"Heat_wave_days_Return_90",1,0.702,0,4,0.784
 "Freshwater Creek",1996,"Heat_waves",3,1.456,0,3,0.96
 "Freshwater Creek",1996,"Heat_wave_days",28,18.354,0,37,0.96
 "Freshwater Creek",1996,"Peak_intensity",5.52210580664556,6.80553409146908,3.9177805701994,9.61066864567933,0.96
 "Freshwater Creek",1996,"Cumulative_intensity",97.1419718460123,81.1338905145034,0,182.010761905131,0.96
+"Freshwater Creek",1996,"Heat_wave_days_Out-migration_50",11,8.515,0,11,0.96
+"Freshwater Creek",1996,"Heat_wave_days_Out-migration_90",17,12.156,0,21,0.96
+"Freshwater Creek",1996,"Heat_wave_days_Return_50",0,0,0,0,0.96
+"Freshwater Creek",1996,"Heat_wave_days_Return_90",0,0,0,0,0.96
 "Freshwater Creek",1997,"Heat_waves",1,0.966,0,2,0.843
 "Freshwater Creek",1997,"Heat_wave_days",13,10.66,0,23,0.843
 "Freshwater Creek",1997,"Peak_intensity",5.45903655913978,7.37385563425784,3.95710160236592,10.2249044551552,0.843
 "Freshwater Creek",1997,"Cumulative_intensity",48.9594517106549,52.4274121154951,0,130.300326070594,0.843
+"Freshwater Creek",1997,"Heat_wave_days_Out-migration_50",0,0.125,0,0,0.843
+"Freshwater Creek",1997,"Heat_wave_days_Out-migration_90",2,1.883,0,6,0.843
+"Freshwater Creek",1997,"Heat_wave_days_Return_50",0,0,0,0,0.843
+"Freshwater Creek",1997,"Heat_wave_days_Return_90",0,0.12,0,2,0.843
 "Freshwater Creek",1998,"Heat_waves",1,1.717,0,3,0.942
 "Freshwater Creek",1998,"Heat_wave_days",46,22.213,0,47,0.942
 "Freshwater Creek",1998,"Peak_intensity",6.20720215053763,8.4390784628528,4.7997220398318,10.9467015404077,0.942
 "Freshwater Creek",1998,"Cumulative_intensity",162.163728935623,114.322902737915,0,261.721778158641,0.942
+"Freshwater Creek",1998,"Heat_wave_days_Out-migration_50",0,1.081,0,6,0.942
+"Freshwater Creek",1998,"Heat_wave_days_Out-migration_90",0,1.574,0,8,0.942
+"Freshwater Creek",1998,"Heat_wave_days_Return_50",8,2.734,0,8,0.942
+"Freshwater Creek",1998,"Heat_wave_days_Return_90",16,6.166,0,17,0.942
 "Freshwater Creek",1999,"Heat_waves",0,0.346,0,1,0.332
 "Freshwater Creek",1999,"Heat_wave_days",0,3.093,0,18,0.332
 "Freshwater Creek",1999,"Peak_intensity",NA,6.08205535175203,3.95887156089592,7.86408145965632,0.332
 "Freshwater Creek",1999,"Cumulative_intensity",0,14.2139516393288,0,85.4948522267076,0.332
+"Freshwater Creek",1999,"Heat_wave_days_Out-migration_50",0,0.062,0,0,0.332
+"Freshwater Creek",1999,"Heat_wave_days_Out-migration_90",0,0.098,0,0,0.332
+"Freshwater Creek",1999,"Heat_wave_days_Return_50",0,0,0,0,0.332
+"Freshwater Creek",1999,"Heat_wave_days_Return_90",0,0.013,0,0,0.332
 "Freshwater Creek",2000,"Heat_waves",1,1.282,0,3,0.954
 "Freshwater Creek",2000,"Heat_wave_days",24,17.474,0,34,0.954
 "Freshwater Creek",2000,"Peak_intensity",5.99817174975562,8.42618087307673,4.33165156663078,10.9010558528374,0.954
-"Freshwater Creek",2000,"Cumulative_intensity",94.9389426197458,93.0752254612801,0,198.056091749664,0.954
+"Freshwater Creek",2000,"Cumulative_intensity",94.9389426197459,93.0752254612801,0,198.056091749664,0.954
+"Freshwater Creek",2000,"Heat_wave_days_Out-migration_50",0,1.144,0,7,0.954
+"Freshwater Creek",2000,"Heat_wave_days_Out-migration_90",0,1.532,0,9,0.954
+"Freshwater Creek",2000,"Heat_wave_days_Return_50",0,0,0,0,0.954
+"Freshwater Creek",2000,"Heat_wave_days_Return_90",0,0.186,0,4,0.954
 "Freshwater Creek",2001,"Heat_waves",2,1.272,0,3,0.888
 "Freshwater Creek",2001,"Heat_wave_days",18,12.966,0,29,0.888
-"Freshwater Creek",2001,"Peak_intensity",5.75003655913978,7.99064219344902,4.39232148285162,10.6161230230607,0.888
+"Freshwater Creek",2001,"Peak_intensity",5.75003655913979,7.99064219344902,4.39232148285162,10.6161230230607,0.888
 "Freshwater Creek",2001,"Cumulative_intensity",70.1184471003437,66.7393189136085,0,162.512991203685,0.888
+"Freshwater Creek",2001,"Heat_wave_days_Out-migration_50",0,0.198,0,3,0.888
+"Freshwater Creek",2001,"Heat_wave_days_Out-migration_90",0,0.444,0,5,0.888
+"Freshwater Creek",2001,"Heat_wave_days_Return_50",3,1.071,0,4,0.888
+"Freshwater Creek",2001,"Heat_wave_days_Return_90",5,1.827,0,7,0.888
 "Freshwater Creek",2002,"Heat_waves",0,0.276,0,2,0.242
 "Freshwater Creek",2002,"Heat_wave_days",0,1.932,0,12,0.242
 "Freshwater Creek",2002,"Peak_intensity",NA,6.09683254367759,4.46709790999629,7.6654783248318,0.242
 "Freshwater Creek",2002,"Cumulative_intensity",0,8.73288300646336,0,56.1940051180246,0.242
+"Freshwater Creek",2002,"Heat_wave_days_Out-migration_50",0,0.066,0,0,0.242
+"Freshwater Creek",2002,"Heat_wave_days_Out-migration_90",0,0.067,0,0,0.242
+"Freshwater Creek",2002,"Heat_wave_days_Return_50",0,0.616,0,6,0.242
+"Freshwater Creek",2002,"Heat_wave_days_Return_90",0,0.814,0,9,0.242
 "Freshwater Creek",2003,"Heat_waves",1,0.602,0,2,0.479
 "Freshwater Creek",2003,"Heat_wave_days",6,4.687,0,20,0.479
-"Freshwater Creek",2003,"Peak_intensity",4.08315812909313,6.0164759062786,4.0367441997329,7.92321597895393,0.479
+"Freshwater Creek",2003,"Peak_intensity",4.08315812909313,6.01647590627861,4.0367441997329,7.92321597895393,0.479
 "Freshwater Creek",2003,"Cumulative_intensity",21.4185678882834,21.1509869803114,0,92.6909937940508,0.479
+"Freshwater Creek",2003,"Heat_wave_days_Out-migration_50",0,0.274,0,5,0.479
+"Freshwater Creek",2003,"Heat_wave_days_Out-migration_90",0,0.786,0,6,0.479
+"Freshwater Creek",2003,"Heat_wave_days_Return_50",3,1.174,0,8,0.479
+"Freshwater Creek",2003,"Heat_wave_days_Return_90",6,2.4,0,12,0.479
 "Freshwater Creek",2004,"Heat_waves",0,0.095,0,1,0.091
 "Freshwater Creek",2004,"Heat_wave_days",0,0.655,0,8,0.091
-"Freshwater Creek",2004,"Peak_intensity",NA,6.04268973354321,3.97669540445949,6.91884976517107,0.091
+"Freshwater Creek",2004,"Peak_intensity",NA,6.04268973354321,3.97669540445949,6.91884976517108,0.091
 "Freshwater Creek",2004,"Cumulative_intensity",0,3.01810393391293,0,38.6786340185399,0.091
+"Freshwater Creek",2004,"Heat_wave_days_Out-migration_50",0,0.085,0,0,0.091
+"Freshwater Creek",2004,"Heat_wave_days_Out-migration_90",0,0.153,0,0.0749999999999318,0.091
+"Freshwater Creek",2004,"Heat_wave_days_Return_50",0,0,0,0,0.091
+"Freshwater Creek",2004,"Heat_wave_days_Return_90",0,0,0,0,0.091
 "Freshwater Creek",2005,"Heat_waves",0,0.478,0,2,0.431
 "Freshwater Creek",2005,"Heat_wave_days",0,4.196,0,19.025,0.431
 "Freshwater Creek",2005,"Peak_intensity",NA,6.34783432219019,4.19532318971497,8.71199481623564,0.431
 "Freshwater Creek",2005,"Cumulative_intensity",0,20.1833508136496,0,95.8503081000771,0.431
+"Freshwater Creek",2005,"Heat_wave_days_Out-migration_50",0,0.05,0,0,0.431
+"Freshwater Creek",2005,"Heat_wave_days_Out-migration_90",0,0.089,0,0,0.431
+"Freshwater Creek",2005,"Heat_wave_days_Return_50",0,0.835,0,4,0.431
+"Freshwater Creek",2005,"Heat_wave_days_Return_90",0,2.142,0,9,0.431
 "Freshwater Creek",2006,"Heat_waves",1,1.277,0,3,0.932
 "Freshwater Creek",2006,"Heat_wave_days",19,17.059,0,34,0.932
 "Freshwater Creek",2006,"Peak_intensity",6.39673049853372,8.84482818713032,4.79724239016732,11.4456132127999,0.932
 "Freshwater Creek",2006,"Cumulative_intensity",84.864157086999,95.4200257105381,0,202.943814936987,0.932
+"Freshwater Creek",2006,"Heat_wave_days_Out-migration_50",0,0.01,0,0,0.932
+"Freshwater Creek",2006,"Heat_wave_days_Out-migration_90",0,0.507,0,6,0.932
+"Freshwater Creek",2006,"Heat_wave_days_Return_50",0,0.825,0,5,0.932
+"Freshwater Creek",2006,"Heat_wave_days_Return_90",0,1.777,0,10,0.932
 "Freshwater Creek",2007,"Heat_waves",1,1.074,0,2,0.904
 "Freshwater Creek",2007,"Heat_wave_days",18,13.834,0,30,0.904
 "Freshwater Creek",2007,"Peak_intensity",5.34030782013685,7.0445505542118,3.76706434962864,9.93585908691282,0.904
 "Freshwater Creek",2007,"Cumulative_intensity",64.9793217976617,62.6628961820876,0,163.673658044972,0.904
+"Freshwater Creek",2007,"Heat_wave_days_Out-migration_50",5,2.23,0,11,0.904
+"Freshwater Creek",2007,"Heat_wave_days_Out-migration_90",13,8.267,0,20,0.904
+"Freshwater Creek",2007,"Heat_wave_days_Return_50",0,0,0,0,0.904
+"Freshwater Creek",2007,"Heat_wave_days_Return_90",0,0.014,0,0,0.904
 "Freshwater Creek",2008,"Heat_waves",1,0.963,0,2,0.739
 "Freshwater Creek",2008,"Heat_wave_days",12,8.632,0,25,0.739
 "Freshwater Creek",2008,"Peak_intensity",4.54618494623656,7.07577695391873,3.74643726353085,9.18993292520858,0.739
 "Freshwater Creek",2008,"Cumulative_intensity",41.6311419354839,42.3141202009468,0,129.58083618252,0.739
+"Freshwater Creek",2008,"Heat_wave_days_Out-migration_50",0,0.822,0,6,0.739
+"Freshwater Creek",2008,"Heat_wave_days_Out-migration_90",0,1.887,0,11.025,0.739
+"Freshwater Creek",2008,"Heat_wave_days_Return_50",0,0,0,0,0.739
+"Freshwater Creek",2008,"Heat_wave_days_Return_90",0,0,0,0,0.739
 "Freshwater Creek",2009,"Heat_waves",1,0.887,0,2,0.767
 "Freshwater Creek",2009,"Heat_wave_days",11,8.085,0,22,0.767
 "Freshwater Creek",2009,"Peak_intensity",5.81705368523949,6.82892615650834,4.55117909692634,10.4122623637711,0.767
 "Freshwater Creek",2009,"Cumulative_intensity",47.5088616178692,40.9730638194926,0,114.228545987585,0.767
+"Freshwater Creek",2009,"Heat_wave_days_Out-migration_50",0,0.013,0,0,0.767
+"Freshwater Creek",2009,"Heat_wave_days_Out-migration_90",0,0.039,0,0,0.767
+"Freshwater Creek",2009,"Heat_wave_days_Return_50",8,5.094,0,8,0.767
+"Freshwater Creek",2009,"Heat_wave_days_Return_90",11,6.574,0,15,0.767
 "Freshwater Creek",2010,"Heat_waves",4,1.836,0,4,0.921
 "Freshwater Creek",2010,"Heat_wave_days",33,17.075,0,39,0.921
 "Freshwater Creek",2010,"Peak_intensity",5.5395954056696,7.69566399786953,3.90448272595099,10.4005583004325,0.921
 "Freshwater Creek",2010,"Cumulative_intensity",112.368938188522,82.8481807875931,0,196.77082574296,0.921
+"Freshwater Creek",2010,"Heat_wave_days_Out-migration_50",7,2.855,0,10,0.921
+"Freshwater Creek",2010,"Heat_wave_days_Out-migration_90",7,2.976,0,11,0.921
+"Freshwater Creek",2010,"Heat_wave_days_Return_50",4,2.286,0,8,0.921
+"Freshwater Creek",2010,"Heat_wave_days_Return_90",8,4.572,0,17,0.921
 "Freshwater Creek",2011,"Heat_waves",1,1.707,0,3,0.968
 "Freshwater Creek",2011,"Heat_wave_days",42,23.683,0,46,0.968
 "Freshwater Creek",2011,"Peak_intensity",5.34329863147605,8.05257940684323,4.32830810469227,10.0378391397794,0.968
 "Freshwater Creek",2011,"Cumulative_intensity",153.855129278034,120.273535748572,0,259.695398416188,0.968
+"Freshwater Creek",2011,"Heat_wave_days_Out-migration_50",0,0.697,0,5,0.968
+"Freshwater Creek",2011,"Heat_wave_days_Out-migration_90",0,1.464,0,9,0.968
+"Freshwater Creek",2011,"Heat_wave_days_Return_50",5,2.527,0,6,0.968
+"Freshwater Creek",2011,"Heat_wave_days_Return_90",10,5.095,0,11,0.968
 "Freshwater Creek",2012,"Heat_waves",3,1.836,0,3,0.939
 "Freshwater Creek",2012,"Heat_wave_days",38,19.208,0,42.025,0.939
 "Freshwater Creek",2012,"Peak_intensity",5.04818084066471,6.8891712634311,3.79155223616234,9.70337009684874,0.939
 "Freshwater Creek",2012,"Cumulative_intensity",123.680970160595,85.1507540442964,0,204.297753172974,0.939
+"Freshwater Creek",2012,"Heat_wave_days_Out-migration_50",7,3.511,0,8,0.939
+"Freshwater Creek",2012,"Heat_wave_days_Out-migration_90",15,7.642,0,16,0.939
+"Freshwater Creek",2012,"Heat_wave_days_Return_50",7,3.323,0,8,0.939
+"Freshwater Creek",2012,"Heat_wave_days_Return_90",9,4.53,0,14,0.939
 "Freshwater Creek",2013,"Heat_waves",1,0.907,0,2,0.836
 "Freshwater Creek",2013,"Heat_wave_days",10,7.95,0,20,0.836
 "Freshwater Creek",2013,"Peak_intensity",6.43629863147605,8.28115235715165,4.67198546600821,11.4399576216837,0.836
 "Freshwater Creek",2013,"Cumulative_intensity",42.7513348973607,44.6107829392713,0,111.863034966777,0.836
+"Freshwater Creek",2013,"Heat_wave_days_Out-migration_50",0,0.018,0,0,0.836
+"Freshwater Creek",2013,"Heat_wave_days_Out-migration_90",0,0.027,0,0,0.836
+"Freshwater Creek",2013,"Heat_wave_days_Return_50",0,0,0,0,0.836
+"Freshwater Creek",2013,"Heat_wave_days_Return_90",0,0.021,0,0,0.836
 "Freshwater Creek",2014,"Heat_waves",0,0.381,0,2,0.323
 "Freshwater Creek",2014,"Heat_wave_days",0,2.653,0,14,0.323
 "Freshwater Creek",2014,"Peak_intensity",NA,5.78622979123128,3.70462684055788,7.50642166155481,0.323
 "Freshwater Creek",2014,"Cumulative_intensity",0,11.5890360712252,0,65.3008906662209,0.323
+"Freshwater Creek",2014,"Heat_wave_days_Out-migration_50",0,0,0,0,0.323
+"Freshwater Creek",2014,"Heat_wave_days_Out-migration_90",0,0.179,0,5,0.323
+"Freshwater Creek",2014,"Heat_wave_days_Return_50",0,0.624,0,8,0.323
+"Freshwater Creek",2014,"Heat_wave_days_Return_90",0,0.912,0,9,0.323
 "Freshwater Creek",2015,"Heat_waves",2,1.342,0,3,0.852
 "Freshwater Creek",2015,"Heat_wave_days",27,14.07,0,35,0.852
 "Freshwater Creek",2015,"Peak_intensity",4.8785954056696,7.57856609627882,4.08711985482419,9.61287486321864,0.852
 "Freshwater Creek",2015,"Cumulative_intensity",93.463507639156,70.6686177917608,0,184.970536825479,0.852
+"Freshwater Creek",2015,"Heat_wave_days_Out-migration_50",0,0.006,0,0,0.852
+"Freshwater Creek",2015,"Heat_wave_days_Out-migration_90",0,0.356,0,4,0.852
+"Freshwater Creek",2015,"Heat_wave_days_Return_50",6,2.722,0,8,0.852
+"Freshwater Creek",2015,"Heat_wave_days_Return_90",6,3.246,0,11,0.852
 "Freshwater Creek",2016,"Heat_waves",2,1.634,0,3,0.959
 "Freshwater Creek",2016,"Heat_wave_days",24,16.485,0,33,0.959
 "Freshwater Creek",2016,"Peak_intensity",6.32020215053763,8.48610274052082,4.46226256769375,11.1138650535503,0.959
 "Freshwater Creek",2016,"Cumulative_intensity",102.366977907144,86.672787931728,0,185.559226883284,0.959
+"Freshwater Creek",2016,"Heat_wave_days_Out-migration_50",4,2.9,0,5,0.959
+"Freshwater Creek",2016,"Heat_wave_days_Out-migration_90",12,8.688,0,13,0.959
+"Freshwater Creek",2016,"Heat_wave_days_Return_50",0,0.055,0,1,0.959
+"Freshwater Creek",2016,"Heat_wave_days_Return_90",2,0.973,0,6,0.959
 "Freshwater Creek",2017,"Heat_waves",2,1.665,0,3,0.952
 "Freshwater Creek",2017,"Heat_wave_days",24,17.875,0,36.025,0.952
 "Freshwater Creek",2017,"Peak_intensity",6.91232502443793,8.45364204958499,4.21358481592132,11.4553761889629,0.952
 "Freshwater Creek",2017,"Cumulative_intensity",93.9660519734985,89.8028684849461,0,201.782140911127,0.952
+"Freshwater Creek",2017,"Heat_wave_days_Out-migration_50",11,5.668,0,11,0.952
+"Freshwater Creek",2017,"Heat_wave_days_Out-migration_90",11,6.67,0,17,0.952
+"Freshwater Creek",2017,"Heat_wave_days_Return_50",2,2.202,0,6,0.952
+"Freshwater Creek",2017,"Heat_wave_days_Return_90",7,6.121,0,11,0.952
 "Freshwater Creek",2018,"Heat_waves",0,0.15,0,1,0.141
 "Freshwater Creek",2018,"Heat_wave_days",0,1.104,0,11,0.141
 "Freshwater Creek",2018,"Peak_intensity",NA,5.40291731381568,3.87119118806999,6.88780048396553,0.141
 "Freshwater Creek",2018,"Cumulative_intensity",0,4.65460080064998,0,43.8477507831054,0.141
+"Freshwater Creek",2018,"Heat_wave_days_Out-migration_50",0,0.064,0,0,0.141
+"Freshwater Creek",2018,"Heat_wave_days_Out-migration_90",0,0.259,0,4,0.141
+"Freshwater Creek",2018,"Heat_wave_days_Return_50",0,0,0,0,0.141
+"Freshwater Creek",2018,"Heat_wave_days_Return_90",0,0,0,0,0.141
 "Freshwater Creek",2019,"Heat_waves",0,0.593,0,2,0.48
 "Freshwater Creek",2019,"Heat_wave_days",0,4.72,0,19,0.48
 "Freshwater Creek",2019,"Peak_intensity",NA,6.83460859335914,3.88483005093041,8.98540169092307,0.48
-"Freshwater Creek",2019,"Cumulative_intensity",0,23.2594810399691,0,101.540554818045,0.48
+"Freshwater Creek",2019,"Cumulative_intensity",0,23.2594810399692,0,101.540554818045,0.48
+"Freshwater Creek",2019,"Heat_wave_days_Out-migration_50",0,0.267,0,5,0.48
+"Freshwater Creek",2019,"Heat_wave_days_Out-migration_90",0,0.324,0,5,0.48
+"Freshwater Creek",2019,"Heat_wave_days_Return_50",0,0.61,0,4,0.48
+"Freshwater Creek",2019,"Heat_wave_days_Return_90",0,1.634,0,8,0.48
 "Freshwater Creek",2020,"Heat_waves",2,1.371,0,3,0.874
 "Freshwater Creek",2020,"Heat_wave_days",28,15.731,0,39,0.874
 "Freshwater Creek",2020,"Peak_intensity",5.05807878787879,7.69721021464299,3.91503034305489,9.79788863657548,0.874
 "Freshwater Creek",2020,"Cumulative_intensity",95.0374851169847,78.4396506048281,0,202.001791223295,0.874
+"Freshwater Creek",2020,"Heat_wave_days_Out-migration_50",6,2.098,0,8,0.874
+"Freshwater Creek",2020,"Heat_wave_days_Out-migration_90",6,3.082,0,14,0.874
+"Freshwater Creek",2020,"Heat_wave_days_Return_50",0,0.155,0,3,0.874
+"Freshwater Creek",2020,"Heat_wave_days_Return_90",0,0.351,0,6,0.874
 "Freshwater Creek",2021,"Heat_waves",0,0.315,0,1,0.3
 "Freshwater Creek",2021,"Heat_wave_days",0,2.474,0,15,0.3
 "Freshwater Creek",2021,"Peak_intensity",NA,6.67540494684534,4.45566310550721,9.36748065773076,0.3
 "Freshwater Creek",2021,"Cumulative_intensity",0,12.0613163577891,0,68.5719152457447,0.3
+"Freshwater Creek",2021,"Heat_wave_days_Out-migration_50",0,0,0,0,0.3
+"Freshwater Creek",2021,"Heat_wave_days_Out-migration_90",0,0.008,0,0,0.3
+"Freshwater Creek",2021,"Heat_wave_days_Return_50",0,1.211,0,7,0.3
+"Freshwater Creek",2021,"Heat_wave_days_Return_90",0,2.294,0,12,0.3
 "Freshwater Creek",2022,"Heat_waves",3,1.856,0,4,0.955
 "Freshwater Creek",2022,"Heat_wave_days",26,17.241,0,38,0.955
 "Freshwater Creek",2022,"Peak_intensity",5.52882776148583,7.67285342909073,4.31435872291108,9.84336353850882,0.955
 "Freshwater Creek",2022,"Cumulative_intensity",92.2685889722494,82.8948269318398,0,199.325354696345,0.955
+"Freshwater Creek",2022,"Heat_wave_days_Out-migration_50",3,2.336,0,6,0.955
+"Freshwater Creek",2022,"Heat_wave_days_Out-migration_90",9,6.742,0,13,0.955
+"Freshwater Creek",2022,"Heat_wave_days_Return_50",0,0.436,0,5,0.955
+"Freshwater Creek",2022,"Heat_wave_days_Return_90",0,1.027,0,9,0.955
 "Freshwater Creek",2023,"Heat_waves",1,1.323,1,3,0.989
 "Freshwater Creek",2023,"Heat_wave_days",34,25.846,6,42,0.989
 "Freshwater Creek",2023,"Peak_intensity",6.21318494623656,8.93298087683516,4.67745476125076,11.1645072553596,0.989
 "Freshwater Creek",2023,"Cumulative_intensity",144.632509188661,137.891332208037,24.8404213572824,252.545976005968,0.989
+"Freshwater Creek",2023,"Heat_wave_days_Out-migration_50",0,0.229,0,2,0.989
+"Freshwater Creek",2023,"Heat_wave_days_Out-migration_90",4,3.056,0,10,0.989
+"Freshwater Creek",2023,"Heat_wave_days_Return_50",0,0,0,0,0.989
+"Freshwater Creek",2023,"Heat_wave_days_Return_90",0,0.219,0,4,0.989
 "Freshwater Creek",2024,"Heat_waves",2,1.636,1,3,0.98
 "Freshwater Creek",2024,"Heat_wave_days",28,21.099,5,38,0.98
 "Freshwater Creek",2024,"Peak_intensity",6.92735728250244,8.85605773501593,4.61314314111753,11.654303428864,0.98
 "Freshwater Creek",2024,"Cumulative_intensity",120.005292492669,113.188611667136,18.6764239925354,219.845684168985,0.98
+"Freshwater Creek",2024,"Heat_wave_days_Out-migration_50",0,0,0,0,0.98
+"Freshwater Creek",2024,"Heat_wave_days_Out-migration_90",0,0.994,0,6,0.98
+"Freshwater Creek",2024,"Heat_wave_days_Return_50",3,1.838,0,8,0.98
+"Freshwater Creek",2024,"Heat_wave_days_Return_90",8,5.163,0,14,0.98
 "Freshwater Creek",2025,"Heat_waves",1,0.802,0,2,0.732
 "Freshwater Creek",2025,"Heat_wave_days",12,7.831,0,18,0.732
 "Freshwater Creek",2025,"Peak_intensity",5.9339073313783,8.06849945803318,4.61332722088449,10.3436769589908,0.732
 "Freshwater Creek",2025,"Cumulative_intensity",52.8869274095797,43.4171412906098,0,109.112073920727,0.732
+"Freshwater Creek",2025,"Heat_wave_days_Out-migration_50",0,0.094,0,0,0.732
+"Freshwater Creek",2025,"Heat_wave_days_Out-migration_90",0,0.124,0,2,0.732
+"Freshwater Creek",2025,"Heat_wave_days_Return_50",3,2.451,0,5,0.732
+"Freshwater Creek",2025,"Heat_wave_days_Return_90",8,5.773,0,10,0.732
 "Freshwater Creek",2026,"Heat_waves",3,2.108,1,4,0.979
 "Freshwater Creek",2026,"Heat_wave_days",29,22.686,5,46.025,0.979
 "Freshwater Creek",2026,"Peak_intensity",6.09111329423265,8.39019834109395,4.75257202285859,10.8817439630851,0.979
 "Freshwater Creek",2026,"Cumulative_intensity",113.319558661423,115.806554712723,18.9076094023832,247.510894816645,0.979
+"Freshwater Creek",2026,"Heat_wave_days_Out-migration_50",2,2.004,0,10,0.979
+"Freshwater Creek",2026,"Heat_wave_days_Out-migration_90",6,4.528,0,18,0.979
+"Freshwater Creek",2026,"Heat_wave_days_Return_50",4,3.493,0,8,0.979
+"Freshwater Creek",2026,"Heat_wave_days_Return_90",6,5.15,0,15,0.979
 "Average lake (new lakes)",1949,"Heat_waves",1,0.876,0,2,0.809
 "Average lake (new lakes)",1949,"Heat_wave_days",15,11.818,0,29,0.809
 "Average lake (new lakes)",1949,"Peak_intensity",3.94258914956012,5.69184652243432,3.11269552939728,8.01564477869886,0.809
@@ -342,10 +654,10 @@
 "Average lake (new lakes)",1956,"Heat_waves",1,1.01,0,2,0.855
 "Average lake (new lakes)",1956,"Heat_wave_days",15,12.666,0,30,0.855
 "Average lake (new lakes)",1956,"Peak_intensity",4.56984225256534,5.0347890096456,3.15594500479002,8.07548979958474,0.855
-"Average lake (new lakes)",1956,"Cumulative_intensity",52.7819383266558,48.9042297014553,0,134.542722814327,0.855
+"Average lake (new lakes)",1956,"Cumulative_intensity",52.7819383266558,48.9042297014554,0,134.542722814327,0.855
 "Average lake (new lakes)",1957,"Heat_waves",1,0.576,0,2,0.524
 "Average lake (new lakes)",1957,"Heat_wave_days",8,6.589,0,27,0.524
-"Average lake (new lakes)",1957,"Peak_intensity",3.35049550342131,4.2132484222076,2.87624110522464,6.13287773710555,0.524
+"Average lake (new lakes)",1957,"Peak_intensity",3.35049550342131,4.2132484222076,2.87624110522465,6.13287773710555,0.524
 "Average lake (new lakes)",1957,"Cumulative_intensity",21.6246992549147,21.9425488669547,0,100.089414835187,0.524
 "Average lake (new lakes)",1958,"Heat_waves",1,1.093,0,3,0.817
 "Average lake (new lakes)",1958,"Heat_wave_days",42,19.232,0,49,0.817
@@ -374,7 +686,7 @@
 "Average lake (new lakes)",1964,"Heat_waves",0,0.37,0,2,0.323
 "Average lake (new lakes)",1964,"Heat_wave_days",0,3.556,0,21,0.323
 "Average lake (new lakes)",1964,"Peak_intensity",NA,4.32768910435943,2.92832922224965,6.43222785297612,0.323
-"Average lake (new lakes)",1964,"Cumulative_intensity",0,12.0997984082786,0,71.8037159774886,0.323
+"Average lake (new lakes)",1964,"Cumulative_intensity",0,12.0997984082787,0,71.8037159774886,0.323
 "Average lake (new lakes)",1965,"Heat_waves",0,0.126,0,1,0.118
 "Average lake (new lakes)",1965,"Heat_wave_days",0,1.069,0,12,0.118
 "Average lake (new lakes)",1965,"Peak_intensity",NA,4.041664544579,2.76523029397261,5.22864922219518,0.118
@@ -402,7 +714,7 @@
 "Average lake (new lakes)",1971,"Heat_waves",1,0.645,0,2,0.509
 "Average lake (new lakes)",1971,"Heat_wave_days",8,6.931,0,30,0.509
 "Average lake (new lakes)",1971,"Peak_intensity",2.36312189638319,4.34893138538968,2.87683737906427,6.61982682459424,0.509
-"Average lake (new lakes)",1971,"Cumulative_intensity",16.7910673509286,23.6350085674352,0,110.646591837923,0.509
+"Average lake (new lakes)",1971,"Cumulative_intensity",16.7910673509286,23.6350085674353,0,110.646591837923,0.509
 "Average lake (new lakes)",1972,"Heat_waves",0,0.04,0,1,0.04
 "Average lake (new lakes)",1972,"Heat_wave_days",0,0.303,0,6,0.04
 "Average lake (new lakes)",1972,"Peak_intensity",NA,3.73594256537709,3.00916126894392,4.69583721134741,0.04
@@ -458,7 +770,7 @@
 "Average lake (new lakes)",1985,"Heat_waves",0,0.146,0,1,0.128
 "Average lake (new lakes)",1985,"Heat_wave_days",0,1.198,0,13,0.128
 "Average lake (new lakes)",1985,"Peak_intensity",NA,3.73577757747503,2.55781772081855,5.20552489084867,0.128
-"Average lake (new lakes)",1985,"Cumulative_intensity",0,3.67386121916051,0,39.6714267428709,0.128
+"Average lake (new lakes)",1985,"Cumulative_intensity",0,3.67386121916051,0,39.671426742871,0.128
 "Average lake (new lakes)",1986,"Heat_waves",0,0.112,0,1,0.107
 "Average lake (new lakes)",1986,"Heat_wave_days",0,1.046,0,13,0.107
 "Average lake (new lakes)",1986,"Peak_intensity",NA,4.00891220130511,2.91512188917618,5.2214408985659,0.107
@@ -497,7 +809,7 @@
 "Average lake (new lakes)",1994,"Cumulative_intensity",81.4576598965552,62.3240307759666,0,190.737468110408,0.808
 "Average lake (new lakes)",1995,"Heat_waves",1,0.806,0,2,0.697
 "Average lake (new lakes)",1995,"Heat_wave_days",14,9.773,0,30,0.697
-"Average lake (new lakes)",1995,"Peak_intensity",3.15351700879765,4.92014598257122,3.03242842278586,7.52482925034584,0.697
+"Average lake (new lakes)",1995,"Peak_intensity",3.15351700879766,4.92014598257122,3.03242842278587,7.52482925034584,0.697
 "Average lake (new lakes)",1995,"Cumulative_intensity",37.1568227761486,35.9150844621361,0,120.720232088971,0.697
 "Average lake (new lakes)",1996,"Heat_waves",1,1.395,0,3,0.973
 "Average lake (new lakes)",1996,"Heat_wave_days",40,27.423,0,51,0.973
@@ -506,7 +818,7 @@
 "Average lake (new lakes)",1997,"Heat_waves",1,1.003,0,2,0.882
 "Average lake (new lakes)",1997,"Heat_wave_days",18,13.297,0,35,0.882
 "Average lake (new lakes)",1997,"Peak_intensity",4.76377331378299,5.84396814679723,3.33444262713384,8.99818780368039,0.882
-"Average lake (new lakes)",1997,"Cumulative_intensity",54.3126958944281,53.9694439296569,0,155.139639446129,0.882
+"Average lake (new lakes)",1997,"Cumulative_intensity",54.3126958944282,53.9694439296569,0,155.139639446129,0.882
 "Average lake (new lakes)",1998,"Heat_waves",2,1.668,0,3,0.962
 "Average lake (new lakes)",1998,"Heat_wave_days",58,36.647,0,70,0.962
 "Average lake (new lakes)",1998,"Peak_intensity",3.76357761485826,5.94422786048933,3.28452760435133,8.00898128118099,0.962
@@ -558,7 +870,7 @@
 "Average lake (new lakes)",2010,"Heat_waves",3,1.8,0,4,0.911
 "Average lake (new lakes)",2010,"Heat_wave_days",53,25.632,0,59,0.911
 "Average lake (new lakes)",2010,"Peak_intensity",3.55393919843597,5.39029736696257,3.04004392201517,7.73767316745005,0.911
-"Average lake (new lakes)",2010,"Cumulative_intensity",131.398305906519,91.9578978076024,0,239.562205414135,0.911
+"Average lake (new lakes)",2010,"Cumulative_intensity",131.398305906519,91.9578978076025,0,239.562205414135,0.911
 "Average lake (new lakes)",2011,"Heat_waves",1,1.408,0,3,0.971
 "Average lake (new lakes)",2011,"Heat_wave_days",48,34.247,0,61,0.971
 "Average lake (new lakes)",2011,"Peak_intensity",4.04728455522972,6.07046439653442,3.38656666947845,8.31485290680885,0.971
@@ -578,7 +890,7 @@
 "Average lake (new lakes)",2015,"Heat_waves",2,1.385,0,3,0.903
 "Average lake (new lakes)",2015,"Heat_wave_days",35,23.043,0,54,0.903
 "Average lake (new lakes)",2015,"Peak_intensity",3.75086803519062,5.63159711225255,3.0273014643311,7.91095328981611,0.903
-"Average lake (new lakes)",2015,"Cumulative_intensity",93.5454963910611,89.0478571209986,0,234.987885966396,0.903
+"Average lake (new lakes)",2015,"Cumulative_intensity",93.5454963910612,89.0478571209986,0,234.987885966397,0.903
 "Average lake (new lakes)",2016,"Heat_waves",2,1.638,0,3,0.966
 "Average lake (new lakes)",2016,"Heat_wave_days",37,24.297,0,53.025,0.966
 "Average lake (new lakes)",2016,"Peak_intensity",4.84553965139102,5.75403034783596,3.46562072099336,8.30395796466022,0.966
@@ -590,7 +902,7 @@
 "Average lake (new lakes)",2018,"Heat_waves",0,0.224,0,1,0.205
 "Average lake (new lakes)",2018,"Heat_wave_days",0,2.354,0,18,0.205
 "Average lake (new lakes)",2018,"Peak_intensity",NA,4.23461381859501,2.91239003181734,5.93901723747567,0.205
-"Average lake (new lakes)",2018,"Cumulative_intensity",0,8.07090462797549,0,68.1988679989326,0.205
+"Average lake (new lakes)",2018,"Cumulative_intensity",0,8.07090462797549,0,68.1988679989327,0.205
 "Average lake (new lakes)",2019,"Heat_waves",0,0.675,0,2,0.527
 "Average lake (new lakes)",2019,"Heat_wave_days",0,8.154,0,36.025,0.527
 "Average lake (new lakes)",2019,"Peak_intensity",NA,4.37224533287528,2.83939286898584,6.58313751410223,0.527
@@ -617,8 +929,8 @@
 "Average lake (new lakes)",2024,"Cumulative_intensity",145.422671313888,110.253835503519,0,264.712969041015,0.958
 "Average lake (new lakes)",2025,"Heat_waves",2,1.278,0,3,0.828
 "Average lake (new lakes)",2025,"Heat_wave_days",25,17.311,0,45.025,0.828
-"Average lake (new lakes)",2025,"Peak_intensity",3.41558914956012,4.69859633674489,2.81778648574045,7.59557680922873,0.828
-"Average lake (new lakes)",2025,"Cumulative_intensity",66.6273852333296,58.8487574382628,0,172.963700143377,0.828
+"Average lake (new lakes)",2025,"Peak_intensity",3.41558914956012,4.69859633674489,2.81778648574046,7.59557680922873,0.828
+"Average lake (new lakes)",2025,"Cumulative_intensity",66.6273852333297,58.8487574382628,0,172.963700143377,0.828
 "Average lake (new lakes)",2026,"Heat_waves",1,2.083,1,4,0.993
 "Average lake (new lakes)",2026,"Heat_wave_days",76,42.071,7,75,0.993
 "Average lake (new lakes)",2026,"Peak_intensity",4.7135707449996,6.16804093843915,3.58943336814344,8.43208598114004,0.993
@@ -626,11 +938,11 @@
 "First Lake",1949,"Heat_waves",1,0.883,0,2,0.81
 "First Lake",1949,"Heat_wave_days",15,11.872,0,31,0.81
 "First Lake",1949,"Peak_intensity",3.94294457478006,5.94339475380145,3.45207486918609,8.63387982469815,0.81
-"First Lake",1949,"Cumulative_intensity",45.3645527859237,50.0640535099739,0,146.310865699559,0.81
+"First Lake",1949,"Cumulative_intensity",45.3645527859238,50.0640535099739,0,146.310865699559,0.81
 "First Lake",1950,"Heat_waves",0,0.171,0,1,0.151
 "First Lake",1950,"Heat_wave_days",0,1.661,0,16,0.151
 "First Lake",1950,"Peak_intensity",NA,3.72920737676128,2.83183928577613,4.63065992798998,0.151
-"First Lake",1950,"Cumulative_intensity",0,5.2016487055726,0,50.2462666445745,0.151
+"First Lake",1950,"Cumulative_intensity",0,5.2016487055726,0,50.2462666445746,0.151
 "First Lake",1951,"Heat_waves",0,0.435,0,2,0.363
 "First Lake",1951,"Heat_wave_days",0,5.526,0,32,0.363
 "First Lake",1951,"Peak_intensity",NA,4.41557606572293,3.0603275901765,6.38926138855456,0.363
@@ -641,7 +953,7 @@
 "First Lake",1952,"Cumulative_intensity",13.2646644183773,13.8686202098513,0,84.0802854878943,0.344
 "First Lake",1953,"Heat_waves",0,0.534,0,2,0.399
 "First Lake",1953,"Heat_wave_days",0,5.81,0,32.025,0.399
-"First Lake",1953,"Peak_intensity",NA,4.24963595496565,2.88662279944511,6.45532978795806,0.399
+"First Lake",1953,"Peak_intensity",NA,4.24963595496565,2.88662279944511,6.45532978795807,0.399
 "First Lake",1953,"Cumulative_intensity",0,19.6553227549945,0,119.947645329913,0.399
 "First Lake",1954,"Heat_waves",2,1.61,0,3,0.972
 "First Lake",1954,"Heat_wave_days",49,33.563,0,66.025,0.972
@@ -658,7 +970,7 @@
 "First Lake",1957,"Heat_waves",1,0.492,0,2,0.457
 "First Lake",1957,"Heat_wave_days",8,6.44,0,30,0.457
 "First Lake",1957,"Peak_intensity",3.35904447702835,4.39860444875591,2.96919173394064,6.70276632667325,0.457
-"First Lake",1957,"Cumulative_intensity",21.7344812490496,22.683120447655,0,114.484590347486,0.457
+"First Lake",1957,"Cumulative_intensity",21.7344812490496,22.6831204476551,0,114.484590347486,0.457
 "First Lake",1958,"Heat_waves",1,0.954,0,2,0.751
 "First Lake",1958,"Heat_wave_days",42,19.043,0,51,0.751
 "First Lake",1958,"Peak_intensity",3.32765092864125,4.57378511758842,2.98334227821272,6.69359667547343,0.751
@@ -678,7 +990,7 @@
 "First Lake",1962,"Heat_waves",1,0.912,0,2,0.722
 "First Lake",1962,"Heat_wave_days",14,10.646,0,34,0.722
 "First Lake",1962,"Peak_intensity",3.27730889540567,5.36039604108053,3.19406607856295,7.87842255792304,0.722
-"First Lake",1962,"Cumulative_intensity",36.6711618768328,41.0259200279479,0,132.032772097703,0.722
+"First Lake",1962,"Cumulative_intensity",36.6711618768329,41.0259200279479,0,132.032772097703,0.722
 "First Lake",1963,"Heat_waves",0,0.249,0,2,0.22
 "First Lake",1963,"Heat_wave_days",0,2.772,0,22,0.22
 "First Lake",1963,"Peak_intensity",NA,4.28062158278825,3.03464887121638,5.85066287052623,0.22
@@ -725,12 +1037,12 @@
 "First Lake",1973,"Cumulative_intensity",90.3245426197458,110.366245501669,0,250.602720109551,0.972
 "First Lake",1974,"Heat_waves",2,0.799,0,2,0.612
 "First Lake",1974,"Heat_wave_days",14,9.715,0,34,0.612
-"First Lake",1974,"Peak_intensity",2.90200195503421,5.39157474785616,3.13011845425633,7.39884947529218,0.612
+"First Lake",1974,"Peak_intensity",2.90200195503421,5.39157474785617,3.13011845425633,7.39884947529218,0.612
 "First Lake",1974,"Cumulative_intensity",31.8615460410557,37.2111602872142,0,145.761240431825,0.612
 "First Lake",1975,"Heat_waves",1,0.929,0,3,0.713
 "First Lake",1975,"Heat_wave_days",25,13.707,0,42,0.713
-"First Lake",1975,"Peak_intensity",3.79675249266862,5.56418808876465,3.19045708646417,8.49244070057729,0.713
-"First Lake",1975,"Cumulative_intensity",61.215603714565,52.5020107361985,0,181.699823890162,0.713
+"First Lake",1975,"Peak_intensity",3.79675249266862,5.56418808876465,3.19045708646418,8.49244070057729,0.713
+"First Lake",1975,"Cumulative_intensity",61.215603714565,52.5020107361985,0,181.699823890163,0.713
 "First Lake",1976,"Heat_waves",0,0.373,0,1,0.348
 "First Lake",1976,"Heat_wave_days",0,4.072,0,23.025,0.348
 "First Lake",1976,"Peak_intensity",NA,4.17374210507218,2.89811358269465,6.1328359521002,0.348
@@ -749,15 +1061,15 @@
 "First Lake",1979,"Cumulative_intensity",0,1.3175697543752,0,21.1054777398193,0.056
 "First Lake",1980,"Heat_waves",1,0.698,0,2,0.498
 "First Lake",1980,"Heat_wave_days",7,7.007,0,32,0.498
-"First Lake",1980,"Peak_intensity",2.93674301075269,4.3207866143065,2.97282052625896,6.25130978465184,0.498
+"First Lake",1980,"Peak_intensity",2.93674301075269,4.3207866143065,2.97282052625896,6.25130978465185,0.498
 "First Lake",1980,"Cumulative_intensity",17.2522065493646,24.3384924831201,0,118.697673020613,0.498
 "First Lake",1981,"Heat_waves",0,0.435,0,2,0.344
 "First Lake",1981,"Heat_wave_days",0,4.346,0,26,0.344
-"First Lake",1981,"Peak_intensity",NA,4.0514171873935,2.81395192501695,5.74410479439405,0.344
+"First Lake",1981,"Peak_intensity",NA,4.0514171873935,2.81395192501695,5.74410479439406,0.344
 "First Lake",1981,"Cumulative_intensity",0,14.5256130972185,0,94.9169971866914,0.344
 "First Lake",1982,"Heat_waves",0,0.15,0,1,0.133
 "First Lake",1982,"Heat_wave_days",0,1.333,0,14.025,0.133
-"First Lake",1982,"Peak_intensity",NA,3.89937164813063,2.70576757470813,4.98779930194091,0.133
+"First Lake",1982,"Peak_intensity",NA,3.89937164813064,2.70576757470813,4.98779930194091,0.133
 "First Lake",1982,"Cumulative_intensity",0,4.27900776394687,0,45.6776933327946,0.133
 "First Lake",1983,"Heat_waves",2,1.234,0,3,0.824
 "First Lake",1983,"Heat_wave_days",27,16.211,0,44.025,0.824
@@ -765,8 +1077,8 @@
 "First Lake",1983,"Cumulative_intensity",74.0880497264161,58.0099233567045,0,177.363511269577,0.824
 "First Lake",1984,"Heat_waves",1,0.698,0,2,0.551
 "First Lake",1984,"Heat_wave_days",8,7.532,0,29,0.551
-"First Lake",1984,"Peak_intensity",3.04122758060637,4.19878095441454,2.85773616171458,6.28354869512001,0.551
-"First Lake",1984,"Cumulative_intensity",21.1481583111958,25.8383211548504,0,108.135898625286,0.551
+"First Lake",1984,"Peak_intensity",3.04122758060637,4.19878095441454,2.85773616171458,6.28354869512002,0.551
+"First Lake",1984,"Cumulative_intensity",21.1481583111958,25.8383211548505,0,108.135898625286,0.551
 "First Lake",1985,"Heat_waves",0,0.164,0,1,0.144
 "First Lake",1985,"Heat_wave_days",0,1.366,0,13,0.144
 "First Lake",1985,"Peak_intensity",NA,3.70715942153874,2.82140039458578,4.88507126478443,0.144
@@ -790,7 +1102,7 @@
 "First Lake",1990,"Heat_waves",1,0.416,0,2,0.378
 "First Lake",1990,"Heat_wave_days",6,4.338,0,21,0.378
 "First Lake",1990,"Peak_intensity",2.38596080156403,4.08825454957757,2.92949628982767,6.15856764128247,0.378
-"First Lake",1990,"Cumulative_intensity",12.7100997067449,14.6702688779185,0,78.539241302009,0.378
+"First Lake",1990,"Cumulative_intensity",12.7100997067449,14.6702688779185,0,78.5392413020091,0.378
 "First Lake",1991,"Heat_waves",1,0.807,0,2,0.747
 "First Lake",1991,"Heat_wave_days",26,13.889,0,34,0.747
 "First Lake",1991,"Peak_intensity",3.41641681329423,5.76983412167204,3.16768903654937,8.0913251458493,0.747
@@ -829,7 +1141,7 @@
 "First Lake",1999,"Cumulative_intensity",19.0518927663734,22.7689303514748,0,132.913616940051,0.417
 "First Lake",2000,"Heat_waves",1,1.194,0,2,0.963
 "First Lake",2000,"Heat_wave_days",26,25.404,0,50,0.963
-"First Lake",2000,"Peak_intensity",4.8386560117302,6.68005302010334,3.59013951417285,9.56523958302869,0.963
+"First Lake",2000,"Peak_intensity",4.83865601173021,6.68005302010335,3.59013951417285,9.56523958302869,0.963
 "First Lake",2000,"Cumulative_intensity",87.6206015640274,117.076753602902,0,258.641559251996,0.963
 "First Lake",2001,"Heat_waves",2,1.433,0,3,0.927
 "First Lake",2001,"Heat_wave_days",30,23.8,0,54,0.927
@@ -845,7 +1157,7 @@
 "First Lake",2003,"Cumulative_intensity",35.9249754036137,34.4225208737389,0,155.014140302401,0.617
 "First Lake",2004,"Heat_waves",0,0.183,0,1,0.157
 "First Lake",2004,"Heat_wave_days",0,1.734,0,17,0.157
-"First Lake",2004,"Peak_intensity",NA,3.72438796406443,2.77835164655954,5.12546140618931,0.157
+"First Lake",2004,"Peak_intensity",NA,3.72438796406443,2.77835164655954,5.12546140618932,0.157
 "First Lake",2004,"Cumulative_intensity",0,5.46635406673204,0,53.006635705451,0.157
 "First Lake",2005,"Heat_waves",1,0.591,0,2,0.493
 "First Lake",2005,"Heat_wave_days",5,8.244,0,33.025,0.493
@@ -858,7 +1170,7 @@
 "First Lake",2007,"Heat_waves",1,1.045,0,2,0.956
 "First Lake",2007,"Heat_wave_days",30,24.101,0,44.025,0.956
 "First Lake",2007,"Peak_intensity",5.14852854349951,6.6143721138116,3.70953633035446,9.80507176314463,0.956
-"First Lake",2007,"Cumulative_intensity",105.661360993166,108.786887255828,0,235.425510878792,0.956
+"First Lake",2007,"Cumulative_intensity",105.661360993166,108.786887255829,0,235.425510878792,0.956
 "First Lake",2008,"Heat_waves",2,1.108,0,2,0.774
 "First Lake",2008,"Heat_wave_days",22,15.286,0,46.025,0.774
 "First Lake",2008,"Peak_intensity",2.99022424242424,5.48907818851823,3.18944369090453,7.67244641067455,0.774
@@ -873,7 +1185,7 @@
 "First Lake",2010,"Cumulative_intensity",131.745010640179,105.225256929211,0,284.402809704056,0.912
 "First Lake",2011,"Heat_waves",1,1.245,0,3,0.951
 "First Lake",2011,"Heat_wave_days",48,35.415,0,64,0.951
-"First Lake",2011,"Peak_intensity",4.04663998044966,6.29120506436766,3.43332672327452,8.7835358442967,0.951
+"First Lake",2011,"Peak_intensity",4.04663998044966,6.29120506436766,3.43332672327453,8.7835358442967,0.951
 "First Lake",2011,"Cumulative_intensity",144.03639599218,151.682161870331,0,321.377252976913,0.951
 "First Lake",2012,"Heat_waves",3,1.661,0,3,0.928
 "First Lake",2012,"Heat_wave_days",47,28.205,0,70,0.928
@@ -897,19 +1209,19 @@
 "First Lake",2016,"Cumulative_intensity",114.307408026887,105.144879039716,0,254.123021050445,0.931
 "First Lake",2017,"Heat_waves",2,1.578,0,3,0.923
 "First Lake",2017,"Heat_wave_days",40,24.813,0,57,0.923
-"First Lake",2017,"Peak_intensity",4.34936852394917,6.12003881206163,3.35689014697709,8.96776710013149,0.923
+"First Lake",2017,"Peak_intensity",4.34936852394917,6.12003881206164,3.35689014697709,8.96776710013149,0.923
 "First Lake",2017,"Cumulative_intensity",119.919889969801,99.8573748718878,0,252.322434768632,0.923
 "First Lake",2018,"Heat_waves",0,0.203,0,1,0.178
 "First Lake",2018,"Heat_wave_days",0,2.386,0,23,0.178
 "First Lake",2018,"Peak_intensity",NA,4.11112899229436,2.82698594489361,5.50199456705036,0.178
-"First Lake",2018,"Cumulative_intensity",0,8.02822484678406,0,77.5988274209748,0.178
+"First Lake",2018,"Cumulative_intensity",0,8.02822484678407,0,77.5988274209748,0.178
 "First Lake",2019,"Heat_waves",0,0.697,0,3,0.505
 "First Lake",2019,"Heat_wave_days",0,9.277,0,43,0.505
 "First Lake",2019,"Peak_intensity",NA,4.2917132123462,2.92306130283678,6.27987547104465,0.505
 "First Lake",2019,"Cumulative_intensity",0,31.7758876149848,0,155.218087782323,0.505
 "First Lake",2020,"Heat_waves",2,1.265,0,3,0.885
 "First Lake",2020,"Heat_wave_days",35,25.07,0,57,0.885
-"First Lake",2020,"Peak_intensity",3.57029599217986,5.98529050080292,3.35897060630558,8.38662001007549,0.885
+"First Lake",2020,"Peak_intensity",3.57029599217986,5.98529050080292,3.35897060630558,8.3866200100755,0.885
 "First Lake",2020,"Cumulative_intensity",97.8285390601483,103.845288515306,0,265.589279420071,0.885
 "First Lake",2021,"Heat_waves",1,0.499,0,2,0.446
 "First Lake",2021,"Heat_wave_days",8,6.162,0,31,0.446
@@ -925,12 +1237,12 @@
 "First Lake",2023,"Cumulative_intensity",160.297896002188,176.36373432238,34.0637508875783,341.985528877543,0.993
 "First Lake",2024,"Heat_waves",2,1.62,0,3,0.952
 "First Lake",2024,"Heat_wave_days",53,28.863,0,63.025,0.952
-"First Lake",2024,"Peak_intensity",4.99347390029325,6.37337896369968,3.74829962061189,9.70990601331019,0.952
+"First Lake",2024,"Peak_intensity",4.99347390029326,6.37337896369968,3.74829962061189,9.70990601331019,0.952
 "First Lake",2024,"Cumulative_intensity",145.89921398614,117.886388591822,0,286.604022039478,0.952
 "First Lake",2025,"Heat_waves",2,1.026,0,3,0.747
 "First Lake",2025,"Heat_wave_days",25,15.877,0,46,0.747
 "First Lake",2025,"Peak_intensity",3.41494457478006,4.87945355247696,2.99907127911628,7.87981279559545,0.747
-"First Lake",2025,"Cumulative_intensity",66.9112685683881,57.2356764560004,0,182.959193142675,0.747
+"First Lake",2025,"Cumulative_intensity",66.9112685683881,57.2356764560005,0,182.959193142675,0.747
 "First Lake",2026,"Heat_waves",1,1.861,0.975000000000001,3,0.975
 "First Lake",2026,"Heat_wave_days",76,43.357,4.87500000000001,78,0.975
 "First Lake",2026,"Peak_intensity",4.72704993471421,6.47155830779459,3.76916206325165,8.96844970036742,0.975
@@ -966,7 +1278,7 @@
 "Greiner Lake",1956,"Heat_waves",1,0.996,0,2,0.836
 "Greiner Lake",1956,"Heat_wave_days",15,12.565,0,32.025,0.836
 "Greiner Lake",1956,"Peak_intensity",4.57580482515633,4.98276687973338,3.33126629563261,7.47806858324098,0.836
-"Greiner Lake",1956,"Cumulative_intensity",52.8466787169862,48.8220125167462,0,134.222602064713,0.836
+"Greiner Lake",1956,"Cumulative_intensity",52.8466787169863,48.8220125167462,0,134.222602064713,0.836
 "Greiner Lake",1957,"Heat_waves",1,0.495,0,2,0.456
 "Greiner Lake",1957,"Heat_wave_days",8,6.296,0,27,0.456
 "Greiner Lake",1957,"Peak_intensity",3.35513822091887,4.33574041179001,2.99970982222506,6.44163519683847,0.456
@@ -981,12 +1293,12 @@
 "Greiner Lake",1959,"Cumulative_intensity",0,3.60694393905935,0,40.1193052947233,0.118
 "Greiner Lake",1960,"Heat_waves",2,1.182,0,3,0.778
 "Greiner Lake",1960,"Heat_wave_days",22,16.612,0,50,0.778
-"Greiner Lake",1960,"Peak_intensity",3.88915755318159,4.78159793008516,3.16673439466345,7.28999519038381,0.778
+"Greiner Lake",1960,"Peak_intensity",3.88915755318159,4.78159793008517,3.16673439466345,7.28999519038381,0.778
 "Greiner Lake",1960,"Cumulative_intensity",57.9584377713734,58.7122060306432,0,185.700326959455,0.778
 "Greiner Lake",1961,"Heat_waves",0,0.427,0,2,0.374
 "Greiner Lake",1961,"Heat_wave_days",0,5.5,0,29.025,0.374
 "Greiner Lake",1961,"Peak_intensity",NA,4.25347931536326,3.00018903090836,6.09170378892271,0.374
-"Greiner Lake",1961,"Cumulative_intensity",0,19.0840822136127,0,110.746358409284,0.374
+"Greiner Lake",1961,"Cumulative_intensity",0,19.0840822136128,0,110.746358409284,0.374
 "Greiner Lake",1962,"Heat_waves",1,0.88,0,2,0.692
 "Greiner Lake",1962,"Heat_wave_days",14,10.657,0,36.025,0.692
 "Greiner Lake",1962,"Peak_intensity",3.27775366568915,5.09993390698483,3.08773741052121,7.6444702070778,0.692
@@ -1005,11 +1317,11 @@
 "Greiner Lake",1965,"Cumulative_intensity",0,3.68432971463276,0,43.1085896686691,0.112
 "Greiner Lake",1966,"Heat_waves",2,1.106,0,3,0.731
 "Greiner Lake",1966,"Heat_wave_days",14,13.293,0,44.025,0.731
-"Greiner Lake",1966,"Peak_intensity",3.00158973607038,4.39633921864433,3.01240887877381,6.37983635747807,0.731
+"Greiner Lake",1966,"Peak_intensity",3.00158973607038,4.39633921864433,3.01240887877381,6.37983635747808,0.731
 "Greiner Lake",1966,"Cumulative_intensity",35.1090490338873,45.895962962991,0,168.17625053724,0.731
 "Greiner Lake",1967,"Heat_waves",0,0.062,0,1,0.06
 "Greiner Lake",1967,"Heat_wave_days",0,0.52,0,8,0.06
-"Greiner Lake",1967,"Peak_intensity",NA,3.62240180814296,2.81020801848206,4.57769376358362,0.06
+"Greiner Lake",1967,"Peak_intensity",NA,3.62240180814296,2.81020801848206,4.57769376358363,0.06
 "Greiner Lake",1967,"Cumulative_intensity",0,1.60264628866639,0,22.841703061496,0.06
 "Greiner Lake",1968,"Heat_waves",0,0.178,0,1,0.156
 "Greiner Lake",1968,"Heat_wave_days",0,1.641,0,16,0.156
@@ -1057,7 +1369,7 @@
 "Greiner Lake",1978,"Cumulative_intensity",0,0.510190799437183,0,13.3329901902516,0.03
 "Greiner Lake",1979,"Heat_waves",0,0.09,0,1,0.082
 "Greiner Lake",1979,"Heat_wave_days",0,0.734,0,9,0.082
-"Greiner Lake",1979,"Peak_intensity",NA,3.58869729946672,2.8124026875948,4.19696316215909,0.082
+"Greiner Lake",1979,"Peak_intensity",NA,3.58869729946673,2.8124026875948,4.19696316215909,0.082
 "Greiner Lake",1979,"Cumulative_intensity",0,2.18795780926848,0,27.8531528902534,0.082
 "Greiner Lake",1980,"Heat_waves",1,0.734,0,3,0.517
 "Greiner Lake",1980,"Heat_wave_days",7,7.375,0,34.025,0.517
@@ -1073,7 +1385,7 @@
 "Greiner Lake",1982,"Cumulative_intensity",0,4.16682135664031,0,44.0129040436677,0.131
 "Greiner Lake",1983,"Heat_waves",2,1.181,0,3,0.803
 "Greiner Lake",1983,"Heat_wave_days",27,15.639,0,44.025,0.803
-"Greiner Lake",1983,"Peak_intensity",4.07305796214836,4.57813286195237,2.97974704879025,6.63494566622796,0.803
+"Greiner Lake",1983,"Peak_intensity",4.07305796214837,4.57813286195237,2.97974704879025,6.63494566622796,0.803
 "Greiner Lake",1983,"Cumulative_intensity",73.9578354773033,55.7604031792763,0,179.308074669662,0.803
 "Greiner Lake",1984,"Heat_waves",1,0.661,0,2,0.535
 "Greiner Lake",1984,"Heat_wave_days",8,7.529,0,33,0.535
@@ -1085,7 +1397,7 @@
 "Greiner Lake",1985,"Cumulative_intensity",0,4.19219423733917,0,40.6993962724421,0.153
 "Greiner Lake",1986,"Heat_waves",0,0.139,0,1,0.128
 "Greiner Lake",1986,"Heat_wave_days",0,1.23,0,13,0.128
-"Greiner Lake",1986,"Peak_intensity",NA,3.73513251502279,2.731767981691,4.68139039646796,0.128
+"Greiner Lake",1986,"Peak_intensity",NA,3.73513251502279,2.731767981691,4.68139039646797,0.128
 "Greiner Lake",1986,"Cumulative_intensity",0,3.8748420002209,0,45.3286642006978,0.128
 "Greiner Lake",1987,"Heat_waves",0,0.209,0,2,0.175
 "Greiner Lake",1987,"Heat_wave_days",0,1.937,0,17.025,0.175
@@ -1097,7 +1409,7 @@
 "Greiner Lake",1988,"Cumulative_intensity",28.1699102639296,40.7934517970367,0,181.503814957378,0.647
 "Greiner Lake",1989,"Heat_waves",2,1.488,0,3,0.881
 "Greiner Lake",1989,"Heat_wave_days",52,23.831,0,59,0.881
-"Greiner Lake",1989,"Peak_intensity",3.80498084066471,5.47674300826629,3.20963536209513,8.23770765048983,0.881
+"Greiner Lake",1989,"Peak_intensity",3.80498084066471,5.47674300826629,3.20963536209514,8.23770765048983,0.881
 "Greiner Lake",1989,"Cumulative_intensity",126.073174975562,89.318680281852,0,255.838633022113,0.881
 "Greiner Lake",1990,"Heat_waves",1,0.431,0,2,0.374
 "Greiner Lake",1990,"Heat_wave_days",6,4.306,0,22,0.374
@@ -1105,8 +1417,8 @@
 "Greiner Lake",1990,"Cumulative_intensity",12.7072900293255,14.5100858579898,0,80.2151791874403,0.374
 "Greiner Lake",1991,"Heat_waves",1,0.803,0,2,0.742
 "Greiner Lake",1991,"Heat_wave_days",26,13.785,0,34,0.742
-"Greiner Lake",1991,"Peak_intensity",3.41588250244379,5.74233236740068,3.23296047325065,7.97671224323848,0.742
-"Greiner Lake",1991,"Cumulative_intensity",62.4758630498534,55.9031497346959,0,166.54935887079,0.742
+"Greiner Lake",1991,"Peak_intensity",3.41588250244379,5.74233236740068,3.23296047325066,7.97671224323848,0.742
+"Greiner Lake",1991,"Cumulative_intensity",62.4758630498534,55.903149734696,0,166.54935887079,0.742
 "Greiner Lake",1992,"Heat_waves",0,0.226,0,2,0.196
 "Greiner Lake",1992,"Heat_wave_days",0,2.271,0,20,0.196
 "Greiner Lake",1992,"Peak_intensity",NA,3.99911694866016,2.75445816117915,5.28058666289223,0.196
@@ -1117,7 +1429,7 @@
 "Greiner Lake",1993,"Cumulative_intensity",0,30.1153073563896,0,144.489794983236,0.514
 "Greiner Lake",1994,"Heat_waves",2,1.104,0,3,0.76
 "Greiner Lake",1994,"Heat_wave_days",35,18.394,0,53,0.76
-"Greiner Lake",1994,"Peak_intensity",3.06327820136852,4.66619776233819,3.02114603232745,6.84151306613765,0.76
+"Greiner Lake",1994,"Peak_intensity",3.06327820136852,4.6661977623382,3.02114603232745,6.84151306613765,0.76
 "Greiner Lake",1994,"Cumulative_intensity",81.4871624160421,66.2726684119959,0,219.026059656341,0.76
 "Greiner Lake",1995,"Heat_waves",1,0.804,0,2,0.664
 "Greiner Lake",1995,"Heat_wave_days",14,9.983,0,33.025,0.664
@@ -1133,12 +1445,12 @@
 "Greiner Lake",1997,"Cumulative_intensity",54.3130475073314,60.0656738936933,0,160.832596024325,0.904
 "Greiner Lake",1998,"Heat_waves",2,1.526,0,3,0.943
 "Greiner Lake",1998,"Heat_wave_days",58,38.985,0,75,0.943
-"Greiner Lake",1998,"Peak_intensity",3.76340957966764,6.23412305827838,3.501180669453,8.55236235125933,0.943
+"Greiner Lake",1998,"Peak_intensity",3.76340957966765,6.23412305827838,3.501180669453,8.55236235125933,0.943
 "Greiner Lake",1998,"Cumulative_intensity",168.115036510885,159.945820042868,0,354.66946123282,0.943
 "Greiner Lake",1999,"Heat_waves",1,0.521,0,2,0.443
 "Greiner Lake",1999,"Heat_wave_days",10,6.282,0,30,0.443
 "Greiner Lake",1999,"Peak_intensity",2.18035024437928,4.10216779819496,2.89145916406968,6.24263859509819,0.443
-"Greiner Lake",1999,"Cumulative_intensity",19.053675659824,21.064168254396,0,113.171372532439,0.443
+"Greiner Lake",1999,"Cumulative_intensity",19.0536756598241,21.064168254396,0,113.171372532439,0.443
 "Greiner Lake",2000,"Heat_waves",1,1.185,0,2,0.956
 "Greiner Lake",2000,"Heat_wave_days",26,24.616,0,50,0.956
 "Greiner Lake",2000,"Peak_intensity",4.83912414467253,6.56367701052754,3.53709529822076,9.67559560754924,0.956
@@ -1158,7 +1470,7 @@
 "Greiner Lake",2004,"Heat_waves",0,0.188,0,1,0.163
 "Greiner Lake",2004,"Heat_wave_days",0,1.814,0,18.025,0.163
 "Greiner Lake",2004,"Peak_intensity",NA,3.78670754523878,2.85011898362104,5.09247967857935,0.163
-"Greiner Lake",2004,"Cumulative_intensity",0,5.66622329414893,0,57.5053951601959,0.163
+"Greiner Lake",2004,"Cumulative_intensity",0,5.66622329414894,0,57.5053951601959,0.163
 "Greiner Lake",2005,"Heat_waves",1,0.608,0,2,0.508
 "Greiner Lake",2005,"Heat_wave_days",5,8.488,0,34,0.508
 "Greiner Lake",2005,"Peak_intensity",2.54055249266862,4.29885339928939,2.99415755896126,6.33998136890447,0.508
@@ -1173,12 +1485,12 @@
 "Greiner Lake",2007,"Cumulative_intensity",105.62568215065,108.876113173767,0,237.030992162358,0.95
 "Greiner Lake",2008,"Heat_waves",2,1.069,0,3,0.741
 "Greiner Lake",2008,"Heat_wave_days",22,14.666,0,45.025,0.741
-"Greiner Lake",2008,"Peak_intensity",2.9907036168133,5.3537543386562,3.14400962192408,7.67008393393515,0.741
+"Greiner Lake",2008,"Peak_intensity",2.9907036168133,5.35375433865621,3.14400962192408,7.67008393393515,0.741
 "Greiner Lake",2008,"Cumulative_intensity",55.1428625762231,54.7517243252089,0,184.097013066887,0.741
 "Greiner Lake",2009,"Heat_waves",1,0.848,0,2,0.67
 "Greiner Lake",2009,"Heat_wave_days",19,13.782,0,44,0.67
 "Greiner Lake",2009,"Peak_intensity",3.37913822091887,4.45591847684368,3.01679852348874,6.80225350707521,0.67
-"Greiner Lake",2009,"Cumulative_intensity",50.3954581991963,48.1602246553172,0,172.645295611246,0.67
+"Greiner Lake",2009,"Cumulative_intensity",50.3954581991963,48.1602246553173,0,172.645295611246,0.67
 "Greiner Lake",2010,"Heat_waves",3,1.713,0,4,0.892
 "Greiner Lake",2010,"Heat_wave_days",53,27.25,0,66.025,0.892
 "Greiner Lake",2010,"Peak_intensity",3.55377487781036,5.59724020462421,3.18701289731357,8.21537436146036,0.892
@@ -1190,14 +1502,14 @@
 "Greiner Lake",2012,"Heat_waves",3,1.654,0,3,0.918
 "Greiner Lake",2012,"Heat_wave_days",47,28.994,0,73,0.918
 "Greiner Lake",2012,"Peak_intensity",3.99245014662757,5.01411178499382,3.16687105582309,7.45184520998154,0.918
-"Greiner Lake",2012,"Cumulative_intensity",129.924455195287,106.973686293932,0,287.155856155487,0.918
+"Greiner Lake",2012,"Cumulative_intensity",129.924455195288,106.973686293932,0,287.155856155487,0.918
 "Greiner Lake",2013,"Heat_waves",1,0.79,0,2,0.704
 "Greiner Lake",2013,"Heat_wave_days",13,10.443,0,36,0.704
 "Greiner Lake",2013,"Peak_intensity",3.22274252199414,5.5703427228358,3.15105357943408,7.96466515748742,0.704
 "Greiner Lake",2013,"Cumulative_intensity",34.2585034213099,41.3661307912455,0,149.762498455614,0.704
 "Greiner Lake",2014,"Heat_waves",0,0.528,0,2,0.412
 "Greiner Lake",2014,"Heat_wave_days",0,5.345,0,28.025,0.412
-"Greiner Lake",2014,"Peak_intensity",NA,4.16769007961306,2.82510311841801,5.84106917459389,0.412
+"Greiner Lake",2014,"Peak_intensity",NA,4.16769007961307,2.82510311841801,5.84106917459389,0.412
 "Greiner Lake",2014,"Cumulative_intensity",0,18.0229695483993,0,100.617326315528,0.412
 "Greiner Lake",2015,"Heat_waves",2,1.282,0,3,0.883
 "Greiner Lake",2015,"Heat_wave_days",35,24.298,0,59,0.883
@@ -1245,11 +1557,11 @@
 "Greiner Lake",2025,"Cumulative_intensity",66.7920942409117,58.4084220950047,0,185.007383760659,0.742
 "Greiner Lake",2026,"Heat_waves",1,1.754,0,3,0.969
 "Greiner Lake",2026,"Heat_wave_days",76,41.779,0,78,0.969
-"Greiner Lake",2026,"Peak_intensity",4.72106474356662,6.37330829084481,3.59933744043036,8.88183514204047,0.969
+"Greiner Lake",2026,"Peak_intensity",4.72106474356662,6.37330829084482,3.59933744043036,8.88183514204047,0.969
 "Greiner Lake",2026,"Cumulative_intensity",218.69425094142,171.114845239901,0,363.161850221895,0.969
 "Inuhuktok Lake",1949,"Heat_waves",1,0.814,0,2,0.75
 "Inuhuktok Lake",1949,"Heat_wave_days",15,11.791,0,31,0.75
-"Inuhuktok Lake",1949,"Peak_intensity",3.94277370478983,5.67039724721513,3.33524115874708,8.39745922379215,0.75
+"Inuhuktok Lake",1949,"Peak_intensity",3.94277370478983,5.67039724721514,3.33524115874708,8.39745922379215,0.75
 "Inuhuktok Lake",1949,"Cumulative_intensity",45.3618646138807,46.6036472593713,0,134.214180053366,0.75
 "Inuhuktok Lake",1950,"Heat_waves",0,0.138,0,1,0.129
 "Inuhuktok Lake",1950,"Heat_wave_days",0,1.289,0,14,0.129
@@ -1265,7 +1577,7 @@
 "Inuhuktok Lake",1952,"Cumulative_intensity",13.252989540567,13.7725204670591,0,87.0186030029993,0.354
 "Inuhuktok Lake",1953,"Heat_waves",0,0.556,0,2,0.41
 "Inuhuktok Lake",1953,"Heat_wave_days",0,6.136,0,34.025,0.41
-"Inuhuktok Lake",1953,"Peak_intensity",NA,4.23054164215202,2.80699309962085,6.38022483034139,0.41
+"Inuhuktok Lake",1953,"Peak_intensity",NA,4.23054164215202,2.80699309962086,6.38022483034139,0.41
 "Inuhuktok Lake",1953,"Cumulative_intensity",0,20.0608786719285,0,115.893881293282,0.41
 "Inuhuktok Lake",1954,"Heat_waves",2,1.831,0,3,0.959
 "Inuhuktok Lake",1954,"Heat_wave_days",49,32.7,0,65.025,0.959
@@ -1301,7 +1613,7 @@
 "Inuhuktok Lake",1961,"Cumulative_intensity",0,21.8856953748761,0,110.698871040269,0.436
 "Inuhuktok Lake",1962,"Heat_waves",1,0.876,0,2,0.683
 "Inuhuktok Lake",1962,"Heat_wave_days",14,10.564,0,36,0.683
-"Inuhuktok Lake",1962,"Peak_intensity",3.27805757575758,4.49967631655345,2.96120227519929,7.01106334321519,0.683
+"Inuhuktok Lake",1962,"Peak_intensity",3.27805757575758,4.49967631655345,2.96120227519929,7.0110633432152,0.683
 "Inuhuktok Lake",1962,"Cumulative_intensity",36.6620024437928,37.943684230733,0,136.547920118934,0.683
 "Inuhuktok Lake",1963,"Heat_waves",0,0.259,0,1.02499999999998,0.233
 "Inuhuktok Lake",1963,"Heat_wave_days",0,2.94,0,21,0.233
@@ -1330,7 +1642,7 @@
 "Inuhuktok Lake",1969,"Heat_waves",2,1.01,0,2,0.707
 "Inuhuktok Lake",1969,"Heat_wave_days",23,13.03,0,42.025,0.707
 "Inuhuktok Lake",1969,"Peak_intensity",3.22155835777126,4.45670449921029,2.95101378610951,6.58429854570543,0.707
-"Inuhuktok Lake",1969,"Cumulative_intensity",54.8032150537634,45.8287104107371,0,162.4691218896,0.707
+"Inuhuktok Lake",1969,"Cumulative_intensity",54.8032150537635,45.8287104107371,0,162.4691218896,0.707
 "Inuhuktok Lake",1970,"Heat_waves",0,0.761,0,3,0.542
 "Inuhuktok Lake",1970,"Heat_wave_days",0,9.028,0,40,0.542
 "Inuhuktok Lake",1970,"Peak_intensity",NA,4.06625339372519,2.8292851292513,5.89125637028521,0.542
@@ -1354,14 +1666,14 @@
 "Inuhuktok Lake",1975,"Heat_waves",1,0.962,0,2.02499999999998,0.736
 "Inuhuktok Lake",1975,"Heat_wave_days",25,14.239,0,44,0.736
 "Inuhuktok Lake",1975,"Peak_intensity",3.79658396871945,4.70232973351516,3.03279990687837,7.36466240108772,0.736
-"Inuhuktok Lake",1975,"Cumulative_intensity",61.2084500488758,51.2115606847407,0,167.89814124017,0.736
+"Inuhuktok Lake",1975,"Cumulative_intensity",61.2084500488759,51.2115606847407,0,167.89814124017,0.736
 "Inuhuktok Lake",1976,"Heat_waves",0,0.382,0,2,0.354
 "Inuhuktok Lake",1976,"Heat_wave_days",0,4.04,0,21,0.354
 "Inuhuktok Lake",1976,"Peak_intensity",NA,4.10771599015945,2.86950361718964,5.98764068825687,0.354
-"Inuhuktok Lake",1976,"Cumulative_intensity",0,13.6338201296658,0,79.4621142527241,0.354
+"Inuhuktok Lake",1976,"Cumulative_intensity",0,13.6338201296658,0,79.4621142527242,0.354
 "Inuhuktok Lake",1977,"Heat_waves",0,0.338,0,2,0.268
 "Inuhuktok Lake",1977,"Heat_wave_days",0,3.353,0,25,0.268
-"Inuhuktok Lake",1977,"Peak_intensity",NA,3.74722253921255,2.59753303273247,5.2104683810598,0.268
+"Inuhuktok Lake",1977,"Peak_intensity",NA,3.74722253921255,2.59753303273247,5.21046838105981,0.268
 "Inuhuktok Lake",1977,"Cumulative_intensity",0,10.4813056705416,0,79.7181411446982,0.268
 "Inuhuktok Lake",1978,"Heat_waves",0,0.048,0,1,0.048
 "Inuhuktok Lake",1978,"Heat_wave_days",0,0.313,0,6,0.048
@@ -1385,7 +1697,7 @@
 "Inuhuktok Lake",1982,"Cumulative_intensity",0,4.04777882094872,0,43.9553679015857,0.13
 "Inuhuktok Lake",1983,"Heat_waves",2,1.125,0,3,0.779
 "Inuhuktok Lake",1983,"Heat_wave_days",27,15.923,0,46,0.779
-"Inuhuktok Lake",1983,"Peak_intensity",3.96770945996059,4.4265035770404,2.79923807178102,6.40540521412169,0.779
+"Inuhuktok Lake",1983,"Peak_intensity",3.96770945996059,4.4265035770404,2.79923807178102,6.4054052141217,0.779
 "Inuhuktok Lake",1983,"Cumulative_intensity",73.0405242033301,54.6009122010144,0,178.962788958587,0.779
 "Inuhuktok Lake",1984,"Heat_waves",1,0.69,0,2,0.56
 "Inuhuktok Lake",1984,"Heat_wave_days",8,7.636,0,30.025,0.56
@@ -1398,7 +1710,7 @@
 "Inuhuktok Lake",1986,"Heat_waves",0,0.107,0,1,0.105
 "Inuhuktok Lake",1986,"Heat_wave_days",0,1.008,0,12,0.105
 "Inuhuktok Lake",1986,"Peak_intensity",NA,3.67396515176056,2.63843111045261,4.70495725604729,0.105
-"Inuhuktok Lake",1986,"Cumulative_intensity",0,3.15660925850794,0,39.3608891061445,0.105
+"Inuhuktok Lake",1986,"Cumulative_intensity",0,3.15660925850794,0,39.3608891061446,0.105
 "Inuhuktok Lake",1987,"Heat_waves",0,0.197,0,2,0.159
 "Inuhuktok Lake",1987,"Heat_wave_days",0,1.77,0,17.025,0.159
 "Inuhuktok Lake",1987,"Peak_intensity",NA,3.80671103461392,2.82897797005917,4.73945858306135,0.159
@@ -1418,7 +1730,7 @@
 "Inuhuktok Lake",1991,"Heat_waves",1,0.729,0,2,0.683
 "Inuhuktok Lake",1991,"Heat_wave_days",26,12.703,0,34,0.683
 "Inuhuktok Lake",1991,"Peak_intensity",3.41624467253177,5.26493797618292,3.09244300724055,7.99434022371359,0.683
-"Inuhuktok Lake",1991,"Cumulative_intensity",62.4733747800586,47.8103394195425,0,147.990173020984,0.683
+"Inuhuktok Lake",1991,"Cumulative_intensity",62.4733747800587,47.8103394195425,0,147.990173020984,0.683
 "Inuhuktok Lake",1992,"Heat_waves",0,0.231,0,2,0.186
 "Inuhuktok Lake",1992,"Heat_wave_days",0,2.313,0,21,0.186
 "Inuhuktok Lake",1992,"Peak_intensity",NA,3.85758260324601,2.64403874474359,5.37089936895161,0.186
@@ -1454,10 +1766,10 @@
 "Inuhuktok Lake",2000,"Heat_waves",1,1.165,0,2,0.947
 "Inuhuktok Lake",2000,"Heat_wave_days",26,23.92,0,48,0.947
 "Inuhuktok Lake",2000,"Peak_intensity",4.83848523949169,6.42006670987297,3.45128233194412,9.42146155109121,0.947
-"Inuhuktok Lake",2000,"Cumulative_intensity",87.6202618768328,105.379786229506,0,236.249042090364,0.947
+"Inuhuktok Lake",2000,"Cumulative_intensity",87.6202618768329,105.379786229506,0,236.249042090364,0.947
 "Inuhuktok Lake",2001,"Heat_waves",2,1.33,0,3,0.905
 "Inuhuktok Lake",2001,"Heat_wave_days",30,21.942,0,53.025,0.905
-"Inuhuktok Lake",2001,"Peak_intensity",3.95842922776148,5.8614930940038,3.36827586608957,8.51786544170278,0.905
+"Inuhuktok Lake",2001,"Peak_intensity",3.95842922776149,5.8614930940038,3.36827586608957,8.51786544170278,0.905
 "Inuhuktok Lake",2001,"Cumulative_intensity",88.080849823703,87.3837305995796,0,218.139538254248,0.905
 "Inuhuktok Lake",2002,"Heat_waves",0,0.547,0,2,0.422
 "Inuhuktok Lake",2002,"Heat_wave_days",0,7.334,0,41.025,0.422
@@ -1474,19 +1786,19 @@
 "Inuhuktok Lake",2005,"Heat_waves",1,0.621,0,2,0.515
 "Inuhuktok Lake",2005,"Heat_wave_days",5,8.747,0,36,0.515
 "Inuhuktok Lake",2005,"Peak_intensity",2.5398688172043,4.17157061263909,2.9221640944831,6.23110875354063,0.515
-"Inuhuktok Lake",2005,"Cumulative_intensity",11.5609321603128,29.2149828590526,0,131.307476365195,0.515
+"Inuhuktok Lake",2005,"Cumulative_intensity",11.5609321603128,29.2149828590526,0,131.307476365196,0.515
 "Inuhuktok Lake",2006,"Heat_waves",1,1.256,0,3,0.948
 "Inuhuktok Lake",2006,"Heat_wave_days",29,25.905,0,56,0.948
 "Inuhuktok Lake",2006,"Peak_intensity",4.3431339198436,6.17978345207663,3.4733698565277,9.06746138302567,0.948
 "Inuhuktok Lake",2006,"Cumulative_intensity",92.4075401759531,106.83710758828,0,262.428078975123,0.948
 "Inuhuktok Lake",2007,"Heat_waves",1,1.062,0,2,0.925
 "Inuhuktok Lake",2007,"Heat_wave_days",30,23.122,0,48,0.925
-"Inuhuktok Lake",2007,"Peak_intensity",5.14791622678397,6.37722202006194,3.62766007360981,9.63803406408514,0.925
+"Inuhuktok Lake",2007,"Peak_intensity",5.14791622678397,6.37722202006194,3.62766007360982,9.63803406408514,0.925
 "Inuhuktok Lake",2007,"Cumulative_intensity",105.3242905467,96.6487962637542,0,220.506374939258,0.925
 "Inuhuktok Lake",2008,"Heat_waves",2,1.059,0,3,0.736
 "Inuhuktok Lake",2008,"Heat_wave_days",22,15.284,0,47.025,0.736
-"Inuhuktok Lake",2008,"Peak_intensity",2.99006363636364,4.65797391016359,3.03714538472253,7.01984248199263,0.736
-"Inuhuktok Lake",2008,"Cumulative_intensity",55.0343650766497,55.1334369396465,0,194.541423052126,0.736
+"Inuhuktok Lake",2008,"Peak_intensity",2.99006363636364,4.65797391016359,3.03714538472253,7.01984248199264,0.736
+"Inuhuktok Lake",2008,"Cumulative_intensity",55.0343650766498,55.1334369396465,0,194.541423052126,0.736
 "Inuhuktok Lake",2009,"Heat_waves",1,0.789,0,2,0.64
 "Inuhuktok Lake",2009,"Heat_wave_days",19,12.042,0,43,0.64
 "Inuhuktok Lake",2009,"Peak_intensity",3.3538715542522,4.3015736027311,2.93127549926228,6.4407479637036,0.64
@@ -1506,7 +1818,7 @@
 "Inuhuktok Lake",2013,"Heat_waves",1,0.712,0,2,0.646
 "Inuhuktok Lake",2013,"Heat_wave_days",13,9.694,0,33,0.646
 "Inuhuktok Lake",2013,"Peak_intensity",3.22210488758553,4.60903724000906,3.02084208260639,7.21140158810731,0.646
-"Inuhuktok Lake",2013,"Cumulative_intensity",34.2562298142717,35.5147807937898,0,133.435585880748,0.646
+"Inuhuktok Lake",2013,"Cumulative_intensity",34.2562298142718,35.5147807937898,0,133.435585880748,0.646
 "Inuhuktok Lake",2014,"Heat_waves",0,0.542,0,2,0.433
 "Inuhuktok Lake",2014,"Heat_wave_days",0,5.635,0,31,0.433
 "Inuhuktok Lake",2014,"Peak_intensity",NA,4.08284779799967,2.8846848777811,5.85270924933725,0.433
@@ -1534,7 +1846,7 @@
 "Inuhuktok Lake",2020,"Heat_waves",2,1.239,0,3,0.893
 "Inuhuktok Lake",2020,"Heat_wave_days",35,25.149,0,56,0.893
 "Inuhuktok Lake",2020,"Peak_intensity",3.5701339198436,5.84680945965381,3.34691366594518,8.24123888166189,0.893
-"Inuhuktok Lake",2020,"Cumulative_intensity",97.6823365331502,99.6057962731566,0,248.213967110768,0.893
+"Inuhuktok Lake",2020,"Cumulative_intensity",97.6823365331502,99.6057962731567,0,248.213967110768,0.893
 "Inuhuktok Lake",2021,"Heat_waves",1,0.432,0,2,0.397
 "Inuhuktok Lake",2021,"Heat_wave_days",8,5.242,0,25,0.397
 "Inuhuktok Lake",2021,"Peak_intensity",3.02175532746823,4.08895220413406,2.77137958291798,6.20566818998716,0.397
@@ -1606,14 +1918,14 @@
 "Nakyulik Lake",1960,"Heat_waves",2,1.028,0,3,0.715
 "Nakyulik Lake",1960,"Heat_wave_days",22,14.131,0,48,0.715
 "Nakyulik Lake",1960,"Peak_intensity",3.85881658497417,4.62493685772832,3.04152821913106,6.87706316392686,0.715
-"Nakyulik Lake",1960,"Cumulative_intensity",57.6334673509723,48.7712463256006,0,167.409508270355,0.715
+"Nakyulik Lake",1960,"Cumulative_intensity",57.6334673509723,48.7712463256007,0,167.409508270355,0.715
 "Nakyulik Lake",1961,"Heat_waves",0,0.475,0,2,0.412
 "Nakyulik Lake",1961,"Heat_wave_days",0,6.091,0,30,0.412
 "Nakyulik Lake",1961,"Peak_intensity",NA,4.17554547558043,2.87985413082786,6.00232065538043,0.412
 "Nakyulik Lake",1961,"Cumulative_intensity",0,20.7471667525023,0,108.987721771621,0.412
 "Nakyulik Lake",1962,"Heat_waves",1,0.883,0,2,0.701
 "Nakyulik Lake",1962,"Heat_wave_days",14,10.515,0,35.025,0.701
-"Nakyulik Lake",1962,"Peak_intensity",3.2775110459433,4.49115868635219,2.98341586753795,6.99800206651619,0.701
+"Nakyulik Lake",1962,"Peak_intensity",3.27751104594331,4.49115868635219,2.98341586753795,6.99800206651619,0.701
 "Nakyulik Lake",1962,"Cumulative_intensity",36.65957028348,37.8737537124745,0,134.176999502951,0.701
 "Nakyulik Lake",1963,"Heat_waves",0,0.267,0,1,0.241
 "Nakyulik Lake",1963,"Heat_wave_days",0,3.087,0,23,0.241
@@ -1621,7 +1933,7 @@
 "Nakyulik Lake",1963,"Cumulative_intensity",0,10.4176094492026,0,83.0643690218098,0.241
 "Nakyulik Lake",1964,"Heat_waves",0,0.367,0,2,0.317
 "Nakyulik Lake",1964,"Heat_wave_days",0,3.815,0,23,0.317
-"Nakyulik Lake",1964,"Peak_intensity",NA,4.1166391123296,2.80075042616714,5.98264625879737,0.317
+"Nakyulik Lake",1964,"Peak_intensity",NA,4.1166391123296,2.80075042616714,5.98264625879738,0.317
 "Nakyulik Lake",1964,"Cumulative_intensity",0,12.7316187731555,0,84.1915838668581,0.317
 "Nakyulik Lake",1965,"Heat_waves",0,0.129,0,1,0.112
 "Nakyulik Lake",1965,"Heat_wave_days",0,1.101,0,13,0.112
@@ -1642,7 +1954,7 @@
 "Nakyulik Lake",1969,"Heat_waves",2,1.02,0,3,0.705
 "Nakyulik Lake",1969,"Heat_wave_days",23,12.511,0,42,0.705
 "Nakyulik Lake",1969,"Peak_intensity",3.22202717497556,4.411616517949,2.94119020454251,6.49396252074982,0.705
-"Nakyulik Lake",1969,"Cumulative_intensity",54.8102389051808,43.5137271138644,0,164.063063685617,0.705
+"Nakyulik Lake",1969,"Cumulative_intensity",54.8102389051809,43.5137271138644,0,164.063063685617,0.705
 "Nakyulik Lake",1970,"Heat_waves",0,0.754,0,3,0.535
 "Nakyulik Lake",1970,"Heat_wave_days",0,9.201,0,43,0.535
 "Nakyulik Lake",1970,"Peak_intensity",NA,4.08399446740902,2.71390459648422,5.77152368804345,0.535
@@ -1653,7 +1965,7 @@
 "Nakyulik Lake",1971,"Cumulative_intensity",16.7904241446725,25.5743036516528,0,131.573040648948,0.511
 "Nakyulik Lake",1972,"Heat_waves",0,0.034,0,1,0.034
 "Nakyulik Lake",1972,"Heat_wave_days",0,0.285,0,6,0.034
-"Nakyulik Lake",1972,"Peak_intensity",NA,3.51516322106402,2.68273889653968,4.19890795141115,0.034
+"Nakyulik Lake",1972,"Peak_intensity",NA,3.51516322106402,2.68273889653969,4.19890795141115,0.034
 "Nakyulik Lake",1972,"Cumulative_intensity",0,0.865381870856473,0,15.3897769288991,0.034
 "Nakyulik Lake",1973,"Heat_waves",2,1.488,1,3,0.979
 "Nakyulik Lake",1973,"Heat_wave_days",28,23.793,5,54,0.979
@@ -1709,11 +2021,11 @@
 "Nakyulik Lake",1985,"Cumulative_intensity",0,4.2625329461842,0,40.1857611286991,0.15
 "Nakyulik Lake",1986,"Heat_waves",0,0.124,0,1,0.116
 "Nakyulik Lake",1986,"Heat_wave_days",0,1.208,0,14,0.116
-"Nakyulik Lake",1986,"Peak_intensity",NA,3.76484375217309,2.77964483596472,4.60024292705086,0.116
-"Nakyulik Lake",1986,"Cumulative_intensity",0,3.76540378119377,0,46.5761094043564,0.116
+"Nakyulik Lake",1986,"Peak_intensity",NA,3.76484375217309,2.77964483596473,4.60024292705086,0.116
+"Nakyulik Lake",1986,"Cumulative_intensity",0,3.76540378119377,0,46.5761094043565,0.116
 "Nakyulik Lake",1987,"Heat_waves",0,0.213,0,2,0.184
 "Nakyulik Lake",1987,"Heat_wave_days",0,1.835,0,15,0.184
-"Nakyulik Lake",1987,"Peak_intensity",NA,3.73688837387632,2.85356347098978,4.73406597488707,0.184
+"Nakyulik Lake",1987,"Peak_intensity",NA,3.73688837387633,2.85356347098978,4.73406597488707,0.184
 "Nakyulik Lake",1987,"Cumulative_intensity",0,5.46561108939545,0,45.5926933057841,0.184
 "Nakyulik Lake",1988,"Heat_waves",2,0.926,0,3,0.649
 "Nakyulik Lake",1988,"Heat_wave_days",13,11.191,0,42.025,0.649
@@ -1738,22 +2050,22 @@
 "Nakyulik Lake",1993,"Heat_waves",0,0.689,0,2,0.518
 "Nakyulik Lake",1993,"Heat_wave_days",0,9.187,0,40.025,0.518
 "Nakyulik Lake",1993,"Peak_intensity",NA,4.22766112306624,2.91185397742128,6.04941707383337,0.518
-"Nakyulik Lake",1993,"Cumulative_intensity",0,30.8641706926718,0,147.721103150397,0.518
+"Nakyulik Lake",1993,"Cumulative_intensity",0,30.8641706926719,0,147.721103150397,0.518
 "Nakyulik Lake",1994,"Heat_waves",2,1.063,0,3,0.74
 "Nakyulik Lake",1994,"Heat_wave_days",35,17.189,0,53.025,0.74
 "Nakyulik Lake",1994,"Peak_intensity",3.05671026392962,4.51819145022953,3.00682078509439,6.79413150949114,0.74
-"Nakyulik Lake",1994,"Cumulative_intensity",81.3244480513196,60.66216768348,0,221.15586068876,0.74
+"Nakyulik Lake",1994,"Cumulative_intensity",81.3244480513197,60.66216768348,0,221.15586068876,0.74
 "Nakyulik Lake",1995,"Heat_waves",1,0.85,0,2,0.692
 "Nakyulik Lake",1995,"Heat_wave_days",14,10.772,0,36.025,0.692
 "Nakyulik Lake",1995,"Peak_intensity",3.15417722385142,4.52675657244392,3.02554026762759,7.10404061683298,0.692
 "Nakyulik Lake",1995,"Cumulative_intensity",37.1589905180841,39.0809332527541,0,136.97776675706,0.692
 "Nakyulik Lake",1996,"Heat_waves",1,1.688,0,3,0.968
 "Nakyulik Lake",1996,"Heat_wave_days",40,30,0,58,0.968
-"Nakyulik Lake",1996,"Peak_intensity",5.63357091580833,5.76356508720232,3.52487690173354,8.70820424606931,0.968
+"Nakyulik Lake",1996,"Peak_intensity",5.63357091580833,5.76356508720232,3.52487690173354,8.70820424606932,0.968
 "Nakyulik Lake",1996,"Cumulative_intensity",132.400140045127,119.414654985659,0,245.199577667838,0.968
 "Nakyulik Lake",1997,"Heat_waves",1,0.979,0,2,0.86
 "Nakyulik Lake",1997,"Heat_wave_days",18,13.544,0,36.025,0.86
-"Nakyulik Lake",1997,"Peak_intensity",4.76344545454545,6.18428912021282,3.72868500880695,9.33343469081027,0.86
+"Nakyulik Lake",1997,"Peak_intensity",4.76344545454546,6.18428912021282,3.72868500880695,9.33343469081027,0.86
 "Nakyulik Lake",1997,"Cumulative_intensity",54.31007771261,55.6882922458935,0,159.988675852818,0.86
 "Nakyulik Lake",1998,"Heat_waves",2,1.548,0,4,0.925
 "Nakyulik Lake",1998,"Heat_wave_days",58,35.338,0,73,0.925
@@ -1766,7 +2078,7 @@
 "Nakyulik Lake",2000,"Heat_waves",1,1.182,0,2,0.961
 "Nakyulik Lake",2000,"Heat_wave_days",26,24.57,0,51,0.961
 "Nakyulik Lake",2000,"Peak_intensity",4.83895982404692,6.43332465299746,3.63207886360827,9.45070342631441,0.961
-"Nakyulik Lake",2000,"Cumulative_intensity",87.6193948191593,107.574490045046,0,244.400744421888,0.961
+"Nakyulik Lake",2000,"Cumulative_intensity",87.6193948191594,107.574490045046,0,244.400744421889,0.961
 "Nakyulik Lake",2001,"Heat_waves",2,1.333,0,3,0.917
 "Nakyulik Lake",2001,"Heat_wave_days",30,22.954,0,55.025,0.917
 "Nakyulik Lake",2001,"Peak_intensity",3.95889521016618,5.99163677962989,3.34281288785205,8.64886690622952,0.917
@@ -1790,7 +2102,7 @@
 "Nakyulik Lake",2006,"Heat_waves",1,1.277,0,3,0.956
 "Nakyulik Lake",2006,"Heat_wave_days",29,27.717,0,61,0.956
 "Nakyulik Lake",2006,"Peak_intensity",4.34360400782014,6.3247092928236,3.45607430299121,9.1275218549135,0.956
-"Nakyulik Lake",2006,"Cumulative_intensity",92.410087487781,115.635164692383,0,280.765978883914,0.956
+"Nakyulik Lake",2006,"Cumulative_intensity",92.4100874877811,115.635164692383,0,280.765978883914,0.956
 "Nakyulik Lake",2007,"Heat_waves",1,1.035,0,2,0.927
 "Nakyulik Lake",2007,"Heat_wave_days",30,22.316,0,44,0.927
 "Nakyulik Lake",2007,"Peak_intensity",5.14837761485826,6.43316092676714,3.46859511978792,9.51187599208991,0.927
@@ -1806,7 +2118,7 @@
 "Nakyulik Lake",2010,"Heat_waves",3,1.594,0,4,0.885
 "Nakyulik Lake",2010,"Heat_wave_days",53,25.748,0,63.025,0.885
 "Nakyulik Lake",2010,"Peak_intensity",3.55360400782014,5.38757930346477,3.14399567932769,8.17942937739588,0.885
-"Nakyulik Lake",2010,"Cumulative_intensity",130.593784152833,92.9673601715529,0,268.353786431919,0.885
+"Nakyulik Lake",2010,"Cumulative_intensity",130.593784152833,92.967360171553,0,268.353786431919,0.885
 "Nakyulik Lake",2011,"Heat_waves",1,1.309,0,3,0.955
 "Nakyulik Lake",2011,"Heat_wave_days",48,33.462,0,64.025,0.955
 "Nakyulik Lake",2011,"Peak_intensity",4.04694731182796,5.93953327314547,3.42610140461607,8.61021069917914,0.955
@@ -1862,10 +2174,10 @@
 "Nakyulik Lake",2024,"Heat_waves",2,1.691,0,3,0.949
 "Nakyulik Lake",2024,"Heat_wave_days",52,28.247,0,64,0.949
 "Nakyulik Lake",2024,"Peak_intensity",4.99377253176931,6.1675846541328,3.29880652800833,9.42369635341,0.949
-"Nakyulik Lake",2024,"Cumulative_intensity",142.536187929626,108.761897422282,0,269.602084779609,0.949
+"Nakyulik Lake",2024,"Cumulative_intensity",142.536187929627,108.761897422282,0,269.602084779609,0.949
 "Nakyulik Lake",2025,"Heat_waves",2,1.203,0,3,0.78
 "Nakyulik Lake",2025,"Heat_wave_days",25,17.14,0,49,0.78
-"Nakyulik Lake",2025,"Peak_intensity",3.41523734115347,4.63720233803856,2.72839861715347,7.33137628599121,0.78
+"Nakyulik Lake",2025,"Peak_intensity",3.41523734115347,4.63720233803857,2.72839861715347,7.33137628599121,0.78
 "Nakyulik Lake",2025,"Cumulative_intensity",65.9941681711007,59.1544635378314,0,181.210651318314,0.78
 "Nakyulik Lake",2026,"Heat_waves",1,1.969,0,4,0.974
 "Nakyulik Lake",2026,"Heat_wave_days",76,42.895,0,82,0.974
@@ -1874,11 +2186,11 @@
 "Second Lake",1949,"Heat_waves",1,0.88,0,2,0.813
 "Second Lake",1949,"Heat_wave_days",15,11.982,0,32,0.813
 "Second Lake",1949,"Peak_intensity",3.94251075268817,5.91812634627004,3.42540234956151,8.56460759876681,0.813
-"Second Lake",1949,"Cumulative_intensity",45.3650518084066,51.130332869072,0,144.405105852683,0.813
+"Second Lake",1949,"Cumulative_intensity",45.3650518084067,51.130332869072,0,144.405105852683,0.813
 "Second Lake",1950,"Heat_waves",0,0.18,0,1,0.167
 "Second Lake",1950,"Heat_wave_days",0,1.737,0,16,0.167
 "Second Lake",1950,"Peak_intensity",NA,3.71618455892566,2.71043454105695,4.66522563371181,0.167
-"Second Lake",1950,"Cumulative_intensity",0,5.48861032419623,0,52.924467152856,0.167
+"Second Lake",1950,"Cumulative_intensity",0,5.48861032419623,0,52.9244671528561,0.167
 "Second Lake",1951,"Heat_waves",0,0.489,0,2,0.423
 "Second Lake",1951,"Heat_wave_days",0,6.256,0,31,0.423
 "Second Lake",1951,"Peak_intensity",NA,4.38813694839027,2.98162908083724,6.42911540274622,0.423
@@ -1902,7 +2214,7 @@
 "Second Lake",1956,"Heat_waves",1,0.967,0,2,0.821
 "Second Lake",1956,"Heat_wave_days",15,12.119,0,31,0.821
 "Second Lake",1956,"Peak_intensity",4.58901835469777,5.04681302598965,3.25471351630192,7.88619437390478,0.821
-"Second Lake",1956,"Cumulative_intensity",52.9822604091977,48.411215835245,0,133.205833494452,0.821
+"Second Lake",1956,"Cumulative_intensity",52.9822604091978,48.411215835245,0,133.205833494452,0.821
 "Second Lake",1957,"Heat_waves",1,0.505,0,2,0.477
 "Second Lake",1957,"Heat_wave_days",8,6.352,0,26.025,0.477
 "Second Lake",1957,"Peak_intensity",3.36520586510264,4.34486233034069,3.00111290169915,6.3600054820296,0.477
@@ -1933,7 +2245,7 @@
 "Second Lake",1963,"Cumulative_intensity",0,9.16738410675984,0,72.5435557406582,0.224
 "Second Lake",1964,"Heat_waves",0,0.371,0,2,0.311
 "Second Lake",1964,"Heat_wave_days",0,4.057,0,24.025,0.311
-"Second Lake",1964,"Peak_intensity",NA,4.24653940707238,2.92328637505479,6.0292324503963,0.311
+"Second Lake",1964,"Peak_intensity",NA,4.24653940707239,2.92328637505479,6.0292324503963,0.311
 "Second Lake",1964,"Cumulative_intensity",0,13.9619540901166,0,88.5697902031838,0.311
 "Second Lake",1965,"Heat_waves",0,0.11,0,1,0.095
 "Second Lake",1965,"Heat_wave_days",0,0.976,0,13,0.095
@@ -1969,7 +2281,7 @@
 "Second Lake",1972,"Cumulative_intensity",0,0.887792144912216,0,19.4214863858596,0.032
 "Second Lake",1973,"Heat_waves",2,1.487,0,3,0.963
 "Second Lake",1973,"Heat_wave_days",28,23.866,0,50.025,0.963
-"Second Lake",1973,"Peak_intensity",4.7232082111437,6.40688438237494,3.60803702874753,9.54893981152948,0.963
+"Second Lake",1973,"Peak_intensity",4.7232082111437,6.40688438237494,3.60803702874754,9.54893981152948,0.963
 "Second Lake",1973,"Cumulative_intensity",90.3755967741936,104.422488778034,0,244.37213164068,0.963
 "Second Lake",1974,"Heat_waves",2,0.847,0,2,0.657
 "Second Lake",1974,"Heat_wave_days",14,10.107,0,34,0.657
@@ -1998,7 +2310,7 @@
 "Second Lake",1980,"Heat_waves",1,0.721,0,3,0.515
 "Second Lake",1980,"Heat_wave_days",7,7.441,0,34,0.515
 "Second Lake",1980,"Peak_intensity",2.94098113391984,4.31854516767659,2.9575988490972,6.12551182877356,0.515
-"Second Lake",1980,"Cumulative_intensity",17.3060995112414,25.7835183776367,0,123.198226371248,0.515
+"Second Lake",1980,"Cumulative_intensity",17.3060995112415,25.7835183776367,0,123.198226371248,0.515
 "Second Lake",1981,"Heat_waves",0,0.441,0,2,0.344
 "Second Lake",1981,"Heat_wave_days",0,4.782,0,29,0.344
 "Second Lake",1981,"Peak_intensity",NA,4.22489747594926,2.85646887965625,5.75033293511123,0.344
@@ -2022,7 +2334,7 @@
 "Second Lake",1986,"Heat_waves",0,0.131,0,1,0.125
 "Second Lake",1986,"Heat_wave_days",0,1.182,0,13.025,0.125
 "Second Lake",1986,"Peak_intensity",NA,3.86693918461344,2.77986086473965,5.19968768684784,0.125
-"Second Lake",1986,"Cumulative_intensity",0,3.9309321733535,0,47.7718922548711,0.125
+"Second Lake",1986,"Cumulative_intensity",0,3.93093217335351,0,47.7718922548711,0.125
 "Second Lake",1987,"Heat_waves",0,0.174,0,1,0.15
 "Second Lake",1987,"Heat_wave_days",0,1.587,0,16.025,0.15
 "Second Lake",1987,"Peak_intensity",NA,3.71742682569451,2.67148510980889,4.65059425066035,0.15
@@ -2038,11 +2350,11 @@
 "Second Lake",1990,"Heat_waves",1,0.416,0,2,0.373
 "Second Lake",1990,"Heat_wave_days",6,4.532,0,22.025,0.373
 "Second Lake",1990,"Peak_intensity",2.38629120234604,4.2106189703562,2.89048497075983,6.20713974807189,0.373
-"Second Lake",1990,"Cumulative_intensity",12.7122146627566,15.7332289430488,0,85.6957262367579,0.373
+"Second Lake",1990,"Cumulative_intensity",12.7122146627566,15.7332289430488,0,85.695726236758,0.373
 "Second Lake",1991,"Heat_waves",1,0.785,0,2,0.74
 "Second Lake",1991,"Heat_wave_days",26,13.777,0,34,0.74
 "Second Lake",1991,"Peak_intensity",3.41597927663734,5.95113563778421,3.1340697215026,8.18204081128143,0.74
-"Second Lake",1991,"Cumulative_intensity",62.4753312805474,60.230327659128,0,175.882333405986,0.74
+"Second Lake",1991,"Cumulative_intensity",62.4753312805474,60.230327659128,0,175.882333405987,0.74
 "Second Lake",1992,"Heat_waves",0,0.201,0,1,0.177
 "Second Lake",1992,"Heat_wave_days",0,2.027,0,18,0.177
 "Second Lake",1992,"Peak_intensity",NA,4.10353642536936,2.94611664874227,5.45331331089008,0.177
@@ -2057,7 +2369,7 @@
 "Second Lake",1994,"Cumulative_intensity",81.5502131193567,63.8368190884843,0,216.025274868638,0.737
 "Second Lake",1995,"Heat_waves",1,0.885,0,2,0.738
 "Second Lake",1995,"Heat_wave_days",14,11.134,0,35,0.738
-"Second Lake",1995,"Peak_intensity",3.15443910068426,5.40953561773816,2.99420292697445,7.74291489262146,0.738
+"Second Lake",1995,"Peak_intensity",3.15443910068426,5.40953561773817,2.99420292697445,7.74291489262146,0.738
 "Second Lake",1995,"Cumulative_intensity",37.1577303030303,44.6989964655547,0,146.011548511039,0.738
 "Second Lake",1996,"Heat_waves",1,1.472,0,3,0.967
 "Second Lake",1996,"Heat_wave_days",40,28.178,0,52.025,0.967
@@ -2066,15 +2378,15 @@
 "Second Lake",1997,"Heat_waves",1,0.982,0,2,0.876
 "Second Lake",1997,"Heat_wave_days",18,14.244,0,39,0.876
 "Second Lake",1997,"Peak_intensity",4.76371016617791,6.34590783718593,3.48903618714231,9.44970301409473,0.876
-"Second Lake",1997,"Cumulative_intensity",54.3132755620723,64.7830655368418,0,171.310309886669,0.876
+"Second Lake",1997,"Cumulative_intensity",54.3132755620724,64.7830655368418,0,171.310309886669,0.876
 "Second Lake",1998,"Heat_waves",2,1.542,0,3,0.946
 "Second Lake",1998,"Heat_wave_days",58,37.879,0,74,0.946
-"Second Lake",1998,"Peak_intensity",3.76349970674487,6.2943877552418,3.5885486172386,8.6108897971049,0.946
+"Second Lake",1998,"Peak_intensity",3.76349970674487,6.2943877552418,3.5885486172386,8.61088979710491,0.946
 "Second Lake",1998,"Cumulative_intensity",168.539367704936,158.671041740601,0,352.362155458,0.946
 "Second Lake",1999,"Heat_waves",1,0.469,0,2,0.407
 "Second Lake",1999,"Heat_wave_days",10,5.799,0,30.025,0.407
 "Second Lake",1999,"Peak_intensity",2.18043910068426,4.1928558384693,2.8472438244994,6.34361797830273,0.407
-"Second Lake",1999,"Cumulative_intensity",19.0535720430107,19.9809170831387,0,112.549035647969,0.407
+"Second Lake",1999,"Cumulative_intensity",19.0535720430108,19.9809170831387,0,112.549035647969,0.407
 "Second Lake",2000,"Heat_waves",1,1.194,0,2,0.946
 "Second Lake",2000,"Heat_wave_days",26,24.574,0,54,0.946
 "Second Lake",2000,"Peak_intensity",4.83921935483871,6.50434674092038,3.56986393073148,9.54387606392241,0.946
@@ -2110,7 +2422,7 @@
 "Second Lake",2008,"Heat_waves",2,1.121,0,2,0.777
 "Second Lake",2008,"Heat_wave_days",22,15.772,0,44.025,0.777
 "Second Lake",2008,"Peak_intensity",2.99079257086999,5.5166959334502,3.09348223160369,7.73948437393078,0.777
-"Second Lake",2008,"Cumulative_intensity",55.1845758985787,64.3234520995522,0,194.369671010134,0.777
+"Second Lake",2008,"Cumulative_intensity",55.1845758985787,64.3234520995523,0,194.369671010134,0.777
 "Second Lake",2009,"Heat_waves",1,0.844,0,2,0.677
 "Second Lake",2009,"Heat_wave_days",19,12.87,0,44,0.677
 "Second Lake",2009,"Peak_intensity",3.38920586510264,4.49012921492155,3.10105088399752,6.8660396214253,0.677
@@ -2126,7 +2438,7 @@
 "Second Lake",2012,"Heat_waves",3,1.716,0,4,0.922
 "Second Lake",2012,"Heat_wave_days",47,28.965,0,72,0.922
 "Second Lake",2012,"Peak_intensity",3.9949504398827,5.42560445203234,3.20917444417515,7.81133358258967,0.922
-"Second Lake",2012,"Cumulative_intensity",130.441664470359,109.570626369442,0,288.259448712071,0.922
+"Second Lake",2012,"Cumulative_intensity",130.44166447036,109.570626369442,0,288.259448712071,0.922
 "Second Lake",2013,"Heat_waves",1,0.763,0,2,0.682
 "Second Lake",2013,"Heat_wave_days",13,9.879,0,32,0.682
 "Second Lake",2013,"Peak_intensity",3.22283049853372,5.76830291433771,3.18603930425635,7.97168257036132,0.682
@@ -2141,11 +2453,11 @@
 "Second Lake",2015,"Cumulative_intensity",93.8148315224829,100.667775749319,0,267.908245205691,0.894
 "Second Lake",2016,"Heat_waves",2,1.63,0,3,0.94
 "Second Lake",2016,"Heat_wave_days",37,25.615,0,57,0.94
-"Second Lake",2016,"Peak_intensity",4.8606898382054,6.20754142896741,3.67660049371764,8.46058060139435,0.94
+"Second Lake",2016,"Peak_intensity",4.8606898382054,6.20754142896741,3.67660049371764,8.46058060139436,0.94
 "Second Lake",2016,"Cumulative_intensity",114.371602443502,107.792761745545,0,263.740037191919,0.94
 "Second Lake",2017,"Heat_waves",2,1.674,0,3,0.954
 "Second Lake",2017,"Heat_wave_days",40,25.828,0,59.025,0.954
-"Second Lake",2017,"Peak_intensity",4.3489339198436,6.08793680065049,3.52683635790576,8.8736663629201,0.954
+"Second Lake",2017,"Peak_intensity",4.3489339198436,6.08793680065049,3.52683635790576,8.87366636292011,0.954
 "Second Lake",2017,"Cumulative_intensity",120.029570433052,107.075371913816,0,268.597265293323,0.954
 "Second Lake",2018,"Heat_waves",0,0.206,0,2,0.177
 "Second Lake",2018,"Heat_wave_days",0,2.391,0,22,0.177
@@ -2169,7 +2481,7 @@
 "Second Lake",2022,"Cumulative_intensity",144.196926099543,130.726910928777,0,320.848705114746,0.932
 "Second Lake",2023,"Heat_waves",1,1.212,1,2,0.984
 "Second Lake",2023,"Heat_wave_days",45,36.177,5,61.025,0.984
-"Second Lake",2023,"Peak_intensity",5.13786471163245,7.12545145368485,3.65715822025036,10.0745965382427,0.984
+"Second Lake",2023,"Peak_intensity",5.13786471163245,7.12545145368485,3.65715822025036,10.0745965382428,0.984
 "Second Lake",2023,"Cumulative_intensity",160.328049533817,174.377302535681,17.9369580112657,345.929002437158,0.984
 "Second Lake",2024,"Heat_waves",2,1.621,0,3,0.948
 "Second Lake",2024,"Heat_wave_days",53,29.453,0,65,0.948

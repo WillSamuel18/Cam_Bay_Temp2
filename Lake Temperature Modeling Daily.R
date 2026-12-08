@@ -183,7 +183,8 @@ air <- climate.daily %>%
 
 climate.daily <- merge(climate.daily, air, by = "Date", all.x = TRUE)
 
-write.csv(climate.daily, "Newdata/climate.daily with moving averages.csv")
+#write.csv(climate.daily, "Newdata/climate.daily with moving averages.csv")
+fwrite(climate.daily, "Newdata/climate.daily with moving averages.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 # Air temperature index of the 4 C season (Dec 2026, Supplement S3) -------
@@ -272,12 +273,14 @@ for (side in c("Start_DOY", "End_DOY")) {
 season_check <- bind_rows(season_check) %>% arrange(Target)
 rownames(season_check) <- NULL
 season_check %>% mutate(across(where(is.numeric), ~ round(.x, 2)))
-write.csv(season_check, "Newdata/Air season index check.csv", row.names = FALSE)
+#write.csv(season_check, "Newdata/Air season index check.csv", row.names = FALSE)
+fwrite(season_check, "Newdata/Air season index check.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 #The index for 1949-2026 and its trends (days per decade)
 air_season <- air_season_dates(4) %>% filter(Year >= 1949 & Year <= 2026) %>% mutate(Length = Air_end - Air_start)
-write.csv(air_season, "Newdata/Air 4 C season index.csv", row.names = FALSE)
+#write.csv(air_season, "Newdata/Air 4 C season index.csv", row.names = FALSE)
+fwrite(air_season, "Newdata/Air 4 C season index.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 air_season_trends <- air_season %>%
   pivot_longer(c(Air_start, Air_end, Length), names_to = "Index", values_to = "Days") %>%
   group_by(Index) %>%
@@ -297,7 +300,8 @@ air_season_trends <- bind_rows(air_season_trends,
              Per_decade = 10 * coef(lm(B_end ~ Year, data = air_mean))[[2]], p = summary(lm(B_end ~ Year, data = air_mean))$coefficients[2, 4],
              Days_per_C = coef(B_fit)[[2]]))
 air_season_trends
-write.csv(air_season_trends, "Newdata/Air season index trends.csv", row.names = FALSE)
+#write.csv(air_season_trends, "Newdata/Air season index trends.csv", row.names = FALSE)
+fwrite(air_season_trends, "Newdata/Air season index trends.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 #temp.dat <- merge(lake.dat, climate.daily, by = c("Date"), all.x = TRUE)
@@ -335,7 +339,8 @@ temp.dat <- temp.dat %>%
 View(temp.dat)
 
 #write.csv(temp.dat, "Newdata/Daily HOBO, climate, and discharge data.csv")
-write.csv(temp.dat, "Newdata/Daily HOBO LAKE and climate data.csv")
+#write.csv(temp.dat, "Newdata/Daily HOBO LAKE and climate data.csv")
+fwrite(temp.dat, "Newdata/Daily HOBO LAKE and climate data.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 
@@ -879,7 +884,8 @@ lake_selection %>% dplyr::select(Response, Step, Window, DOY_form, Lake_term, De
 #Lowest leave-one-year-out error for each response
 lake_selection %>% group_by(Response) %>% slice_min(RMSE_LOYO, n = 2) %>% dplyr::select(Response, Window, DOY_form, Lake_term, RMSE_LOYO)
 
-write.csv(lake_selection, "Newdata/Lake model selection.csv", row.names = FALSE)
+#write.csv(lake_selection, "Newdata/Lake model selection.csv", row.names = FALSE)
+fwrite(lake_selection, "Newdata/Lake model selection.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 #Fixed vs random lake effect: do they predict the study lakes differently? (Supplement S1)
@@ -1014,7 +1020,8 @@ preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit)
 hist(preds.full$temp.fit, breaks = 50)
 
 # Write the predictions
-write.csv(preds.full, "Newdata/Daily Lake full predictions M6.flexFINAL.csv")
+#write.csv(preds.full, "Newdata/Daily Lake full predictions M6.flexFINAL.csv")
+fwrite(preds.full, "Newdata/Daily Lake full predictions M6.flexFINAL.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 str(preds.full)
 
@@ -1246,7 +1253,8 @@ preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit)
 
 hist(preds.full$temp.fit, breaks = 50)
 
-write.csv(preds.full, "Newdata/Daily MAX Lake full predictions M6.flexFINAL.csv")
+#write.csv(preds.full, "Newdata/Daily MAX Lake full predictions M6.flexFINAL.csv")
+fwrite(preds.full, "Newdata/Daily MAX Lake full predictions M6.flexFINAL.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 str(preds.full)
 
@@ -1446,7 +1454,8 @@ preds.full <- preds.full %>% mutate(temp.fit = ifelse(temp.fit < 0, 0, temp.fit)
 
 hist(preds.full$temp.fit, breaks = 50)
 
-write.csv(preds.full, "Newdata/Daily MIN Lake full predictions M6.flexFINAL.csv")
+#write.csv(preds.full, "Newdata/Daily MIN Lake full predictions M6.flexFINAL.csv")
+fwrite(preds.full, "Newdata/Daily MIN Lake full predictions M6.flexFINAL.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 str(preds.full)
 
@@ -1798,7 +1807,8 @@ summary_table <- summary_table %>%
 
 
 
-write.csv(summary_table, "Newdata/Summary Table LAKE.csv")
+#write.csv(summary_table, "Newdata/Summary Table LAKE.csv")
+fwrite(summary_table, "Newdata/Summary Table LAKE.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 

@@ -210,10 +210,12 @@ params <- bind_rows(params,
   tibble(model = "stream", item = "study_site", term = "FreshwaterCreek"),
   tibble(model = "lake", item = "study_site", term = sort(unique(lake.dat$Lake))))
 
-write.csv(params, output_file, row.names = FALSE, na = "")
+#write.csv(params, output_file, row.names = FALSE, na = "")
+fwrite(params, output_file, row.names = FALSE, na = "", dateTimeAs = "write.csv")
 
 #Training data and held-out predictions (for the manuscript figures): loyo_fit = year left out, lolo_fit = lake left out
-write.csv(bind_rows(heldout), "Newdata/Held-out predictions.csv", row.names = FALSE, na = "")
+#write.csv(bind_rows(heldout), "Newdata/Held-out predictions.csv", row.names = FALSE, na = "")
+fwrite(bind_rows(heldout), "Newdata/Held-out predictions.csv", row.names = FALSE, na = "", dateTimeAs = "write.csv")
 
 #Held-out error of each model (C). Should match the stream and lake scripts
 bind_rows(checks)
@@ -235,7 +237,8 @@ dir.create("Hindcast exports", showWarnings = FALSE)
 climate.daily %>%
   transmute(Date, Mean_air = MEAN_TEMPERATURE, Max_air = MAX_TEMPERATURE, Min_air = MIN_TEMPERATURE) %>%
   filter(!(is.na(Mean_air) & is.na(Max_air) & is.na(Min_air))) %>%
-  write.csv(air_file, row.names = FALSE, na = "")
+  #write.csv(air_file, row.names = FALSE, na = "")
+  fwrite(air_file, row.names = FALSE, na = "", dateTimeAs = "write.csv")
 
 # runs <- data.frame(water_body = c("stream", rep("lake", 6)),
 #                    lake_name  = c("NewLake", "FirstLake", "Greiner", "Inuhuktok", "Nakyulik", "SecondLake", "NewLake"),
@@ -326,4 +329,5 @@ example_air <- example_air %>% filter(Date != as.Date("2008-08-01"))
 c(Made_up_summer = mean(example_air$Mean_air[format(example_air$Date, "%m-%d") >= "06-20" & format(example_air$Date, "%m-%d") <= "09-30"], na.rm = TRUE),
   Real_summer_1991_2020 = mean(real$MEAN_TEMPERATURE[format(real$Date, "%m-%d") >= "06-20" & format(real$Date, "%m-%d") <= "09-30"], na.rm = TRUE))
 
-write.csv(example_air, example_file, row.names = FALSE, na = "")
+#write.csv(example_air, example_file, row.names = FALSE, na = "")
+fwrite(example_air, example_file, row.names = FALSE, na = "", dateTimeAs = "write.csv")

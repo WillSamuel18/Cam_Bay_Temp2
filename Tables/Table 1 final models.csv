@@ -1,6 +1,6 @@
-"Model","Term","Estimate","SE"
+Model,Term,Estimate,SE
 "stream_mean","(Intercept)",-85.7143980628433,6.9073674569262
-"stream_mean","air",0.316657923871509,0.0269848068069979
+"stream_mean","air",0.31665792387151,0.0269848068069979
 "stream_mean","avg",-1.26856669362501,0.222193708644234
 "stream_mean","DOY",0.820698848063697,0.0641255740623836
 "stream_mean","I(DOY^2)",-0.00189240994122992,0.00014649730207195
@@ -42,7 +42,7 @@
 "lake_mean","Offset: Greiner",0.165170246544585,0.0904041529806615
 "lake_mean","Offset: Inuhuktok",-0.533199906737818,0.0692842687824081
 "lake_mean","Offset: Nakyulik",-0.524661675145588,0.0699848712753051
-"lake_mean","Offset: SecondLake",0.597071294735059,0.0870912436035301
+"lake_mean","Offset: SecondLake",0.59707129473506,0.0870912436035301
 "lake_mean","n (days)",1328,NA
 "lake_mean","R2 (Efron, or marginal)",0.802074207074173,NA
 "lake_mean","R2 conditional",0.828885291403028,NA
@@ -74,7 +74,7 @@
 "lake_min","Offset: Greiner",0.0166102019498131,0.0869208519440812
 "lake_min","Offset: Inuhuktok",-0.441174957992184,0.0667077209656515
 "lake_min","Offset: Nakyulik",-0.433281879376044,0.0673795461798073
-"lake_min","Offset: SecondLake",0.554526474034366,0.0837559366104356
+"lake_min","Offset: SecondLake",0.554526474034366,0.0837559366104357
 "lake_min","n (days)",1328,NA
 "lake_min","R2 (Efron, or marginal)",0.814899732719489,NA
 "lake_min","R2 conditional",0.835969275379234,NA

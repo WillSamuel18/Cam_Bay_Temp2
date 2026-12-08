@@ -172,7 +172,8 @@ temp.dat <- rbind(HOBO_17, HOBO_18, HOBO_19, HOBO_21, HOBO_22, HOBO_23, HOBO_24,
 str(temp.dat)
 
 
-write.csv(temp.dat, "Newdata/HOBO Temp with times.csv")
+#write.csv(temp.dat, "Newdata/HOBO Temp with times.csv")
+data.table::fwrite(temp.dat, "Newdata/HOBO Temp with times.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
   
 temp.dat <- temp.dat %>%
@@ -230,7 +231,8 @@ temp.dat <- temp.dat %>%
 
 
 str(temp.dat)
-write.csv(temp.dat, "Newdata/HOBO Temp by day.csv")
+#write.csv(temp.dat, "Newdata/HOBO Temp by day.csv")
+data.table::fwrite(temp.dat, "Newdata/HOBO Temp by day.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 ggplot(temp.dat, aes(Date, Temp))+
@@ -244,7 +246,8 @@ Date <- data.frame(Date = seq(as.Date("2017-07-31"), as.Date("2025-01-30"), by =
 temp.dat <- merge(Date, temp.dat, by = "Date", all = TRUE)
 
 
-write.csv(temp.dat, "Newdata/HOBO Temp full time period.csv")
+#write.csv(temp.dat, "Newdata/HOBO Temp full time period.csv")
+data.table::fwrite(temp.dat, "Newdata/HOBO Temp full time period.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 
@@ -355,7 +358,8 @@ climate.daily <- climate %>%
 
 #climate.daily <- merge(Date, climate.daily, by = "Date", all = TRUE)
 
-write.csv(climate.daily, "Newdata/climate.daily.csv")
+#write.csv(climate.daily, "Newdata/climate.daily.csv")
+data.table::fwrite(climate.daily, "Newdata/climate.daily.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 
@@ -514,7 +518,8 @@ climate_hourly <- climate_hourly %>%
 
 
 
-write.csv(climate_hourly, "Newdata/climate hourly.csv")
+#write.csv(climate_hourly, "Newdata/climate hourly.csv")
+data.table::fwrite(climate_hourly, "Newdata/climate hourly.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 
@@ -587,7 +592,8 @@ discharge_daily <- discharge %>%
   summarize(discharge = mean(discharge)) #average daily discharge (m3/s)
 
 
-write.csv(discharge, "Newdata/Daily Discharge.csv")
+#write.csv(discharge, "Newdata/Daily Discharge.csv")
+data.table::fwrite(discharge, "Newdata/Daily Discharge.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 
@@ -1262,7 +1268,8 @@ lake.dat <- lake.dat %>%
 str(lake.dat)
 summary(lake.dat) #should be no NAs, Matt already trimmed the deployment and recovery readings
 
-write.csv(lake.dat, "Newdata/HOBO LAKE Temp with times.csv")
+#write.csv(lake.dat, "Newdata/HOBO LAKE Temp with times.csv")
+data.table::fwrite(lake.dat, "Newdata/HOBO LAKE Temp with times.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 # Compute daily min, max, and mean temperature for each lake
@@ -1286,7 +1293,8 @@ nrow(lake.dat)
 str(lake.dat)
 table(lake.dat$Lake, year(lake.dat$Date)) #days of data per lake per year
 
-write.csv(lake.dat, "Newdata/HOBO LAKE Temp by day.csv")
+#write.csv(lake.dat, "Newdata/HOBO LAKE Temp by day.csv")
+data.table::fwrite(lake.dat, "Newdata/HOBO LAKE Temp by day.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 ggplot(lake.dat, aes(Date, Temp, group = Lake, color = Lake))+
@@ -1299,7 +1307,8 @@ Date <- data.frame(Date = seq(as.Date("2018-01-01"), as.Date("2026-01-30"), by =
 
 lake.dat <- merge(Date, lake.dat, by = "Date", all = TRUE)
 
-write.csv(lake.dat, "Newdata/HOBO LAKE Temp full time period.csv")
+#write.csv(lake.dat, "Newdata/HOBO LAKE Temp full time period.csv")
+data.table::fwrite(lake.dat, "Newdata/HOBO LAKE Temp full time period.csv", row.names = TRUE, na = "NA", dateTimeAs = "write.csv")
 
 
 
@@ -1346,7 +1355,8 @@ logger_depths <- bind_rows(logger_depths) %>% dplyr::select(Lake, Date, Top_shar
 
 logger_depths %>% group_by(Lake) %>% summarise(Mean_top_share = mean(Top_share), Max_top_share = max(Top_share))
 
-write.csv(logger_depths, "Newdata/Lake logger depths by day.csv", row.names = FALSE)
+#write.csv(logger_depths, "Newdata/Lake logger depths by day.csv", row.names = FALSE)
+data.table::fwrite(logger_depths, "Newdata/Lake logger depths by day.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 #2. Ice-off and ice-on from the daily temperature range of one bottom logger per lake (the longest-running ones)
@@ -1384,4 +1394,5 @@ for (lk in names(hourly_files)) {
 ice_dates <- bind_rows(ice_dates) %>% filter(!is.na(Ice_off) | !is.na(Ice_on))
 ice_dates
 
-write.csv(ice_dates, "Newdata/Lake ice dates from loggers.csv", row.names = FALSE)
+#write.csv(ice_dates, "Newdata/Lake ice dates from loggers.csv", row.names = FALSE)
+data.table::fwrite(ice_dates, "Newdata/Lake ice dates from loggers.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")

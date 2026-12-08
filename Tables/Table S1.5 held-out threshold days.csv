@@ -1,4 +1,4 @@
-"Water_body","Threshold","Observed","Point_estimate","Error_adjusted"
+Water_body,Threshold,Observed,Point_estimate,Error_adjusted
 "Freshwater Creek","Daily max > 16 C",20,3,19.61
 "Freshwater Creek","Daily mean 8-12 C",130,152,141.3575
 "Freshwater Creek","Daily min < 8 C",239,225,222.4875

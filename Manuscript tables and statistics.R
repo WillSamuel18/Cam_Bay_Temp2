@@ -99,7 +99,8 @@ for (mod in names(final_models)) {
 }
 table1 <- bind_rows(table1)
 table1 %>% as_tibble() %>% mutate(across(where(is.numeric), ~ signif(.x, 4))) %>% print(n = 100)
-write.csv(table1, "Tables/Table 1 final models.csv", row.names = FALSE)
+#write.csv(table1, "Tables/Table 1 final models.csv", row.names = FALSE)
+fwrite(table1, "Tables/Table 1 final models.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 #Check: the coefficients match the parameter file the hindcast tool uses (should print ~0)
 max(abs(table1$Estimate[table1$Term %in% c("(Intercept)", "air", "avg", "DOY", "I(DOY^2)", "avg:DOY")] -
@@ -109,6 +110,36 @@ max(abs(table1$Estimate[table1$Term %in% c("(Intercept)", "air", "avg", "DOY", "
 #slope for the 7-day average = avg + avg:DOY x DOY, from Jun 20 (DOY 171) to Sep 15 (DOY 258)
 b <- coef(final_models$stream_mean)
 c(Jun_20 = b[["avg"]] + b[["avg:DOY"]] * 171, Sep_15 = b[["avg"]] + b[["avg:DOY"]] * 258, Same_day_air = b[["air"]])
+
+
+# Relative importance of the predictors (LMG, Supplement S1, Table S1.8) ---------
+#Share of the explained variance (R2) that goes to each predictor in the final models, averaged over every order the
+#predictors could be added in (LMG method, Lindeman et al. 1980; relaimpo package, Gromping 2006).
+#Stream: the final model refit with lm (same fit as the glm). The interaction only enters after both of its terms.
+#Lakes: lm with lake as a fixed factor held in every submodel (always = "Lake"), so the lake offsets are set aside and
+#the rest of the R2 is split among air temperature and season. DOY and DOY^2 are split separately, but together they
+#describe one seasonal curve, so the text also gives air terms vs season terms.
+library(relaimpo) #for R2 decomposition
+lmg_table <- list()
+for (mod in c("stream_mean", "stream_max", "stream_min", "lake_mean", "lake_max", "lake_min")) {
+  d <- filter(held_out, model == mod) %>% mutate(Lake = factor(Lake))
+  ri <- if (grepl("^stream", mod)) {
+    calc.relimp(lm(water ~ air + avg + DOY + I(DOY^2) + avg:DOY, data = d), type = "lmg", rela = TRUE)
+  } else {
+    calc.relimp(lm(water ~ Lake + air + avg + DOY + I(DOY^2), data = d), type = "lmg", rela = TRUE, always = "Lake")
+  }
+  lmg_table[[mod]] <- data.frame(Model = mod, Term = c(names(ri@lmg), "R2 of the model (%)", "R2 from the lake offsets (%)"),
+                                 Percent = c(100 * unname(ri@lmg), 100 * ri@R2, 100 * (ri@R2 - ri@R2.decomp)))
+}
+lmg_table <- bind_rows(lmg_table)
+lmg_table %>% mutate(Percent = round(Percent, 1)) %>% pivot_wider(names_from = Model, values_from = Percent)
+#write.csv(lmg_table, "Tables/Table S1.8 relative importance of predictors.csv", row.names = FALSE)
+fwrite(lmg_table, "Tables/Table S1.8 relative importance of predictors.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+
+#Air temperature terms (same-day + moving average) vs season terms (DOY + DOY^2), % of the decomposed R2
+lmg_table %>% group_by(Model) %>%
+  summarise(Air_terms = sum(Percent[Term %in% c("air", "avg")]), Season_terms = sum(Percent[Term %in% c("DOY", "I(DOY^2)")]),
+            Interaction = sum(Percent[Term == "avg:DOY"]))
 
 
 # Held-out checks: prediction intervals and threshold days (Supplement S1) --------
@@ -154,7 +185,8 @@ for (wb in c("stream", "lake")) {
 }
 table_s1.5 <- bind_rows(table_s1.5)
 table_s1.5
-write.csv(table_s1.5, "Tables/Table S1.5 held-out threshold days.csv", row.names = FALSE)
+#write.csv(table_s1.5, "Tables/Table S1.5 held-out threshold days.csv", row.names = FALSE)
+fwrite(table_s1.5, "Tables/Table S1.5 held-out threshold days.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 #The stream errors are right-skewed on warm days: on days predicted above 13 C, most days come in a bit cooler
 #than predicted (median error below 0) but the few warmer days are much warmer
@@ -222,7 +254,8 @@ warm_alternatives <- data.frame(Approach = c("Observed", "Point predictions", "E
 warm_alternatives
 c(Observed_14_16 = sum(stream_max$water > 14 & stream_max$water <= 16), Log_model_14_16 = log_days_14_16,
   Error_adjusted_14_16 = sum((1 - ecdf(get_value(params[params$model == "stream_max", ], "std_error", "study"))((14 - d$fit) / d$typical_error)) - d$p_max_above_16))
-write.csv(warm_alternatives, "Tables/Warm extreme alternatives.csv", row.names = FALSE)
+#write.csv(warm_alternatives, "Tables/Warm extreme alternatives.csv", row.names = FALSE)
+fwrite(warm_alternatives, "Tables/Warm extreme alternatives.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 # Uncertainty of yearly values (Supplement S1.4, Table S1.7) ------------------
@@ -266,7 +299,8 @@ table_s1.7 <- bind_rows(
              Pct_mean_8_12 = rms(yearly_errors("lake_mean", "lolo_fit", "new")$Mean_8_12),
              Pct_min_below_8 = rms(yearly_errors("lake_min", "lolo_fit", "new")$Min_below_8)))
 table_s1.7
-write.csv(table_s1.7, "Tables/Table S1.7 held-out error of yearly values.csv", row.names = FALSE)
+#write.csv(table_s1.7, "Tables/Table S1.7 held-out error of yearly values.csv", row.names = FALSE)
+fwrite(table_s1.7, "Tables/Table S1.7 held-out error of yearly values.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 #Width of the yearly maximum band in Figs 3 and 4: 95% prediction interval of the hottest predicted day (median over years)
 for (site in c("Freshwater Creek", "Average lake (new lakes)")) {
@@ -292,7 +326,8 @@ for (site in sites) {
 }
 table2 <- bind_rows(table2)
 table2 %>% mutate(across(where(is.numeric), ~ round(.x, 2)))
-write.csv(table2, "Tables/Table 2 hindcast summary.csv", row.names = FALSE)
+#write.csv(table2, "Tables/Table 2 hindcast summary.csv", row.names = FALSE)
+fwrite(table2, "Tables/Table 2 hindcast summary.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 # Trends 1949-2026 (Results) ---------------------------------------------------
@@ -322,7 +357,8 @@ trends[["air"]] <- trend_row("Cambridge Bay air", "Summer_air", air)
 
 trends <- bind_rows(trends)
 trends %>% as_tibble() %>% mutate(across(where(is.numeric), ~ signif(.x, 3))) %>% print(n = 50)
-write.csv(trends, "Tables/Trends 1949-2026.csv", row.names = FALSE)
+#write.csv(trends, "Tables/Trends 1949-2026.csv", row.names = FALSE)
+fwrite(trends, "Tables/Trends 1949-2026.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 #Warmest summers: the 2026 seasonal mean and how many days of air temperature it has
 for (site in c("Freshwater Creek", "Average lake (new lakes)")) print(read_yearly(site) %>% slice_max(Mean_of_daily_means, n = 3) %>%
@@ -348,7 +384,8 @@ for (site in sites) {
 }
 table_s1.6 <- bind_rows(table_s1.6) %>% dplyr::select(Site, Metric, Mean, Mean_1950s, Mean_2020s, Per_decade, p)
 table_s1.6 %>% as_tibble() %>% mutate(across(where(is.numeric), ~ round(.x, 3))) %>% print(n = 50)
-write.csv(table_s1.6, "Tables/Table S1.6 point estimate vs error adjusted.csv", row.names = FALSE)
+#write.csv(table_s1.6, "Tables/Table S1.6 point estimate vs error adjusted.csv", row.names = FALSE)
+fwrite(table_s1.6, "Tables/Table S1.6 point estimate vs error adjusted.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 #(No lake day has a point prediction above 16 C, so those trends can't be fit: lm returns NA)
 
 
@@ -395,19 +432,22 @@ stream_d <- read_daily("Freshwater Creek")
 #The whole season goes in as a "window" too, so the windows can be compared side by side with the season
 windows_and_season <- bind_rows(tibble(Window = "Whole season", Fish = "all days", First_DOY = 1, Last_DOY = 366), migration_windows)
 migration <- list()
+window_years <- list() #yearly values for each window, kept for the trend check at the end of the script
 for (i in 1:nrow(windows_and_season)) {
   w <- stream_d %>% filter(DOY >= windows_and_season$First_DOY[i], DOY <= windows_and_season$Last_DOY[i]) %>%
     group_by(Year) %>%
     summarise(Mean = mean(pred_mean, na.rm = TRUE), Max = mean(pred_max, na.rm = TRUE),
               Pct_max_above_16 = 100 * mean(p_max_above_16, na.rm = TRUE), Days_max_above_16 = sum(p_max_above_16, na.rm = TRUE),
               Pct_mean_8_12 = 100 * mean(p_mean_8_12, na.rm = TRUE), .groups = "drop")
+  window_years[[paste(windows_and_season$Window[i], windows_and_season$Fish[i])]] <- w
   for (metric in c("Mean", "Max", "Pct_max_above_16", "Days_max_above_16", "Pct_mean_8_12"))
     migration[[paste(i, metric)]] <- data.frame(Window = windows_and_season$Window[i], Fish = windows_and_season$Fish[i],
                                                 trend_row("Freshwater Creek", metric, w))
 }
 migration <- bind_rows(migration)
 migration %>% mutate(across(where(is.numeric), ~ signif(.x, 3)))
-write.csv(migration, "Tables/Migration window temperatures.csv", row.names = FALSE)
+#write.csv(migration, "Tables/Migration window temperatures.csv", row.names = FALSE)
+fwrite(migration, "Tables/Migration window temperatures.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 # Thermal metrics for Arctic char (Supplement S3, Matt's metrics) -------------
@@ -512,7 +552,8 @@ for (site in names(metric_sites)) {
 }
 metrics <- bind_rows(metrics)
 rownames(metrics) <- NULL
-write.csv(metrics, "Tables/Thermal metrics by year.csv", row.names = FALSE)
+#write.csv(metrics, "Tables/Thermal metrics by year.csv", row.names = FALSE)
+fwrite(metrics, "Tables/Thermal metrics by year.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 #Summary and trends of the error-adjusted metrics, 1949-2026
 metric_trends <- metrics %>% group_by(Site, Metric) %>%
@@ -524,7 +565,8 @@ metric_trends <- metrics %>% group_by(Site, Metric) %>%
   }) %>% ungroup()
 metric_trends %>% filter(Site %in% c("Freshwater Creek", "Average lake (new lakes)")) %>%
   mutate(across(where(is.numeric), ~ signif(.x, 3))) %>% print(n = 40)
-write.csv(metric_trends, "Tables/Thermal metrics trends.csv", row.names = FALSE)
+#write.csv(metric_trends, "Tables/Thermal metrics trends.csv", row.names = FALSE)
+fwrite(metric_trends, "Tables/Thermal metrics trends.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 #Check the error adjustment on held-out data: for each held-out summer with at least 60 logger days, simulate the metrics from
@@ -572,8 +614,10 @@ metric_check_summary <- metric_check %>% group_by(Water_body, Check, Errors, Met
             Point_miss = mean(Observed - Point), Error_adjusted_miss = mean(Observed - Error_adjusted),
             Point_abs_miss = mean(abs(Observed - Point)), Error_adjusted_abs_miss = mean(abs(Observed - Error_adjusted)), .groups = "drop")
 metric_check_summary %>% mutate(across(where(is.numeric), ~ round(.x, 2))) %>% print(n = 70)
-write.csv(metric_check, "Tables/Thermal metrics held-out check.csv", row.names = FALSE)
-write.csv(metric_check_summary, "Tables/Thermal metrics held-out check summary.csv", row.names = FALSE)
+#write.csv(metric_check, "Tables/Thermal metrics held-out check.csv", row.names = FALSE)
+fwrite(metric_check, "Tables/Thermal metrics held-out check.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+#write.csv(metric_check_summary, "Tables/Thermal metrics held-out check summary.csv", row.names = FALSE)
+fwrite(metric_check_summary, "Tables/Thermal metrics held-out check summary.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 # Heat waves (Hobday et al. 2016), Supplement S3 --------------------------------
@@ -662,7 +706,8 @@ for (site in names(metric_sites)) {
 }
 heatwaves <- bind_rows(heatwaves)
 rownames(heatwaves) <- NULL
-write.csv(heatwaves, "Tables/Heat waves by year.csv", row.names = FALSE)
+#write.csv(heatwaves, "Tables/Heat waves by year.csv", row.names = FALSE)
+fwrite(heatwaves, "Tables/Heat waves by year.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 #Summary and trends, 1949-2026: average per summer in the baseline and in the last 10 years, and change per decade
 #(peak intensity only averages the summers that had a heat wave)
@@ -677,7 +722,8 @@ heatwave_trends <- heatwaves %>% filter(!is.na(Error_adjusted)) %>% group_by(Sit
   }) %>% ungroup()
 heatwave_trends %>% filter(Site %in% c("Freshwater Creek", "Average lake (new lakes)")) %>%
   mutate(across(where(is.numeric), ~ signif(.x, 3))) %>% print(n = 20)
-write.csv(heatwave_trends, "Tables/Heat wave trends.csv", row.names = FALSE)
+#write.csv(heatwave_trends, "Tables/Heat wave trends.csv", row.names = FALSE)
+fwrite(heatwave_trends, "Tables/Heat wave trends.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 
 # Trend check: are neighboring years related? (Results, Supplements S1 and S3) ---
@@ -715,15 +761,21 @@ for (set in list(list("S3 thermal metrics", read.csv("Tables/Thermal metrics by 
   d <- set[[2]]
   for (site in unique(d$Site)) for (metric in unique(d$Metric)) {
     s <- filter(d, Site == site, Metric == metric, !is.na(Error_adjusted))
+    if (nrow(s) == 0) next #the migration-window heat wave counts are for the creek only
     trend_check[[paste(set[[1]], site, metric)]] <- data.frame(Set = set[[1]], Site = site, Metric = metric, trend_ar1(s$Error_adjusted, s$Year))
   }
 }
+#Fig 5 paragraph: Freshwater Creek migration windows (window_years from the "Seasonal exposure and migration windows" section)
+for (window in names(window_years)) for (metric in c("Mean", "Max", "Pct_max_above_16", "Days_max_above_16", "Pct_mean_8_12"))
+  trend_check[[paste(window, metric)]] <- data.frame(Set = "Main text (Fig 5 windows)", Site = paste("Freshwater Creek,", window), Metric = metric,
+                                                    trend_ar1(window_years[[window]][[metric]], window_years[[window]]$Year))
 air_season <- read.csv("Newdata/Air 4 C season index.csv") #from "Lake Temperature Modeling Daily.R"
 for (metric in c("Air_start", "Air_end", "Length"))
   trend_check[[metric]] <- data.frame(Set = "S3 air season index", Site = "Cambridge Bay air", Metric = metric, trend_ar1(air_season[[metric]], air_season$Year))
 trend_check <- bind_rows(trend_check)
 rownames(trend_check) <- NULL
-write.csv(trend_check, "Tables/Trend autocorrelation check.csv", row.names = FALSE)
+#write.csv(trend_check, "Tables/Trend autocorrelation check.csv", row.names = FALSE)
+fwrite(trend_check, "Tables/Trend autocorrelation check.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 #Summary: how related neighboring years are, and how many trends stay below p = 0.05 once that's allowed for
 trend_check %>% group_by(Set) %>%
