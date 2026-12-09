@@ -395,8 +395,11 @@ box_panel <- function(d, title) {
 #figS_box <- box_panel(stream_d, "a  Freshwater Creek (orange = daily mean, red = daily maximum)") /
 figS_box <- box_panel(stream_d, "a  Freshwater Creek (blue = daily minimum, orange = daily mean, red = daily maximum)") /
   (box_panel(lake_d, "b  Lakes (average lake)") + labs(x = "Year"))
+#ggsave(plot = figS_box, "Figures/Manuscript/Fig S3 yearly boxplots.jpeg",
+#       width = 30, height = 16, units = "cm", dpi = 300, bg = "white")
+#Drawn at its printed size: a full landscape page in S3 (9 in wide inside 1 in margins, room left for the caption)
 ggsave(plot = figS_box, "Figures/Manuscript/Fig S3 yearly boxplots.jpeg",
-       width = 30, height = 16, units = "cm", dpi = 300, bg = "white")
+       width = 22.86, height = 13.4, units = "cm", dpi = 300, bg = "white")
 
 
 # Supplement S3: melting days (air temperature context) --------------------------
@@ -409,6 +412,10 @@ mdd <- fread("Newdata/climate.daily.csv") %>%
   summarize(days_with_data = sum(!is.na(MEAN_TEMPERATURE)),
             MDD_percent = 100 * sum(MEAN_TEMPERATURE > 0, na.rm = TRUE) / days_with_data) %>%
   filter(Year >= first_year, days_with_data >= 350) #350+ days also drops the current, unfinished year
+#Trend in the share of days above 0 C (Supplement S3 text): percentage points per decade, with the t-test of the slope
+mdd_fit <- lm(MDD_percent ~ Year, data = mdd)
+print(c(per_decade = 10 * coef(mdd_fit)[[2]], t = summary(mdd_fit)$coefficients[2, 3], df = mdd_fit$df.residual,
+        p = summary(mdd_fit)$coefficients[2, 4], years = nrow(mdd)))
 figS_mdd <- ggplot(mdd, aes(x = Year, y = MDD_percent)) +
   geom_col(fill = "lightblue", col = "grey4", linewidth = 0.2) +
   geom_smooth(method = "lm", col = "black", linewidth = 1) +
