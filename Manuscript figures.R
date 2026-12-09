@@ -2,7 +2,7 @@
 #
 #Draws the main-text and supplement figures from the final models and the hindcast tool output.
 #Inputs: "Newdata/Held-out predictions.csv" (training data + held-out predictions, written by
-#"Hindcast tool - build parameters and hindcast files.R") and "Hindcast exports/" (written by the same script).
+#"Hindcast tool - build parameters and hindcast files.R") and "Newdata/Hindcast exports/" (written by the same script).
 #Supplement S3 figures also use "Tables/" (from "Manuscript tables and statistics.R") and
 #"Newdata/Air 4 C season index.csv" (from "Lake Temperature Modeling Daily.R").
 #Run order: cleaning -> stream -> lake -> "Hindcast tool - build parameters and hindcast files.R"
@@ -75,9 +75,13 @@ ggsave(plot = fig2, "Figures/Manuscript/Fig 2 predictors and model relationships
 
 # Hindcast data ---------------------------------------------------------------
 
-read_daily <- function(label) fread(paste0("Hindcast exports/", label, " - daily hindcast.csv")) %>%
+#read_daily <- function(label) fread(paste0("Hindcast exports/", label, " - daily hindcast.csv")) %>%
+  #mutate(Site = label, Date = as.Date(Date)) %>% filter(Year >= first_year)
+read_daily <- function(label) fread(paste0("Newdata/Hindcast exports/", label, " - daily hindcast.csv")) %>%
   mutate(Site = label, Date = as.Date(Date)) %>% filter(Year >= first_year)
-read_yearly <- function(label) fread(paste0("Hindcast exports/", label, " - yearly summary.csv")) %>%
+#read_yearly <- function(label) fread(paste0("Hindcast exports/", label, " - yearly summary.csv")) %>%
+  #mutate(Site = label) %>% filter(Year >= first_year)
+read_yearly <- function(label) fread(paste0("Newdata/Hindcast exports/", label, " - yearly summary.csv")) %>%
   mutate(Site = label) %>% filter(Year >= first_year)
 
 #Uncertainty of each year's error-adjusted percentage (panels e/f).
@@ -126,7 +130,8 @@ add_se <- function(y, d, rmse) {
 }
 
 #Uncertainty of the yearly mean and yearly maximum (panel a).
-#Yearly maximum: the 95% prediction interval of the day with the highest predicted maximum.
+#Yearly maximum: the error-adjusted MWMT (add_mwmt below). It used to be the point prediction of the hottest day,
+#with the 95% prediction interval of that day, but point predictions run low on the hottest days.
 #Yearly mean: the old band (+/- 1.96 SE, SE = sqrt(sum(SD^2)) / days, each day's SD = PI width / 3.92) assumed independent days.
 #Errors on consecutive days are strongly related (day-to-day correlation ~0.9), so that band was ~6x too narrow (+/- ~0.3 C)
 #compared with how far off held-out yearly means actually were (~1 C). The band now uses the held-out error directly:
@@ -155,6 +160,14 @@ study_lakes <- c("First Lake", "Greiner Lake", "Inuhuktok Lake", "Nakyulik Lake"
 stream_d <- read_daily("Freshwater Creek");  stream_y <- add_se(read_yearly("Freshwater Creek"), stream_d, pct_rmse$stream)
 lake_d   <- read_daily("Average lake (new lakes)"); lake_y <- add_se(read_yearly("Average lake (new lakes)"), lake_d, pct_rmse$lake)
 stream_y <- add_year_bands(stream_y, stream_d, stream_mean_rmse); lake_y <- add_year_bands(lake_y, lake_d, lake_mean_rmse)
+#Error-adjusted MWMT (highest 7-day average of the daily maximums) and its 95% band (2.5-97.5% of 1,000 simulated summers),
+#from "Manuscript tables and statistics.R" (Thermal metrics by year.csv, Supplement S3)
+add_mwmt <- function(y, site) {
+  w <- read.csv("Tables/Thermal metrics by year.csv") %>% filter(Site == site, Metric == "MWMT") %>%
+    dplyr::select(Year, MWMT = Error_adjusted, MWMT_lo = Low_95, MWMT_hi = High_95)
+  y %>% left_join(w, by = "Year")
+}
+stream_y <- add_mwmt(stream_y, "Freshwater Creek"); lake_y <- add_mwmt(lake_y, "Average lake (new lakes)")
 lakes_band <- bind_rows(lapply(study_lakes, read_yearly)) %>%
   group_by(Year) %>%
   summarize(across(c(Mean_of_daily_means, Max_of_daily_maxes, Percent_days_max_above_16_error_adjusted,
@@ -166,10 +179,14 @@ lakes_band <- bind_rows(lapply(study_lakes, read_yearly)) %>%
 trend_panel <- function(y, title) {
   #Maximum first, then the mean on top so its (narrow) band stays visible
   ggplot(y, aes(x = Year)) +
-    geom_ribbon(aes(ymin = Max_of_daily_maxes_lo, ymax = Max_of_daily_maxes_hi), fill = "red3", alpha = 0.15) +
-    geom_line(aes(y = Max_of_daily_maxes), col = "red3", linewidth = 0.3) +
-    geom_point(aes(y = Max_of_daily_maxes), col = "red3", shape = 15, size = 0.9) +
-    geom_smooth(aes(y = Max_of_daily_maxes), method = "lm", col = "red3", fill = "red3", alpha = 0.2, linewidth = 0.9) +
+    #geom_ribbon(aes(ymin = Max_of_daily_maxes_lo, ymax = Max_of_daily_maxes_hi), fill = "red3", alpha = 0.15) +
+    #geom_line(aes(y = Max_of_daily_maxes), col = "red3", linewidth = 0.3) +
+    #geom_point(aes(y = Max_of_daily_maxes), col = "red3", shape = 15, size = 0.9) +
+    #geom_smooth(aes(y = Max_of_daily_maxes), method = "lm", col = "red3", fill = "red3", alpha = 0.2, linewidth = 0.9) +
+    geom_ribbon(aes(ymin = MWMT_lo, ymax = MWMT_hi), fill = "red3", alpha = 0.15) +
+    geom_line(aes(y = MWMT), col = "red3", linewidth = 0.3) +
+    geom_point(aes(y = MWMT), col = "red3", shape = 15, size = 0.9) +
+    geom_smooth(aes(y = MWMT), method = "lm", col = "red3", fill = "red3", alpha = 0.2, linewidth = 0.9) +
     geom_ribbon(aes(ymin = Mean_of_daily_means_lo, ymax = Mean_of_daily_means_hi), fill = "grey20", alpha = 0.35) +
     geom_line(aes(y = Mean_of_daily_means), linewidth = 0.3) +
     geom_point(aes(y = Mean_of_daily_means), size = 0.9) +
@@ -222,17 +239,25 @@ thresh_panel <- function(y, col, title, ylab, colour) {
     labs(title = title, x = "Year", y = ylab) + theme_ms
 }
 
-warming_figure <- function(d, y, band) {
-  (trend_panel(y, "a  Summer mean and maximum") | season_panel(d, "b  Seasonal pattern by year")) /
-    (decade_panel(d, "pred_mean", "c  Daily mean by decade", "Daily mean water temperature (\u00B0C)") |
-       decade_panel(d, "pred_max", "d  Daily maximum by decade", "Daily maximum water temperature (\u00B0C)")) /
-    (thresh_panel(y, "Percent_days_max_above_16_error_adjusted", "e  Days above 16 \u00B0C", "Days with maximum > 16 \u00B0C (%)", "red3") |
-       thresh_panel(y, "Percent_days_mean_8_12_error_adjusted", "f  Days at 8\u201312 \u00B0C", "Days with mean 8\u201312 \u00B0C (%)", "#0072B2"))
+warming_figure <- function(d, y, band, wb) { #wb = "stream" or "lake", named in every panel title (Will, 12-08)
+  #(trend_panel(y, "a  Summer mean and maximum") | season_panel(d, "b  Seasonal pattern by year")) /
+  #(trend_panel(y, "a  Summer mean and MWMT") | season_panel(d, "b  Seasonal pattern by year")) /
+  (trend_panel(y, paste0("a  Summer ", wb, " mean and MWMT")) | season_panel(d, paste0("b  ", tools::toTitleCase(wb), " seasonal pattern by year"))) /
+    #(decade_panel(d, "pred_mean", "c  Daily mean by decade", "Daily mean water temperature (\u00B0C)") |
+       #decade_panel(d, "pred_max", "d  Daily maximum by decade", "Daily maximum water temperature (\u00B0C)")) /
+    #(thresh_panel(y, "Percent_days_max_above_16_error_adjusted", "e  Days above 16 \u00B0C", "Days with maximum > 16 \u00B0C (%)", "red3") |
+       #thresh_panel(y, "Percent_days_mean_8_12_error_adjusted", "f  Days at 8\u201312 \u00B0C", "Days with mean 8\u201312 \u00B0C (%)", "#0072B2"))
+    (decade_panel(d, "pred_mean", paste0("c  Daily ", wb, " mean by decade"), "Daily mean water temperature (\u00B0C)") |
+       decade_panel(d, "pred_max", paste0("d  Daily ", wb, " maximum by decade"), "Daily maximum water temperature (\u00B0C)")) /
+    (thresh_panel(y, "Percent_days_max_above_16_error_adjusted", paste0("e  ", tools::toTitleCase(wb), " days above 16 \u00B0C"), "Days with maximum > 16 \u00B0C (%)", "red3") |
+       thresh_panel(y, "Percent_days_mean_8_12_error_adjusted", paste0("f  ", tools::toTitleCase(wb), " days at 8\u201312 \u00B0C"), "Days with mean 8\u201312 \u00B0C (%)", "#0072B2"))
 }
 
-ggsave(plot = warming_figure(stream_d, stream_y, NULL), "Figures/Manuscript/Fig 3 Freshwater Creek warming.jpeg",
+#ggsave(plot = warming_figure(stream_d, stream_y, NULL), "Figures/Manuscript/Fig 3 Freshwater Creek warming.jpeg",
+ggsave(plot = warming_figure(stream_d, stream_y, NULL, "stream"), "Figures/Manuscript/Fig 3 Freshwater Creek warming.jpeg",
        width = 18, height = 22, units = "cm", dpi = 300, bg = "white")
-ggsave(plot = warming_figure(lake_d, lake_y, lakes_band), "Figures/Manuscript/Fig 4 lake warming.jpeg",
+#ggsave(plot = warming_figure(lake_d, lake_y, lakes_band), "Figures/Manuscript/Fig 4 lake warming.jpeg",
+ggsave(plot = warming_figure(lake_d, lake_y, lakes_band, "lake"), "Figures/Manuscript/Fig 4 lake warming.jpeg",
        width = 18, height = 22, units = "cm", dpi = 300, bg = "white")
 
 

@@ -4,4 +4,4 @@ Water_body,Threshold,Observed,Point_estimate,Error_adjusted
 "Freshwater Creek","Daily min < 8 C",239,225,222.4875
 "Lakes","Daily max > 16 C",36,0,18.2665662650602
 "Lakes","Daily mean 8-12 C",538,593,548.057228915663
-"Lakes","Daily min < 8 C",613,621,608.121987951807
+"Lakes","Daily min < 8 C",613,621,608.121234939759

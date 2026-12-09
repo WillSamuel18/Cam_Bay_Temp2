@@ -3,24 +3,24 @@ Model,Term,Percent
 "stream_mean","avg",47.4839505601822
 "stream_mean","DOY",13.701963258247
 "stream_mean","I(DOY^2)",11.8286834568154
-"stream_mean","avg:DOY",2.51723462662548
-"stream_mean","R2 of the model (%)",88.3365214728166
+"stream_mean","avg:DOY",2.51723462662551
+"stream_mean","R2 of the model (%)",88.3365214728167
 "stream_mean","R2 from the lake offsets (%)",0
-"stream_max","air",21.4794811863337
+"stream_max","air",21.4794811863335
 "stream_max","avg",43.6563316478701
 "stream_max","DOY",16.9667820115455
-"stream_max","I(DOY^2)",14.1325945939554
-"stream_max","avg:DOY",3.76481056029538
-"stream_max","R2 of the model (%)",85.7872852579012
+"stream_max","I(DOY^2)",14.1325945939553
+"stream_max","avg:DOY",3.76481056029564
+"stream_max","R2 of the model (%)",85.7872852579011
 "stream_max","R2 from the lake offsets (%)",0
-"stream_min","air",26.6165807443012
-"stream_min","avg",51.26677760106
-"stream_min","DOY",10.7137910398418
-"stream_min","I(DOY^2)",10.3567321282623
-"stream_min","avg:DOY",1.04611848653471
-"stream_min","R2 of the model (%)",88.1803954666104
+"stream_min","air",26.6165807443014
+"stream_min","avg",51.2667776010598
+"stream_min","DOY",10.7137910398417
+"stream_min","I(DOY^2)",10.3567321282622
+"stream_min","avg:DOY",1.04611848653485
+"stream_min","R2 of the model (%)",88.1803954666106
 "stream_min","R2 from the lake offsets (%)",0
-"lake_mean","air",16.8139473568576
+"lake_mean","air",16.8139473568577
 "lake_mean","avg",51.3884031650027
 "lake_mean","DOY",16.0939150985673
 "lake_mean","I(DOY^2)",15.7037343795724

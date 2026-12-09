@@ -30,9 +30,12 @@ held_out <- fread("Newdata/Held-out predictions.csv") %>% mutate(Date = as.Date(
 params <- read.csv("Hindcast tool/Cam Bay model parameters.csv", stringsAsFactors = FALSE)
 
 sites <- c("Freshwater Creek", "First Lake", "Greiner Lake", "Inuhuktok Lake", "Nakyulik Lake", "Second Lake", "Average lake (new lakes)")
-read_daily <- function(site) fread(paste0("Hindcast exports/", site, " - daily hindcast.csv")) %>%
+#read_daily <- function(site) fread(paste0("Hindcast exports/", site, " - daily hindcast.csv")) %>%
+  #mutate(Date = as.Date(Date)) %>% filter(Year >= first_year)
+read_daily <- function(site) fread(paste0("Newdata/Hindcast exports/", site, " - daily hindcast.csv")) %>%
   mutate(Date = as.Date(Date)) %>% filter(Year >= first_year)
-read_yearly <- function(site) fread(paste0("Hindcast exports/", site, " - yearly summary.csv")) %>% filter(Year >= first_year)
+#read_yearly <- function(site) fread(paste0("Hindcast exports/", site, " - yearly summary.csv")) %>% filter(Year >= first_year)
+read_yearly <- function(site) fread(paste0("Newdata/Hindcast exports/", site, " - yearly summary.csv")) %>% filter(Year >= first_year)
 
 #Pull a number out of the parameter file (same helper as the hindcast tool)
 get_value <- function(p, item, group = NA, term = NA) {
@@ -74,7 +77,8 @@ nakagawa_r2 <- function(m) {
   var_resid <- sigma(m)^2                                    #day-to-day variance left over
   c(R2m = var_fixed / (var_fixed + var_lake + var_resid), R2c = (var_fixed + var_lake) / (var_fixed + var_lake + var_resid))
 }
-#Efron pseudo R2 for the stream (1 - SSE/SST, same as accuracy() and rsq_manual() in the stream script)
+#R2 for the stream (1 - SSE/SST, same as accuracy() and rsq_manual() in the stream script). For a Gaussian GLM with an identity
+#link this is the ordinary R2 (Efron's pseudo-R2 gives the same number), so the manuscript just calls it R2
 efron_r2 <- function(m) 1 - sum(residuals(m, type = "response")^2) / sum((m$y - mean(m$y))^2)
 
 table1 <- list()
@@ -92,7 +96,8 @@ for (mod in names(final_models)) {
   h <- filter(held_out, model == mod)
   r2 <- if (grepl("^stream", mod)) c(efron_r2(m), NA) else nakagawa_r2(m)
   rows <- bind_rows(rows, data.frame(Model = mod,
-    Term = c("n (days)", "R2 (Efron, or marginal)", "R2 conditional", "RMSE year left out", "RMSE lake left out"),
+    #Term = c("n (days)", "R2 (Efron, or marginal)", "R2 conditional", "RMSE year left out", "RMSE lake left out"),
+    Term = c("n (days)", "R2 (or marginal)", "R2 conditional", "RMSE year left out", "RMSE lake left out"),
     Estimate = c(nrow(h), r2[1], r2[2], sqrt(mean((h$water - h$loyo_fit)^2)),
                  if (grepl("^lake", mod)) sqrt(mean((h$water - h$lolo_fit)^2)) else NA), SE = NA))
   table1[[mod]] <- rows
@@ -302,12 +307,14 @@ table_s1.7
 #write.csv(table_s1.7, "Tables/Table S1.7 held-out error of yearly values.csv", row.names = FALSE)
 fwrite(table_s1.7, "Tables/Table S1.7 held-out error of yearly values.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
+#(Figs 3a and 4a now show the error-adjusted MWMT and its simulated 95% band, from the thermal metrics section below.
+#The hottest predicted day ran low in held-out summers, and the simulated hottest day ran high; MWMT was close.)
 #Width of the yearly maximum band in Figs 3 and 4: 95% prediction interval of the hottest predicted day (median over years)
-for (site in c("Freshwater Creek", "Average lake (new lakes)")) {
-  hottest <- read_daily(site) %>% filter(!is.na(pred_max)) %>% group_by(Year) %>% slice_max(pred_max, n = 1, with_ties = FALSE)
-  cat(site, "hottest-day PI: median", round(median(hottest$pred_max_PI_low - hottest$pred_max), 1), "to +",
-      round(median(hottest$pred_max_PI_high - hottest$pred_max), 1), "C\n")
-}
+#for (site in c("Freshwater Creek", "Average lake (new lakes)")) {
+  #hottest <- read_daily(site) %>% filter(!is.na(pred_max)) %>% group_by(Year) %>% slice_max(pred_max, n = 1, with_ties = FALSE)
+  #cat(site, "hottest-day PI: median", round(median(hottest$pred_max_PI_low - hottest$pred_max), 1), "to +",
+      #round(median(hottest$pred_max_PI_high - hottest$pred_max), 1), "C\n")
+#}
 
 
 # Table 2. Hindcast summary by water body (1949-2026) -------------------------
@@ -317,7 +324,7 @@ for (site in sites) {
   table2[[site]] <- data.frame(Water_body = site, Years = nrow(y),
                                Mean_of_daily_means = mean(d$pred_mean, na.rm = TRUE),
                                Median_of_daily_means = median(d$pred_mean, na.rm = TRUE),
-                               Highest_daily_max = max(d$pred_max, na.rm = TRUE),
+                               #Highest_daily_max = max(d$pred_max, na.rm = TRUE), #replaced by the error-adjusted MWMT, added after the thermal metrics section
                                Pct_max_above_16_mean = mean(y$Percent_days_max_above_16_error_adjusted),
                                Pct_max_above_16_median = median(y$Percent_days_max_above_16_error_adjusted),
                                Days_max_above_16_per_year = mean(y$Percent_days_max_above_16_error_adjusted / 100 * y$Days_predicted),
@@ -327,21 +334,27 @@ for (site in sites) {
 table2 <- bind_rows(table2)
 table2 %>% mutate(across(where(is.numeric), ~ round(.x, 2)))
 #write.csv(table2, "Tables/Table 2 hindcast summary.csv", row.names = FALSE)
-fwrite(table2, "Tables/Table 2 hindcast summary.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+#fwrite(table2, "Tables/Table 2 hindcast summary.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+#(saved after the thermal metrics section below, once the error-adjusted MWMT is added)
 
 
 # Trends 1949-2026 (Results) ---------------------------------------------------
 #Linear regression of each yearly value on year, reported per decade, plus the 1950s and 2020s (2020-2026) means
+#(t and df = t statistic and residual degrees of freedom of the slope, reported with each p-value)
 trend_row <- function(site, metric, y) {
   f <- lm(y[[metric]] ~ y$Year)
-  data.frame(Site = site, Metric = metric, Per_decade = 10 * coef(f)[[2]], p = summary(f)$coefficients[2, 4],
+  #data.frame(Site = site, Metric = metric, Per_decade = 10 * coef(f)[[2]], p = summary(f)$coefficients[2, 4],
+  data.frame(Site = site, Metric = metric, Per_decade = 10 * coef(f)[[2]], t = summary(f)$coefficients[2, 3], df = f$df.residual, p = summary(f)$coefficients[2, 4],
              Mean_1950s = mean(y[[metric]][y$Year >= 1950 & y$Year <= 1959]),
              Mean_2020s = mean(y[[metric]][y$Year >= 2020]))
 }
 trends <- list()
 for (site in sites) {
   y <- read_yearly(site)
-  for (metric in c("Mean_of_daily_means", "Max_of_daily_maxes", "Percent_days_max_above_16_error_adjusted",
+  #for (metric in c("Mean_of_daily_means", "Max_of_daily_maxes", "Percent_days_max_above_16_error_adjusted",
+                   #"Percent_days_mean_8_12_error_adjusted", "Percent_days_min_below_8_error_adjusted"))
+  #(the yearly maximum is now the error-adjusted MWMT: "Thermal metrics trends.csv" below)
+  for (metric in c("Mean_of_daily_means", "Percent_days_max_above_16_error_adjusted",
                    "Percent_days_mean_8_12_error_adjusted", "Percent_days_min_below_8_error_adjusted"))
     trends[[paste(site, metric)]] <- trend_row(site, metric, y)
 }
@@ -382,7 +395,8 @@ for (site in sites) {
     table_s1.6[[paste(site, metric)]] <- row
   }
 }
-table_s1.6 <- bind_rows(table_s1.6) %>% dplyr::select(Site, Metric, Mean, Mean_1950s, Mean_2020s, Per_decade, p)
+#table_s1.6 <- bind_rows(table_s1.6) %>% dplyr::select(Site, Metric, Mean, Mean_1950s, Mean_2020s, Per_decade, p)
+table_s1.6 <- bind_rows(table_s1.6) %>% dplyr::select(Site, Metric, Mean, Mean_1950s, Mean_2020s, Per_decade, t, df, p)
 table_s1.6 %>% as_tibble() %>% mutate(across(where(is.numeric), ~ round(.x, 3))) %>% print(n = 50)
 #write.csv(table_s1.6, "Tables/Table S1.6 point estimate vs error adjusted.csv", row.names = FALSE)
 fwrite(table_s1.6, "Tables/Table S1.6 point estimate vs error adjusted.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
@@ -560,13 +574,27 @@ metric_trends <- metrics %>% group_by(Site, Metric) %>%
   group_modify(~ {
     f <- lm(Error_adjusted ~ Year, data = .x)
     data.frame(Mean = mean(.x$Error_adjusted), Mean_point = mean(.x$Point), Mean_1950s = mean(.x$Error_adjusted[.x$Year >= 1950 & .x$Year <= 1959]),
-               Mean_2020_2026 = mean(.x$Error_adjusted[.x$Year >= 2020]), Per_decade = 10 * coef(f)[[2]], p = summary(f)$coefficients[2, 4],
+               #Mean_2020_2026 = mean(.x$Error_adjusted[.x$Year >= 2020]), Per_decade = 10 * coef(f)[[2]], p = summary(f)$coefficients[2, 4],
+               Mean_2020_2026 = mean(.x$Error_adjusted[.x$Year >= 2020]), Per_decade = 10 * coef(f)[[2]], t = summary(f)$coefficients[2, 3], df = f$df.residual, p = summary(f)$coefficients[2, 4],
                Band_width = mean(.x$High_95 - .x$Low_95))
   }) %>% ungroup()
 metric_trends %>% filter(Site %in% c("Freshwater Creek", "Average lake (new lakes)")) %>%
   mutate(across(where(is.numeric), ~ signif(.x, 3))) %>% print(n = 40)
 #write.csv(metric_trends, "Tables/Thermal metrics trends.csv", row.names = FALSE)
 fwrite(metric_trends, "Tables/Thermal metrics trends.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+
+#Table 2: add the error-adjusted MWMT (highest 7-day average of the daily maximums), averaged across years. It replaces the
+#highest predicted daily maximum: in held-out summers the error-adjusted MWMT was within 0.3 C of the observed value on average
+table2 <- table2 %>% left_join(metrics %>% filter(Metric == "MWMT") %>% group_by(Site) %>%
+                                 summarise(MWMT_mean = mean(Error_adjusted), .groups = "drop"), by = c("Water_body" = "Site")) %>%
+  relocate(MWMT_mean, .after = Median_of_daily_means)
+table2 %>% mutate(across(where(is.numeric), ~ round(.x, 2)))
+fwrite(table2, "Tables/Table 2 hindcast summary.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+
+#Width of the MWMT band in Figs 3a and 4a: 2.5-97.5% of the simulated MWMT, below and above the
+#error-adjusted value (median over years)
+metrics %>% filter(Metric == "MWMT", Site %in% c("Freshwater Creek", "Average lake (new lakes)")) %>% group_by(Site) %>%
+  summarise(Below = median(Low_95 - Error_adjusted), Above = median(High_95 - Error_adjusted), Width = median(High_95 - Low_95))
 
 
 #Check the error adjustment on held-out data: for each held-out summer with at least 60 logger days, simulate the metrics from
@@ -709,16 +737,22 @@ rownames(heatwaves) <- NULL
 #write.csv(heatwaves, "Tables/Heat waves by year.csv", row.names = FALSE)
 fwrite(heatwaves, "Tables/Heat waves by year.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
-#Summary and trends, 1949-2026: average per summer in the baseline and in the last 10 years, and change per decade
+#Summary and trends, 1949-2026: average per summer in the 1950s and in 2020-2026 (the same periods as the other metrics;
+#the 1961-1990 baseline still defines what a heat wave is), and change per decade
 #(peak intensity only averages the summers that had a heat wave)
 heatwave_trends <- heatwaves %>% filter(!is.na(Error_adjusted)) %>% group_by(Site, Metric) %>%
   group_modify(~ {
     f <- lm(Error_adjusted ~ Year, data = .x)
-    data.frame(Mean_1961_1990 = mean(.x$Error_adjusted[.x$Year %in% baseline_years]),
-               Mean_2017_2026 = mean(.x$Error_adjusted[.x$Year >= 2017]),
-               Point_1961_1990 = mean(.x$Point[.x$Year %in% baseline_years], na.rm = TRUE),
-               Point_2017_2026 = mean(.x$Point[.x$Year >= 2017], na.rm = TRUE),
-               Per_decade = 10 * coef(f)[[2]], p = summary(f)$coefficients[2, 4])
+    #data.frame(Mean_1961_1990 = mean(.x$Error_adjusted[.x$Year %in% baseline_years]),
+               #Mean_2017_2026 = mean(.x$Error_adjusted[.x$Year >= 2017]),
+               #Point_1961_1990 = mean(.x$Point[.x$Year %in% baseline_years], na.rm = TRUE),
+               #Point_2017_2026 = mean(.x$Point[.x$Year >= 2017], na.rm = TRUE),
+    data.frame(Mean_1950s = mean(.x$Error_adjusted[.x$Year >= 1950 & .x$Year <= 1959]),
+               Mean_2020_2026 = mean(.x$Error_adjusted[.x$Year >= 2020]),
+               Point_1950s = mean(.x$Point[.x$Year >= 1950 & .x$Year <= 1959], na.rm = TRUE),
+               Point_2020_2026 = mean(.x$Point[.x$Year >= 2020], na.rm = TRUE),
+               #Per_decade = 10 * coef(f)[[2]], p = summary(f)$coefficients[2, 4])
+               Per_decade = 10 * coef(f)[[2]], t = summary(f)$coefficients[2, 3], df = f$df.residual, p = summary(f)$coefficients[2, 4])
   }) %>% ungroup()
 heatwave_trends %>% filter(Site %in% c("Freshwater Creek", "Average lake (new lakes)")) %>%
   mutate(across(where(is.numeric), ~ signif(.x, 3))) %>% print(n = 20)
@@ -749,7 +783,10 @@ trend_check <- list()
 #Main text trends (Table 2 / Trends 1949-2026): yearly summaries of each water body, and summer air temperature
 for (site in sites) {
   y <- read_yearly(site)
-  for (metric in c("Mean_of_daily_means", "Max_of_daily_maxes", "Percent_days_max_above_16_error_adjusted",
+  #for (metric in c("Mean_of_daily_means", "Max_of_daily_maxes", "Percent_days_max_above_16_error_adjusted",
+                   #"Percent_days_mean_8_12_error_adjusted", "Percent_days_min_below_8_error_adjusted"))
+  #(the yearly maximum is now the error-adjusted MWMT, checked with the S3 thermal metrics below)
+  for (metric in c("Mean_of_daily_means", "Percent_days_max_above_16_error_adjusted",
                    "Percent_days_mean_8_12_error_adjusted", "Percent_days_min_below_8_error_adjusted"))
     trend_check[[paste(site, metric)]] <- data.frame(Set = "Main text", Site = site, Metric = metric, trend_ar1(y[[metric]], y$Year))
 }
@@ -783,3 +820,62 @@ trend_check %>% group_by(Set) %>%
             Significant_OLS = sum(p < 0.05), Significant_AR1 = sum(p_AR1 < 0.05), .groups = "drop")
 #Trends whose conclusion changes
 trend_check %>% filter((p < 0.05) != (p_AR1 < 0.05)) %>% mutate(across(where(is.numeric), ~ signif(.x, 3)))
+
+
+# Hindcast files to share (Data availability) ------------------------------------
+#Clean copies of the Cambridge Bay hindcasts for anyone who wants the paper's products. They go in the "Hindcast tool"
+#folder, so the tool, its parameter file, the Cambridge Bay air record and the hindcasts are all in one folder that can be
+#zipped and shared (see "Hindcast tool/README.md" for the column definitions). Compared with the tool's working files in
+#"Newdata/Hindcast exports/": 1949-2026 only, plain column names with units, temperatures rounded to 0.1 C, the yearly
+#maximum error-adjusted (MWMT), and the lakes stacked in one file (Site column; "Average lake" = no lake offset, for
+#lakes outside the study). Model dates only: Freshwater Creek 20 June - 15 September, lakes 25 June - 30 September.
+#  1. daily hindcasts: predicted daily mean, maximum and minimum water temperature with 95% prediction intervals, the
+#     chance that each day was past each threshold, and the air temperatures they were predicted from
+#  2. yearly summaries: the values in Table 2 and Figs 3 and 4 (error-adjusted)
+#  3. thermal metrics and heat waves by year: Supplement S3 (error-adjusted, with 95% bands)
+#All intervals are 95% prediction intervals (PI95): where the actual value is expected to fall, not a confidence interval of the mean
+product_dir <- "Hindcast tool/Cambridge Bay hindcasts 1949-2026"
+dir.create(product_dir, showWarnings = FALSE)
+product_site <- c("Freshwater Creek" = "Freshwater Creek", "First Lake" = "First Lake", "Greiner Lake" = "Greiner Lake",
+                  "Inuhuktok Lake" = "Inuhuktok Lake", "Nakyulik Lake" = "Nakyulik Lake", "Second Lake" = "Second Lake",
+                  "Average lake (new lakes)" = "Average lake")
+product_daily <- function(site) read_daily(site) %>%
+  transmute(Site = product_site[[site]], Date, Year, DOY,
+            Air_mean_C = Mean_air, Air_max_C = Max_air, Air_min_C = Min_air,
+            #Water_mean_C = pred_mean, Water_mean_lower95_C = pred_mean_PI_low, Water_mean_upper95_C = pred_mean_PI_high,
+            Water_mean_C = pred_mean, Water_mean_PI95_lower_C = pred_mean_PI_low, Water_mean_PI95_upper_C = pred_mean_PI_high,
+            #Water_max_C = pred_max, Water_max_lower95_C = pred_max_PI_low, Water_max_upper95_C = pred_max_PI_high,
+            Water_max_C = pred_max, Water_max_PI95_lower_C = pred_max_PI_low, Water_max_PI95_upper_C = pred_max_PI_high,
+            #Water_min_C = pred_min, Water_min_lower95_C = pred_min_PI_low, Water_min_upper95_C = pred_min_PI_high,
+            Water_min_C = pred_min, Water_min_PI95_lower_C = pred_min_PI_low, Water_min_PI95_upper_C = pred_min_PI_high,
+            Prob_max_above_16C = p_max_above_16, Prob_mean_8_to_12C = p_mean_8_12, Prob_min_below_8C = p_min_below_8) %>%
+  mutate(across(starts_with("Water_"), ~ round(.x, 1)), across(starts_with("Prob_"), ~ round(.x, 3)))
+product_yearly <- function(site) {
+  mwmt <- metrics %>% filter(Site == site, Metric == "MWMT") %>%
+    #dplyr::select(Year, MWMT_C = Error_adjusted, MWMT_lower95_C = Low_95, MWMT_upper95_C = High_95)
+    dplyr::select(Year, MWMT_C = Error_adjusted, MWMT_PI95_lower_C = Low_95, MWMT_PI95_upper_C = High_95)
+  read_yearly(site) %>% left_join(mwmt, by = "Year") %>%
+    transmute(Site = product_site[[site]], Year, Days_predicted, Mean_daily_mean_C = Mean_of_daily_means,
+              #MWMT_C, MWMT_lower95_C, MWMT_upper95_C,
+              MWMT_C, MWMT_PI95_lower_C, MWMT_PI95_upper_C,
+              Pct_days_max_above_16C = Percent_days_max_above_16_error_adjusted,
+              Pct_days_mean_8_to_12C = Percent_days_mean_8_12_error_adjusted,
+              Pct_days_min_below_8C = Percent_days_min_below_8_error_adjusted) %>%
+    mutate(across(ends_with("_C"), ~ round(.x, 1)), across(starts_with("Pct_"), ~ round(.x, 1)))
+}
+metric_units <- function(m) case_when(m %in% c("GDD", "MDD", "Cumulative_intensity") ~ "C-days", m == "Heat_waves" ~ "count",
+                                      grepl("^Heat_wave_days", m) ~ "days", TRUE ~ "C")
+product_metrics <- function(site) bind_rows(metrics %>% filter(Site == site), heatwaves %>% filter(Site == site)) %>%
+  filter(!is.na(Error_adjusted)) %>%
+  transmute(Site = product_site[[site]], Year, Metric, Units = metric_units(Metric),
+            #Error_adjusted, Lower95 = Low_95, Upper95 = High_95) %>%
+            Error_adjusted, PI95_lower = Low_95, PI95_upper = High_95) %>%
+  #mutate(across(c(Error_adjusted, Lower95, Upper95), ~ ifelse(Units %in% c("C", "C-days"), round(.x, 1), round(.x, 2))))
+  mutate(across(c(Error_adjusted, PI95_lower, PI95_upper), ~ ifelse(Units %in% c("C", "C-days"), round(.x, 1), round(.x, 2))))
+product_lakes <- setdiff(names(product_site), "Freshwater Creek")
+products <- list("daily hindcast" = product_daily, "yearly summary" = product_yearly, "thermal metrics and heat waves by year" = product_metrics)
+for (k in names(products)) {
+  fwrite(products[[k]]("Freshwater Creek"), paste0(product_dir, "/Freshwater Creek ", k, " 1949-2026.csv"), row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+  fwrite(bind_rows(lapply(product_lakes, products[[k]])), paste0(product_dir, "/Lakes ", k, " 1949-2026.csv"), row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+}
+list.files(product_dir)

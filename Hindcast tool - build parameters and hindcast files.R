@@ -6,8 +6,10 @@
 #     needs into "Hindcast tool/Cam Bay model parameters.csv". It also writes "Newdata/Held-out predictions.csv"
 #     (the training data with the held-out predictions), which the figures and statistics scripts use.
 #  2. Runs the stand-alone tool ("Hindcast tool/Cam Bay water temperature hindcast tool.R") on the Cambridge Bay
-#     air record for Freshwater Creek, each study lake and the average (new) lake, and writes the clean hindcast
-#     files to "Hindcast exports/". Those are the files we report and share.
+#     air record for Freshwater Creek, each study lake and the average (new) lake, and writes the tool's hindcast
+#     files to "Newdata/Hindcast exports/" (working files for the statistics and figures scripts). The clean
+#     1949-2026 hindcasts we share go to "Hindcast tool/Cambridge Bay hindcasts 1949-2026/" (written by
+#     "Manuscript tables and statistics.R", because they include the error-adjusted values).
 #  3. Makes a short MADE-UP air temperature file ("Hindcast tool/Example air temperature - made-up data.csv")
 #     so new users can try the tool (Supplement S2).
 #
@@ -230,7 +232,8 @@ bind_rows(checks)
 
 tool_file <- "Hindcast tool/Cam Bay water temperature hindcast tool.R"
 air_file  <- "Hindcast tool/Example air temperature - Cambridge Bay.csv"
-dir.create("Hindcast exports", showWarnings = FALSE)
+#dir.create("Hindcast exports", showWarnings = FALSE)
+dir.create("Newdata/Hindcast exports", showWarnings = FALSE)
 
 #Cambridge Bay air record in the tool's format (Date, Mean_air, Max_air, Min_air), from the cleaned climate data.
 #Days with no air temps at all are left out. This is the air file the Cambridge Bay hindcasts are made from.
@@ -257,8 +260,10 @@ for (i in seq_len(nrow(runs))) {
   code <- set_line(code, "water_body", deparse(runs$water_body[i]))
   # code <- set_line(code, "lake_name", deparse(runs$lake_name[i]))
   code <- set_line(code, "site_name", deparse(runs$site_name[i]))
-  code <- set_line(code, "daily_output_file", deparse(paste0("Hindcast exports/", runs$label[i], " - daily hindcast.csv")))
-  code <- set_line(code, "yearly_output_file", deparse(paste0("Hindcast exports/", runs$label[i], " - yearly summary.csv")))
+  #code <- set_line(code, "daily_output_file", deparse(paste0("Hindcast exports/", runs$label[i], " - daily hindcast.csv")))
+  code <- set_line(code, "daily_output_file", deparse(paste0("Newdata/Hindcast exports/", runs$label[i], " - daily hindcast.csv")))
+  #code <- set_line(code, "yearly_output_file", deparse(paste0("Hindcast exports/", runs$label[i], " - yearly summary.csv")))
+  code <- set_line(code, "yearly_output_file", deparse(paste0("Newdata/Hindcast exports/", runs$label[i], " - yearly summary.csv")))
   code <- sub("^script_dir <- .*", "script_dir <- \"Hindcast tool\"", code) #so the tool finds its parameter file
   eval(parse(text = code), envir = new.env()) #run the tool with these settings
 }

@@ -11,7 +11,7 @@ library(ggridges) #for plotting ridge plots
 library(patchwork) #for making panels
 library(viridis)  #For plotting color palettes
 library(cowplot)  #for plotting
-library(AICcmodavg) #for model statistics
+#library(AICcmodavg) #for model statistics
 library(rcompanion) #for pseudo R-squared
 library(boot) #For cross validation
 library(zoo) #For lag functions
@@ -285,7 +285,9 @@ air_season_trends <- air_season %>%
   pivot_longer(c(Air_start, Air_end, Length), names_to = "Index", values_to = "Days") %>%
   group_by(Index) %>%
   summarise(Mean = mean(Days, na.rm = TRUE), Earliest_or_shortest = min(Days, na.rm = TRUE), Latest_or_longest = max(Days, na.rm = TRUE),
-            Per_decade = 10 * coef(lm(Days ~ Year))[[2]], p = summary(lm(Days ~ Year))$coefficients[2, 4])
+            #Per_decade = 10 * coef(lm(Days ~ Year))[[2]], p = summary(lm(Days ~ Year))$coefficients[2, 4])
+            Per_decade = 10 * coef(lm(Days ~ Year))[[2]], t = summary(lm(Days ~ Year))$coefficients[2, 3],
+            df = lm(Days ~ Year)$df.residual, p = summary(lm(Days ~ Year))$coefficients[2, 4])
 
 #Option B's fall end over 1949-2026 for comparison (fit to all lake-years; years with at least 25 days of air temps in the
 #window). Days_per_C = how many days later the lakes drop below 4 C for each 1 C warmer Aug 15-Sep 15
@@ -297,7 +299,9 @@ air_mean$B_end <- predict(B_fit, newdata = air_mean)
 air_season_trends <- bind_rows(air_season_trends,
   data.frame(Index = "B_end", Mean = mean(air_mean$B_end),
              Earliest_or_shortest = min(air_mean$B_end), Latest_or_longest = max(air_mean$B_end),
-             Per_decade = 10 * coef(lm(B_end ~ Year, data = air_mean))[[2]], p = summary(lm(B_end ~ Year, data = air_mean))$coefficients[2, 4],
+             #Per_decade = 10 * coef(lm(B_end ~ Year, data = air_mean))[[2]], p = summary(lm(B_end ~ Year, data = air_mean))$coefficients[2, 4],
+             Per_decade = 10 * coef(lm(B_end ~ Year, data = air_mean))[[2]], t = summary(lm(B_end ~ Year, data = air_mean))$coefficients[2, 3],
+             df = lm(B_end ~ Year, data = air_mean)$df.residual, p = summary(lm(B_end ~ Year, data = air_mean))$coefficients[2, 4],
              Days_per_C = coef(B_fit)[[2]]))
 air_season_trends
 #write.csv(air_season_trends, "Newdata/Air season index trends.csv", row.names = FALSE)
