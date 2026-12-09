@@ -26,6 +26,8 @@
 #      new lakes (not in our data) = leave-one-lake-out errors ("new")
 #    The errors are saved in "typical misses" (error / spread line), so the real (right-skewed) shape of the
 #    errors is kept.
+#  - for the error-adjusted MWMT in the tool's yearly summary: the predicted temperature class each held-out error
+#    came from and the day-to-day correlation of the errors (the same simulation as Supplement S3)
 
 
 library(tidyverse) #for data manipulation
@@ -121,14 +123,28 @@ fit_model <- function(dat, type) {
   if (type == "stream") glm(f_stream, data = dat) else lmer(f_lake, data = dat)
 }
 
+#Predicted temperature classes for the shape of the simulated errors (below 4, 4-8, 8-12 and above 12 C), the same as the
+#thermal metrics section of "Manuscript tables and statistics.R"
+temp_classes <- c(-Inf, 4, 8, 12, Inf)
+
 #Spread line (error size vs predicted temp) and errors in "typical misses", like the stream script
-error_pieces <- function(fit, error, group) {
+#error_pieces <- function(fit, error, group) {
+error_pieces <- function(fit, error, group, dat) {
   spread_line <- lm(abs(error) ~ fit)
   typical_error <- pmax(predict(spread_line) * sqrt(pi / 2), 0.1)
+  #Day-to-day correlation of the errors (consecutive days, same year and site), put on the normal scale the tool uses to
+  #simulate whole summers for the error-adjusted MWMT (rank-based, so the skewed shape doesn't matter)
+  h <- dat %>% mutate(z = error / typical_error) %>% arrange(Lake, Date) %>% group_by(Lake, year) %>%
+    mutate(z_next = lead(z), next_day = lead(Date)) %>% ungroup() %>% filter(!is.na(z_next) & next_day == Date + 1)
   bind_rows(
     tibble(item = "spread_intercept", group = group, value = coef(spread_line)[1]),
     tibble(item = "spread_slope",     group = group, value = coef(spread_line)[2]),
-    tibble(item = "std_error",        group = group, value = error / typical_error))
+    #tibble(item = "std_error",        group = group, value = error / typical_error))
+    #term = upper edge of the predicted temperature class each error came from. The tool draws the errors of its
+    #simulated summers from days with a similar predicted temperature (as in Supplement S3)
+    tibble(item = "std_error",        group = group, term = as.character(cut(fit, temp_classes, labels = temp_classes[-1])),
+           value = error / typical_error),
+    tibble(item = "error_rho",        group = group, value = 2 * sin(pi / 6 * cor(h$z, h$z_next, method = "spearman"))))
 }
 
 params <- list()
@@ -177,7 +193,8 @@ for (i in seq_len(nrow(model_list))) {
     dat$loyo_fit[dat$year == yr] <- if (spec$type == "stream") predict(m_loyo, newdata = held_out) else
       predict(m_loyo, newdata = held_out, allow.new.levels = TRUE)
   }
-  p <- bind_rows(p, error_pieces(dat$loyo_fit, dat$water - dat$loyo_fit, "study"))
+  #p <- bind_rows(p, error_pieces(dat$loyo_fit, dat$water - dat$loyo_fit, "study"))
+  p <- bind_rows(p, error_pieces(dat$loyo_fit, dat$water - dat$loyo_fit, "study", dat))
   checks[[spec$model]] <- tibble(model = spec$model, group = "study", n = nrow(dat),
                                  RMSE_heldout = sqrt(mean((dat$water - dat$loyo_fit)^2)))
 
@@ -188,7 +205,8 @@ for (i in seq_len(nrow(model_list))) {
       m_lolo <- fit_model(filter(dat, Lake != lk), spec$type)
       dat$lolo_fit[dat$Lake == lk] <- predict(m_lolo, newdata = filter(dat, Lake == lk), re.form = NA)
     }
-    p <- bind_rows(p, error_pieces(dat$lolo_fit, dat$water - dat$lolo_fit, "new"))
+    #p <- bind_rows(p, error_pieces(dat$lolo_fit, dat$water - dat$lolo_fit, "new"))
+    p <- bind_rows(p, error_pieces(dat$lolo_fit, dat$water - dat$lolo_fit, "new", dat))
     checks[[paste(spec$model, "new")]] <- tibble(model = spec$model, group = "new", n = nrow(dat),
                                                  RMSE_heldout = sqrt(mean((dat$water - dat$lolo_fit)^2)))
   }

@@ -10,7 +10,7 @@ Please cite the paper if you use the tool or the hindcasts.
 
 | File or folder | What it is |
 |---|---|
-| `Cam Bay water temperature hindcast tool.R` | Stand-alone R script. Predicts daily water temperature in Freshwater Creek, the five study lakes or a lake outside the study from daily air temperature. Instructions are at the top of the script and in Supplement S2 of the paper. |
+| `Cam Bay water temperature hindcast tool.R` | Stand-alone R script. Predicts daily water temperature in Freshwater Creek, the five study lakes or a lake outside the study from daily air temperature, with a yearly summary that includes the error-adjusted MWMT. Instructions are at the top of the script and in Supplement S2 of the paper. |
 | `Cam Bay model parameters.csv` | Model coefficients and error terms the tool reads. Do not edit. |
 | `Example air temperature - Cambridge Bay.csv` | Daily air temperature at Cambridge Bay (Environment and Climate Change Canada), in the format the tool needs. The hindcasts below were made from this file. |
 | `Example air temperature - made-up data.csv` | Ten years of made-up air temperature for trying the tool. Not real data. |
@@ -49,6 +49,8 @@ Adding up the chances over days gives the expected number of days past a thresho
 | `Pct_days_max_above_16C`, `Pct_days_mean_8_to_12C`, `Pct_days_min_below_8C` | Error-adjusted percentage of the season's days past each threshold |
 
 Values for single years are uncertain, because prediction errors persist through a summer. Trends over many years are much better constrained. See Supplement S1 of the paper.
+
+The tool calculates the same error-adjusted MWMT. Because it comes from a random simulation, the tool's value for a single year can differ from this file by up to about 0.2 °C, with no difference on average.
 
 ### Thermal metrics and heat waves by year (`... thermal metrics and heat waves by year 1949-2026.csv`)
 

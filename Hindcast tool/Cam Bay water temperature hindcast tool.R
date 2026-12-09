@@ -26,7 +26,12 @@
 #                                            is likely to be). Built from the models' real held-out errors, so it is
 #                                            wider on warm days and wider above the prediction than below it
 #  p_max_above_16, p_mean_8_12, p_min_below_8 ... chance that day is past each threshold (error-adjusted)
-#And one row per year: number of days, average temperatures, and error-adjusted percent of days past each threshold.
+#And one row per year: number of days, average temperatures, the error-adjusted MWMT with its 95% prediction interval,
+#and error-adjusted percent of days past each threshold.
+#  MWMT_error_adjusted / MWMT_PI_low / MWMT_PI_high ... maximum weekly maximum temperature (the highest 7-day average of
+#                                            the daily maxima), error-adjusted, and its 95% prediction interval (C).
+#                                            Use this for the year's maximum: the hottest predicted day
+#                                            (Max_of_daily_maxes) runs low, because predictions miss the warmest days
 
 
 # ======================= 1. YOUR SETTINGS (edit these) =======================
@@ -65,6 +70,11 @@ only_model_dates <- TRUE
 
 #Minimum days with predictions for a year to be included in the yearly summary
 min_days_per_year <- 60
+
+#Error-adjusted MWMT in the yearly summary: number of simulated summers per year, and a random seed so the
+#results repeat exactly each time the tool is run
+n_sims <- 1000
+seed <- 1
 
 # =============================================================================
 
@@ -223,7 +233,54 @@ write.csv(out, daily_output_file, row.names = FALSE, na = "")
 
 # 5. Yearly summary ------------------------------------------------------------
 
+#Error-adjusted MWMT (maximum weekly maximum temperature: the highest 7-day average of the daily maxima) and its 95%
+#prediction interval, the same way as the paper (Supplement S3). Predictions are pulled toward the average and miss
+#the warmest days, so we simulate n_sims versions of each summer by adding realistic errors to the predicted daily
+#maxima, and report the average MWMT of the simulated summers (error-adjusted) and their 2.5-97.5% range (95% PI).
+#The simulated errors are like the models' real held-out errors: they grow with the predicted temperature, are drawn
+#from the held-out errors of days with a similar predicted temperature, and carry over from one day to the next.
+p_max <- params[params$model == paste0(water_body, "_max"), ]
+sim_group <- if (site_name == "NewSite" && new_site_tested) "new" else "study"
+spread_a <- get_value(p_max, "spread_intercept", sim_group)
+spread_b <- get_value(p_max, "spread_slope", sim_group)
+rho <- get_value(p_max, "error_rho", sim_group)
+e <- p_max[p_max$item == "std_error" & p_max$group %in% sim_group, ]
+class_upper <- sort(unique(as.numeric(e$term))) #upper edge of each predicted temperature class
+class_errors <- lapply(split(e$value, e$term), sort)
+
+simulate_mwmt <- function(d) {
+  d <- d[d$Within_model_dates, ]
+  if (sum(!is.na(d$pred_max)) < 7) return(c(NA, NA, NA))
+  #Predicted daily maxima for every calendar day of the season, in order (missing days stay NA, and weeks
+  #that include a missing day are skipped)
+  days <- data.frame(Date = seq(min(d$Date), max(d$Date), by = "1 day"))
+  fit <- merge(days, d[, c("Date", "pred_max")], by = "Date", all.x = TRUE)$pred_max
+  n_days <- length(fit)
+  #Errors that carry over from one day to the next (on the normal scale), turned into chances...
+  z <- matrix(NA_real_, n_sims, n_days)
+  z[, 1] <- rnorm(n_sims)
+  for (t in seq_len(n_days)[-1]) z[, t] <- rho * z[, t - 1] + sqrt(1 - rho^2) * rnorm(n_sims)
+  u <- pnorm(z)
+  #...then into real held-out errors (in typical misses) of days with a similar predicted temperature
+  std_error <- matrix(NA_real_, n_sims, n_days)
+  day_class <- as.character(cut(fit, c(-Inf, class_upper), labels = class_upper))
+  for (k in names(class_errors)) {
+    cols <- which(day_class == k)
+    se <- class_errors[[k]]
+    std_error[, cols] <- se[pmax(1, ceiling(u[, cols] * length(se)))]
+  }
+  typical <- matrix(pmax((spread_a + spread_b * fit) * sqrt(pi / 2), 0.1), n_sims, n_days, byrow = TRUE)
+  sims <- pmax(matrix(fit, n_sims, n_days, byrow = TRUE) + std_error * typical, 0) #water can't go below 0 C
+  #MWMT of each simulated summer
+  week <- 0
+  for (j in 1:7) week <- week + sims[, j:(n_days - 7 + j), drop = FALSE]
+  mwmt <- apply(week / 7, 1, function(x) if (all(is.na(x))) NA else max(x, na.rm = TRUE))
+  c(mean(mwmt, na.rm = TRUE), quantile(mwmt, c(0.025, 0.975), na.rm = TRUE, names = FALSE))
+}
+
+set.seed(seed)
 yearly <- do.call(rbind, lapply(split(out, out$Year), function(d) {
+  mwmt <- simulate_mwmt(d)
   data.frame(Year = d$Year[1],
              Water_body = d$Water_body[1],
              Site = d$Site[1],
@@ -232,6 +289,7 @@ yearly <- do.call(rbind, lapply(split(out, out$Year), function(d) {
              Max_of_daily_maxes = max(d$pred_max, na.rm = TRUE),
              Mean_of_daily_maxes = mean(d$pred_max, na.rm = TRUE),
              Min_of_daily_mins = min(d$pred_min, na.rm = TRUE),
+             MWMT_error_adjusted = mwmt[1], MWMT_PI_low = mwmt[2], MWMT_PI_high = mwmt[3],
              Percent_days_max_above_16_error_adjusted = 100 * mean(d$p_max_above_16, na.rm = TRUE),
              Percent_days_mean_8_12_error_adjusted = 100 * mean(d$p_mean_8_12, na.rm = TRUE),
              Percent_days_min_below_8_error_adjusted = 100 * mean(d$p_min_below_8, na.rm = TRUE))

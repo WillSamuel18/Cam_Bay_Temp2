@@ -44,33 +44,93 @@ stream_mean <- filter(train, model == "stream_mean") %>%
   mutate(Season = cut(DOY, c(0, 199, 229, 366), labels = c("Before 19 Jul", "19 Jul\u201317 Aug", "After 17 Aug")))
 lake_mean   <- filter(train, model == "lake_mean")
 
-pred_panel <- function(dat, var, xlab, ylab, title, lake = FALSE, quad = FALSE) {
-  p <- ggplot(dat, aes(x = .data[[var]], y = water))
-  p <- if (lake) p + geom_point(aes(col = Lake), size = 1, alpha = 0.6) + scale_color_manual(values = lake_colors) else
-    p + geom_point(size = 1)
-  p <- if (quad) p + geom_smooth(method = "lm", formula = y ~ x + I(x^2)) else p + geom_smooth()
-  p + labs(x = xlab, y = ylab, title = title) + theme_ms
+#pred_panel <- function(dat, var, xlab, ylab, title, lake = FALSE, quad = FALSE) {
+#  p <- ggplot(dat, aes(x = .data[[var]], y = water))
+#  p <- if (lake) p + geom_point(aes(col = Lake), size = 1, alpha = 0.6) + scale_color_manual(values = lake_colors) else
+#    p + geom_point(size = 1)
+#  p <- if (quad) p + geom_smooth(method = "lm", formula = y ~ x + I(x^2)) else p + geom_smooth()
+#  p + labs(x = xlab, y = ylab, title = title) + theme_ms
+#}
+#interaction_panel <- ggplot(stream_mean, aes(x = avg, y = water, col = Season, fill = Season)) +
+#  geom_point(size = 1, alpha = 0.6) +
+#  geom_smooth(method = "lm") +
+#  scale_color_manual(values = c("#56B4E9", "#E69F00", "#BF4E1E")) +
+#  scale_fill_manual(values = c("#56B4E9", "#E69F00", "#BF4E1E")) +
+#  labs(x = "7-day moving average (\u00B0C)", y = "", title = "d  7-day average \u00D7 DOY") + theme_ms +
+#  theme(legend.position = c(0.02, 0.86), legend.text = element_text(size = 7), legend.key.size = unit(0.3, "cm"),
+#        legend.background = element_blank())
+
+#fig2 <- ((pred_panel(stream_mean, "air", "Air temperature (\u00B0C)", "Water temperature (\u00B0C)", "a  Freshwater Creek") |
+#           pred_panel(stream_mean, "avg", "7-day moving average (\u00B0C)", "", "b") |
+#           pred_panel(stream_mean, "DOY", "Day of year (DOY + DOY\u00B2)", "", "c") |
+#           interaction_panel) + plot_layout(guides = "keep")) /
+#  ((pred_panel(lake_mean, "air", "Air temperature (\u00B0C)", "Water temperature (\u00B0C)", "e  Lakes", lake = TRUE) |
+#     pred_panel(lake_mean, "avg", "15-day moving average (\u00B0C)", "", "f", lake = TRUE) |
+#     pred_panel(lake_mean, "DOY", "Day of year (DOY + DOY\u00B2)", "", "g", lake = TRUE) |
+#     guide_area()) + plot_layout(guides = "collect"))
+
+#ggsave(plot = fig2, "Figures/Manuscript/Fig 2 predictors and model relationships.jpeg",
+#       width = 24, height = 12, units = "cm", dpi = 300, bg = "white")
+
+#Two options for Figure 2, for the co-authors to choose between (Dec 2026). Both use the same y-axis (0-18 C) in every
+#panel, see-through points and smoothed fits to the data (GAM with 4 knots; they describe the data, not the fitted
+#models), and are drawn at print size (18 cm wide).
+#  Option A: points colored by part of the season (the same three parts as the moving average x DOY panel), in 2 rows
+#            (creek, lakes) x 3 predictors. The creek moving-average panel (b) shows the moving average x DOY
+#            interaction, with a straight line for each part of the season.
+#  Option B: the old layout (interaction panel d), with gray points and, in the lake panels, a thin line for each lake.
+lake_mean <- lake_mean %>% mutate(Season = cut(DOY, c(0, 199, 229, 366), labels = levels(stream_mean$Season)))
+season_colors <- c("#56B4E9", "#E69F00", "#BF4E1E")
+y_scale <- scale_y_continuous(limits = c(0, 18.5), breaks = seq(0, 15, 5), expand = c(0, 0))
+theme_fig2 <- theme_cowplot(font_size = 9, font_family = font_family) +
+  theme(plot.title = element_text(size = 9, face = "bold", hjust = 0), legend.title = element_blank(),
+        plot.margin = margin(4, 6, 2, 2))
+smooth_fit <- function(...) geom_smooth(method = "gam", formula = y ~ s(x, k = 4), linewidth = 0.7, show.legend = FALSE, ...)
+interaction_fig2 <- function(title) {
+  ggplot(stream_mean, aes(x = avg, y = water, col = Season, fill = Season)) +
+    geom_point(size = 0.9, alpha = 0.55, shape = 16) +
+    geom_smooth(method = "lm", formula = y ~ x, linewidth = 0.7, show.legend = FALSE) +
+    scale_color_manual(values = season_colors) + scale_fill_manual(values = season_colors, guide = "none") + y_scale +
+    labs(x = "7-day moving average (\u00B0C)", y = "", title = title) + theme_fig2
 }
-interaction_panel <- ggplot(stream_mean, aes(x = avg, y = water, col = Season, fill = Season)) +
-  geom_point(size = 1, alpha = 0.6) +
-  geom_smooth(method = "lm") +
-  scale_color_manual(values = c("#56B4E9", "#E69F00", "#BF4E1E")) +
-  scale_fill_manual(values = c("#56B4E9", "#E69F00", "#BF4E1E")) +
-  labs(x = "7-day moving average (\u00B0C)", y = "", title = "d  7-day average \u00D7 DOY") + theme_ms +
-  theme(legend.position = c(0.02, 0.86), legend.text = element_text(size = 7), legend.key.size = unit(0.3, "cm"),
-        legend.background = element_blank())
 
-fig2 <- ((pred_panel(stream_mean, "air", "Air temperature (\u00B0C)", "Water temperature (\u00B0C)", "a  Freshwater Creek") |
-           pred_panel(stream_mean, "avg", "7-day moving average (\u00B0C)", "", "b") |
-           pred_panel(stream_mean, "DOY", "Day of year (DOY + DOY\u00B2)", "", "c") |
-           interaction_panel) + plot_layout(guides = "keep")) /
-  ((pred_panel(lake_mean, "air", "Air temperature (\u00B0C)", "Water temperature (\u00B0C)", "e  Lakes", lake = TRUE) |
-     pred_panel(lake_mean, "avg", "15-day moving average (\u00B0C)", "", "f", lake = TRUE) |
-     pred_panel(lake_mean, "DOY", "Day of year (DOY + DOY\u00B2)", "", "g", lake = TRUE) |
-     guide_area()) + plot_layout(guides = "collect"))
+#Option A: points colored by part of the season
+season_panel <- function(dat, var, xlab, title, ylab = "") {
+  ggplot(dat, aes(x = .data[[var]], y = water)) +
+    geom_point(aes(col = Season), size = 0.9, alpha = 0.55, shape = 16) +
+    smooth_fit(col = "grey15", fill = "grey75") +
+    scale_color_manual(values = season_colors) + y_scale + labs(x = xlab, y = ylab, title = title) + theme_fig2
+}
+fig2_A <- (season_panel(stream_mean, "air", "Air temperature (\u00B0C)", "a  Freshwater Creek", "Water temperature (\u00B0C)") |
+             interaction_fig2("b") | season_panel(stream_mean, "DOY", "Day of year", "c")) /
+  (season_panel(lake_mean, "air", "Air temperature (\u00B0C)", "d  Lakes", "Water temperature (\u00B0C)") |
+     season_panel(lake_mean, "avg", "15-day moving average (\u00B0C)", "e") |
+     season_panel(lake_mean, "DOY", "Day of year", "f")) +
+  plot_layout(guides = "collect") & theme(legend.position = "bottom") &
+  guides(col = guide_legend(override.aes = list(size = 2.5, alpha = 1)))
+ggsave(plot = fig2_A, "Figures/Manuscript/Fig 2 predictors (option A, season colors).jpeg",
+       width = 18, height = 12, units = "cm", dpi = 300, bg = "white")
 
-ggsave(plot = fig2, "Figures/Manuscript/Fig 2 predictors and model relationships.jpeg",
-       width = 24, height = 12, units = "cm", dpi = 300, bg = "white")
+#Option B: gray points, and a thin line for each lake
+gray_panel <- function(dat, var, xlab, title, ylab = "", lake = FALSE) {
+  p <- ggplot(dat, aes(x = .data[[var]], y = water)) +
+    geom_point(size = 0.8, alpha = if (lake) 0.25 else 0.4, shape = 16, col = "grey45")
+  if (lake) p <- p + geom_smooth(aes(col = Lake), method = "gam", formula = y ~ s(x, k = 4), se = FALSE, linewidth = 0.5) +
+    scale_color_manual(values = lake_colors)
+  p + smooth_fit(col = "black", fill = "grey70") + y_scale + labs(x = xlab, y = ylab, title = title) + theme_fig2
+}
+interaction_B <- interaction_fig2("d") +
+  theme(legend.position = c(0.02, 0.88), legend.text = element_text(size = 7), legend.key.size = unit(0.3, "cm"),
+        legend.background = element_blank(), plot.margin = margin(4, 18, 2, 2)) + #wider right margin so the x-axis title fits
+  guides(col = guide_legend(override.aes = list(size = 2, alpha = 1)))
+fig2_B <- ((gray_panel(stream_mean, "air", "Air temperature (\u00B0C)", "a  Freshwater Creek", "Water temperature (\u00B0C)") |
+              gray_panel(stream_mean, "avg", "7-day moving average (\u00B0C)", "b") |
+              gray_panel(stream_mean, "DOY", "Day of year", "c") | interaction_B) + plot_layout(guides = "keep")) /
+  ((gray_panel(lake_mean, "air", "Air temperature (\u00B0C)", "e  Lakes", "Water temperature (\u00B0C)", lake = TRUE) |
+      gray_panel(lake_mean, "avg", "15-day moving average (\u00B0C)", "f", lake = TRUE) |
+      gray_panel(lake_mean, "DOY", "Day of year", "g", lake = TRUE) | guide_area()) + plot_layout(guides = "collect"))
+ggsave(plot = fig2_B, "Figures/Manuscript/Fig 2 predictors (option B, lake lines).jpeg",
+       width = 18, height = 10, units = "cm", dpi = 300, bg = "white")
 
 
 # Hindcast data ---------------------------------------------------------------
@@ -317,18 +377,23 @@ ggsave(plot = acc_plot(filter(train, grepl("^lake", model)), lake = TRUE), "Figu
 
 # Supplement S3: daily hindcast temperatures by year (boxplots) ------------------
 #Same style as the stream script's BOXPLOT figure: daily mean (orange) and daily max (red) for each year.
+#Daily minimum (blue) added (Will, Dec 2026): three boxes per year, minimum, mean and maximum.
 
 box_panel <- function(d, title) {
   ggplot(d, aes(group = Year)) +
     annotate("rect", xmin = -Inf, xmax = Inf, ymin = 8, ymax = 12, fill = "blue", alpha = 0.2) +
     geom_hline(yintercept = 16, linewidth = 0.8, col = "red") +
-    geom_boxplot(aes(x = Year - 0.2, y = pred_mean), fill = "#FFA500", alpha = 0.8, width = 0.4, outlier.size = 0.3, linewidth = 0.2) +
-    geom_boxplot(aes(x = Year + 0.2, y = pred_max), fill = "red4", alpha = 0.8, width = 0.4, outlier.size = 0.3, linewidth = 0.2) +
+    #geom_boxplot(aes(x = Year - 0.2, y = pred_mean), fill = "#FFA500", alpha = 0.8, width = 0.4, outlier.size = 0.3, linewidth = 0.2) +
+    #geom_boxplot(aes(x = Year + 0.2, y = pred_max), fill = "red4", alpha = 0.8, width = 0.4, outlier.size = 0.3, linewidth = 0.2) +
+    geom_boxplot(aes(x = Year - 0.27, y = pred_min), fill = "#0072B2", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
+    geom_boxplot(aes(x = Year, y = pred_mean), fill = "#FFA500", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
+    geom_boxplot(aes(x = Year + 0.27, y = pred_max), fill = "red4", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
     scale_x_continuous(breaks = seq(1950, 2025, by = 5), expand = c(0.01, 0.01)) +
     scale_y_continuous(breaks = seq(0, 20, by = 4)) +
     labs(title = title, x = NULL, y = "Water temperature (\u00B0C)") + theme_ms
 }
-figS_box <- box_panel(stream_d, "a  Freshwater Creek (orange = daily mean, red = daily maximum)") /
+#figS_box <- box_panel(stream_d, "a  Freshwater Creek (orange = daily mean, red = daily maximum)") /
+figS_box <- box_panel(stream_d, "a  Freshwater Creek (blue = daily minimum, orange = daily mean, red = daily maximum)") /
   (box_panel(lake_d, "b  Lakes (average lake)") + labs(x = "Year"))
 ggsave(plot = figS_box, "Figures/Manuscript/Fig S3 yearly boxplots.jpeg",
        width = 30, height = 16, units = "cm", dpi = 300, bg = "white")
@@ -407,7 +472,8 @@ figS_season <- (ggplot(air_season, aes(x = Year)) +
      geom_line(linewidth = 0.3) + geom_point(size = 0.9) +
      geom_smooth(method = "lm", col = "black", fill = "grey50", alpha = 0.3, linewidth = 0.9) +
      scale_x_continuous(breaks = seq(1950, 2025, by = 25)) +
-     labs(title = "b  Length", x = "Year", y = "Days") + theme_ms)
+     #labs(title = "b  Length", x = "Year", y = "Days") + theme_ms)
+     labs(title = "b  Season length", x = "Year", y = "Days") + theme_ms)
 ggsave(plot = figS_season, "Figures/Manuscript/Fig S3 air 4C season.jpeg",
        width = 18, height = 8, units = "cm", dpi = 300, bg = "white")
 

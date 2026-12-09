@@ -105,7 +105,12 @@ for (mod in names(final_models)) {
 table1 <- bind_rows(table1)
 table1 %>% as_tibble() %>% mutate(across(where(is.numeric), ~ signif(.x, 4))) %>% print(n = 100)
 #write.csv(table1, "Tables/Table 1 final models.csv", row.names = FALSE)
-fwrite(table1, "Tables/Table 1 final models.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+#fwrite(table1, "Tables/Table 1 final models.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+#Table 1 in the main text now shows only how well the models fit and predict, and the lake offsets; the coefficients
+#(with their standard errors) moved to Supplement S1, Table S1.9 (Will, Dec 2026)
+coef_terms <- c("(Intercept)", "air", "avg", "DOY", "I(DOY^2)", "avg:DOY")
+fwrite(filter(table1, !Term %in% coef_terms), "Tables/Table 1 model fit and lake offsets.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+fwrite(filter(table1, Term %in% coef_terms), "Tables/Table S1.9 final model coefficients.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
 #Check: the coefficients match the parameter file the hindcast tool uses (should print ~0)
 max(abs(table1$Estimate[table1$Term %in% c("(Intercept)", "air", "avg", "DOY", "I(DOY^2)", "avg:DOY")] -
