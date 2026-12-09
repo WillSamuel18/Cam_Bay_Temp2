@@ -41,7 +41,8 @@ train <- fread("Newdata/Held-out predictions.csv") %>%
 #interaction: the water-air relationship gets steeper through the season.
 
 stream_mean <- filter(train, model == "stream_mean") %>%
-  mutate(Season = cut(DOY, c(0, 199, 229, 366), labels = c("Before 19 Jul", "19 Jul\u201317 Aug", "After 17 Aug")))
+  #mutate(Season = cut(DOY, c(0, 199, 229, 366), labels = c("Before 19 Jul", "19 Jul\u201317 Aug", "After 17 Aug")))
+  mutate(Season = cut(DOY, c(0, 199, 229, 366), labels = c("Before Jul 19", "Jul 19 \u2013 Aug 17", "After Aug 17"))) #month-day dates (Will, Dec 2026)
 lake_mean   <- filter(train, model == "lake_mean")
 
 #pred_panel <- function(dat, var, xlab, ylab, title, lake = FALSE, quad = FALSE) {

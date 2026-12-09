@@ -1,0 +1,49 @@
+Model,Term,Estimate,SE
+"stream_mean","n (days)",400,NA
+"stream_mean","R2 (or marginal)",0.88336521472824,NA
+"stream_mean","R2 conditional",NA,NA
+"stream_mean","RMSE year left out",1.5270970422157,NA
+"stream_mean","RMSE lake left out",NA,NA
+"stream_max","n (days)",400,NA
+"stream_max","R2 (or marginal)",0.857872852579085,NA
+"stream_max","R2 conditional",NA,NA
+"stream_max","RMSE year left out",1.76952232504545,NA
+"stream_max","RMSE lake left out",NA,NA
+"stream_min","n (days)",400,NA
+"stream_min","R2 (or marginal)",0.881803954666187,NA
+"stream_min","R2 conditional",NA,NA
+"stream_min","RMSE year left out",1.4339555649949,NA
+"stream_min","RMSE lake left out",NA,NA
+"lake_mean","Among-lake SD",0.514088687080066,NA
+"lake_mean","Offset: FirstLake",0.295620040408974,0.0846520921663701
+"lake_mean","Offset: Greiner",0.165170246327753,0.0904041529154635
+"lake_mean","Offset: Inuhuktok",-0.533199906156507,0.0692842687552332
+"lake_mean","Offset: Nakyulik",-0.52466167457253,0.0699848712471895
+"lake_mean","Offset: SecondLake",0.597071293892908,0.0870912435457165
+"lake_mean","n (days)",1328,NA
+"lake_mean","R2 (or marginal)",0.802074208159338,NA
+"lake_mean","R2 conditional",0.82888529114616,NA
+"lake_mean","RMSE year left out",1.58110735840444,NA
+"lake_mean","RMSE lake left out",1.49208715071947,NA
+"lake_max","Among-lake SD",0.603360795403919,NA
+"lake_max","Offset: FirstLake",0.258597646922832,0.0916570496561663
+"lake_max","Offset: Greiner",0.310433802118244,0.097913645951635
+"lake_max","Offset: Inuhuktok",-0.643637949286123,0.0749662047913204
+"lake_max","Offset: Nakyulik",-0.6126712063495,0.0757263996288172
+"lake_max","Offset: SecondLake",0.687277706457776,0.0943094811004626
+"lake_max","n (days)",1328,NA
+"lake_max","R2 (or marginal)",0.774370756722625,NA
+"lake_max","R2 conditional",0.80957337677536,NA
+"lake_max","RMSE year left out",1.75971577342098,NA
+"lake_max","RMSE lake left out",1.62412262039929,NA
+"lake_min","Among-lake SD",0.449051592638992,NA
+"lake_min","Offset: FirstLake",0.303320161496627,0.0814242943658751
+"lake_min","Offset: Greiner",0.0166102019324776,0.0869208519624494
+"lake_min","Offset: Inuhuktok",-0.441174958143738,0.0667077209734624
+"lake_min","Offset: Nakyulik",-0.433281879526018,0.067379546187881
+"lake_min","Offset: SecondLake",0.554526474245368,0.0837559366267622
+"lake_min","n (days)",1328,NA
+"lake_min","R2 (or marginal)",0.814899732514453,NA
+"lake_min","R2 conditional",0.835969275426035,NA
+"lake_min","RMSE year left out",1.44967762570431,NA
+"lake_min","RMSE lake left out",1.42214052771952,NA

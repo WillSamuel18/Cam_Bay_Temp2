@@ -334,7 +334,11 @@ for (site in sites) {
                                Pct_max_above_16_median = median(y$Percent_days_max_above_16_error_adjusted),
                                Days_max_above_16_per_year = mean(y$Percent_days_max_above_16_error_adjusted / 100 * y$Days_predicted),
                                Pct_mean_8_12_mean = mean(y$Percent_days_mean_8_12_error_adjusted),
-                               Pct_mean_8_12_median = median(y$Percent_days_mean_8_12_error_adjusted))
+                               #Pct_mean_8_12_median = median(y$Percent_days_mean_8_12_error_adjusted))
+                               Pct_mean_8_12_median = median(y$Percent_days_mean_8_12_error_adjusted),
+                               #days with daily minimum below 8 C, the third threshold in the Methods (Will, Dec 2026)
+                               Pct_min_below_8_mean = mean(y$Percent_days_min_below_8_error_adjusted),
+                               Pct_min_below_8_median = median(y$Percent_days_min_below_8_error_adjusted))
 }
 table2 <- bind_rows(table2)
 table2 %>% mutate(across(where(is.numeric), ~ round(.x, 2)))
