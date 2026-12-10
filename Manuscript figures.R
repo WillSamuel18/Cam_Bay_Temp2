@@ -162,11 +162,28 @@ heldout_pct_rmse <- function(mod, fit, group, threshold) {
   p <- params[params$model == mod, ]
   d <- train %>% filter(model == mod, !is.na(water), !is.na(.data[[fit]]))
   typical_error <- pmax((get_value(p, "spread_intercept", group) + get_value(p, "spread_slope", group) * d[[fit]]) * sqrt(pi / 2), 0.1)
-  error_shape <- ecdf(get_value(p, "std_error", group))
+  # error_shape <- ecdf(get_value(p, "std_error", group))
+  # if (threshold == "max_above_16") {
+  #   d$p <- 1 - error_shape((16 - d[[fit]]) / typical_error); d$obs <- d$water > 16
+  # } else {
+  #   d$p <- error_shape((12 - d[[fit]]) / typical_error) - error_shape((8 - d[[fit]]) / typical_error); d$obs <- d$water >= 8 & d$water <= 12
+  # }
+  #Errors of held-out days with a similar predicted temperature (below 4, 4-8, 8-12, above 12 C), as in the tool
+  e <- p[p$item == "std_error" & p$group == group, ]
+  class_errors <- split(e$value, e$term)
+  day_class <- as.character(cut(d[[fit]], c(-Inf, 4, 8, 12, Inf), labels = c(4, 8, 12, Inf)))
+  chance_below <- function(x) {
+    out <- rep(NA_real_, nrow(d))
+    for (k in names(class_errors)) {
+      i <- which(day_class == k)
+      out[i] <- ecdf(class_errors[[k]])((x - d[[fit]][i]) / typical_error[i])
+    }
+    out
+  }
   if (threshold == "max_above_16") {
-    d$p <- 1 - error_shape((16 - d[[fit]]) / typical_error); d$obs <- d$water > 16
+    d$p <- 1 - chance_below(16); d$obs <- d$water > 16
   } else {
-    d$p <- error_shape((12 - d[[fit]]) / typical_error) - error_shape((8 - d[[fit]]) / typical_error); d$obs <- d$water >= 8 & d$water <= 12
+    d$p <- chance_below(12) - chance_below(8); d$obs <- d$water >= 8 & d$water <= 12
   }
   d %>% group_by(year, Lake) %>% filter(n() >= 20) %>%
     summarize(err = 100 * (mean(obs) - mean(p)), .groups = "drop") %>%
@@ -220,6 +237,10 @@ add_year_bands <- function(y, d, mean_rmse) {
 study_lakes <- c("First Lake", "Greiner Lake", "Inuhuktok Lake", "Nakyulik Lake", "Second Lake")
 stream_d <- read_daily("Freshwater Creek");  stream_y <- add_se(read_yearly("Freshwater Creek"), stream_d, pct_rmse$stream)
 lake_d   <- read_daily("Average lake (new lakes)"); lake_y <- add_se(read_yearly("Average lake (new lakes)"), lake_d, pct_rmse$lake)
+#Error-adjusted daily temperatures (10 simulated summers per year, from "Manuscript tables and statistics.R"). The figures of daily
+#temperatures (Figs 3c-d, 4c-d, 5, S3.1) use these, not the point predictions, so they match the error-adjusted statistics (Will, Dec 2026)
+fig_sims <- readRDS("Newdata/Error-adjusted daily temperatures (simulated).rds")
+stream_sims <- filter(fig_sims, Site == "Freshwater Creek"); lake_sims <- filter(fig_sims, Site == "Average lake (new lakes)")
 stream_y <- add_year_bands(stream_y, stream_d, stream_mean_rmse); lake_y <- add_year_bands(lake_y, lake_d, lake_mean_rmse)
 #Error-adjusted MWMT (highest 7-day average of the daily maximums) and its 95% band (2.5-97.5% of 1,000 simulated summers),
 #from "Manuscript tables and statistics.R" (Thermal metrics by year.csv, Supplement S3)
@@ -300,7 +321,8 @@ thresh_panel <- function(y, col, title, ylab, colour) {
     labs(title = title, x = "Year", y = ylab) + theme_ms
 }
 
-warming_figure <- function(d, y, band, wb) { #wb = "stream" or "lake", named in every panel title (Will, 12-08)
+#warming_figure <- function(d, y, band, wb) { #wb = "stream" or "lake", named in every panel title (Will, 12-08)
+warming_figure <- function(d, y, band, wb, sims) { #sims = simulated (error-adjusted) daily temperatures for panels c and d
   #(trend_panel(y, "a  Summer mean and maximum") | season_panel(d, "b  Seasonal pattern by year")) /
   #(trend_panel(y, "a  Summer mean and MWMT") | season_panel(d, "b  Seasonal pattern by year")) /
   (trend_panel(y, paste0("a  Summer ", wb, " mean and MWMT")) | season_panel(d, paste0("b  ", tools::toTitleCase(wb), " seasonal pattern by year"))) /
@@ -308,17 +330,21 @@ warming_figure <- function(d, y, band, wb) { #wb = "stream" or "lake", named in 
        #decade_panel(d, "pred_max", "d  Daily maximum by decade", "Daily maximum water temperature (\u00B0C)")) /
     #(thresh_panel(y, "Percent_days_max_above_16_error_adjusted", "e  Days above 16 \u00B0C", "Days with maximum > 16 \u00B0C (%)", "red3") |
        #thresh_panel(y, "Percent_days_mean_8_12_error_adjusted", "f  Days at 8\u201312 \u00B0C", "Days with mean 8\u201312 \u00B0C (%)", "#0072B2"))
-    (decade_panel(d, "pred_mean", paste0("c  Daily ", wb, " mean by decade"), "Daily mean water temperature (\u00B0C)") |
-       decade_panel(d, "pred_max", paste0("d  Daily ", wb, " maximum by decade"), "Daily maximum water temperature (\u00B0C)")) /
+    #(decade_panel(d, "pred_mean", paste0("c  Daily ", wb, " mean by decade"), "Daily mean water temperature (\u00B0C)") |
+       #decade_panel(d, "pred_max", paste0("d  Daily ", wb, " maximum by decade"), "Daily maximum water temperature (\u00B0C)")) /
+    (decade_panel(sims, "sim_mean", paste0("c  Daily ", wb, " mean by decade"), "Daily mean water temperature (\u00B0C)") |
+       decade_panel(sims, "sim_max", paste0("d  Daily ", wb, " maximum by decade"), "Daily maximum water temperature (\u00B0C)")) /
     (thresh_panel(y, "Percent_days_max_above_16_error_adjusted", paste0("e  ", tools::toTitleCase(wb), " days above 16 \u00B0C"), "Days with maximum > 16 \u00B0C (%)", "red3") |
        thresh_panel(y, "Percent_days_mean_8_12_error_adjusted", paste0("f  ", tools::toTitleCase(wb), " days at 8\u201312 \u00B0C"), "Days with mean 8\u201312 \u00B0C (%)", "#0072B2"))
 }
 
 #ggsave(plot = warming_figure(stream_d, stream_y, NULL), "Figures/Manuscript/Fig 3 Freshwater Creek warming.jpeg",
-ggsave(plot = warming_figure(stream_d, stream_y, NULL, "stream"), "Figures/Manuscript/Fig 3 Freshwater Creek warming.jpeg",
+#ggsave(plot = warming_figure(stream_d, stream_y, NULL, "stream"), "Figures/Manuscript/Fig 3 Freshwater Creek warming.jpeg",
+ggsave(plot = warming_figure(stream_d, stream_y, NULL, "stream", stream_sims), "Figures/Manuscript/Fig 3 Freshwater Creek warming.jpeg",
        width = 18, height = 22, units = "cm", dpi = 300, bg = "white")
 #ggsave(plot = warming_figure(lake_d, lake_y, lakes_band), "Figures/Manuscript/Fig 4 lake warming.jpeg",
-ggsave(plot = warming_figure(lake_d, lake_y, lakes_band, "lake"), "Figures/Manuscript/Fig 4 lake warming.jpeg",
+#ggsave(plot = warming_figure(lake_d, lake_y, lakes_band, "lake"), "Figures/Manuscript/Fig 4 lake warming.jpeg",
+ggsave(plot = warming_figure(lake_d, lake_y, lakes_band, "lake", lake_sims), "Figures/Manuscript/Fig 4 lake warming.jpeg",
        width = 18, height = 22, units = "cm", dpi = 300, bg = "white")
 
 
@@ -327,33 +353,60 @@ ggsave(plot = warming_figure(lake_d, lake_y, lakes_band, "lake"), "Figures/Manus
 #tagging data (tan = out-migration, grey = return; light = middle 90% of fish, dark = middle 50%).
 #Lake panels: fish periods to be added later.
 
-seasonal_panel <- function(d, col, ylab, xlim, migration = FALSE, title = NULL) {
+#seasonal_panel <- function(d, col, ylab, xlim, migration = FALSE, title = NULL) {
+seasonal_panel <- function(d, col, ylab, xlim, migration = FALSE, title = NULL, ymax = 18) { #ymax: simulated summers run past 18 C
+  #d = simulated (error-adjusted) summers: points = the first simulated summer of each year (one plausible version of it);
+  #lines = the average of the simulated summers for each day (the error-adjusted daily curve)
+  pts <- filter(d, Sim == 1)
+  avg <- d %>% group_by(Year, DOY) %>% summarise(v = mean(.data[[col]]), .groups = "drop")
   p <- ggplot(d)
   if (migration) p <- p +
-      annotate("rect", xmin = 176, xmax = 198, ymin = 0, ymax = 18, fill = "tan1", alpha = 0.5) + #90th percentile of out-migration
-      annotate("rect", xmin = 180, xmax = 190, ymin = 0, ymax = 18, fill = "tan1", alpha = 0.5) + #50th percentile
-      annotate("rect", xmin = 233, xmax = 249, ymin = 0, ymax = 18, fill = "gray70", alpha = 0.6) + #90th percentile of return
-      annotate("rect", xmin = 238, xmax = 245, ymin = 0, ymax = 18, fill = "gray70", alpha = 0.6) #50th percentile
+      #annotate("rect", xmin = 176, xmax = 198, ymin = 0, ymax = 18, fill = "tan1", alpha = 0.5) + #90th percentile of out-migration
+      annotate("rect", xmin = 176, xmax = 198, ymin = 0, ymax = ymax, fill = "tan1", alpha = 0.5) + #90th percentile of out-migration
+      #annotate("rect", xmin = 180, xmax = 190, ymin = 0, ymax = 18, fill = "tan1", alpha = 0.5) + #50th percentile
+      annotate("rect", xmin = 180, xmax = 190, ymin = 0, ymax = ymax, fill = "tan1", alpha = 0.5) + #50th percentile
+      #annotate("rect", xmin = 233, xmax = 249, ymin = 0, ymax = 18, fill = "gray70", alpha = 0.6) + #90th percentile of return
+      annotate("rect", xmin = 233, xmax = 249, ymin = 0, ymax = ymax, fill = "gray70", alpha = 0.6) + #90th percentile of return
+      #annotate("rect", xmin = 238, xmax = 245, ymin = 0, ymax = 18, fill = "gray70", alpha = 0.6) #50th percentile
+      annotate("rect", xmin = 238, xmax = 245, ymin = 0, ymax = ymax, fill = "gray70", alpha = 0.6) #50th percentile
   p +
     geom_hline(yintercept = 16, linetype = "dashed", col = "red3", linewidth = 0.6) +
-    geom_point(aes(x = DOY, y = .data[[col]]), col = "black", alpha = 0.3, size = 0.8) +
-    geom_smooth(aes(x = DOY, y = .data[[col]], group = Year), col = "#008E9B", linewidth = 0.4, se = FALSE, alpha = 0.3) +
-    geom_smooth(aes(x = DOY, y = .data[[col]]), col = "#BF4E1E", linewidth = 1.5) +
+    #geom_point(aes(x = DOY, y = .data[[col]]), col = "black", alpha = 0.3, size = 0.8) +
+    #geom_smooth(aes(x = DOY, y = .data[[col]], group = Year), col = "#008E9B", linewidth = 0.4, se = FALSE, alpha = 0.3) +
+    #geom_smooth(aes(x = DOY, y = .data[[col]]), col = "#BF4E1E", linewidth = 1.5) +
+    geom_point(data = pts, aes(x = DOY, y = .data[[col]]), col = "black", alpha = 0.3, size = 0.8) +
+    geom_smooth(data = avg, aes(x = DOY, y = v, group = Year), col = "#008E9B", linewidth = 0.4, se = FALSE, alpha = 0.3) +
+    geom_smooth(data = avg, aes(x = DOY, y = v), col = "#BF4E1E", linewidth = 1.5) +
     annotate("rect", xmin = -Inf, xmax = Inf, ymin = 8, ymax = 12, fill = "#0072B2", alpha = 0.35) + #8-12 C band drawn on top of the data and lines
     labs(x = "Day of Year", y = ylab, title = title) +
     theme_cowplot(font_size = 10, font_family = font_family) +
     theme(plot.title = element_text(size = 10, face = "bold", hjust = 0)) +
     scale_x_continuous(limits = xlim, breaks = seq(160, 280, by = 10), expand = c(0, 0)) +
-    scale_y_continuous(limits = c(0, 18), breaks = seq(0, 18, by = 2), expand = c(0, 0))
+    #scale_y_continuous(limits = c(0, 18), breaks = seq(0, 18, by = 2), expand = c(0, 0))
+    scale_y_continuous(limits = c(0, ymax), breaks = seq(0, ymax, by = 2), expand = c(0, 0))
 }
 
-fig5 <- (seasonal_panel(stream_d, "pred_mean", "Mean Daily Temperature", c(170, 261), TRUE, "a  Freshwater Creek") |
-           seasonal_panel(stream_d, "pred_max", "Max Daily Temperature", c(170, 261), TRUE, "b")) /
-  (seasonal_panel(lake_d, "pred_mean", "Mean Daily Temperature", c(175, 275), FALSE, "c  Lakes (average lake)") |
-     seasonal_panel(lake_d, "pred_max", "Max Daily Temperature", c(175, 275), FALSE, "d"))
+#fig5 <- (seasonal_panel(stream_d, "pred_mean", "Mean Daily Temperature", c(170, 261), TRUE, "a  Freshwater Creek") |
+           #seasonal_panel(stream_d, "pred_max", "Max Daily Temperature", c(170, 261), TRUE, "b")) /
+  #(seasonal_panel(lake_d, "pred_mean", "Mean Daily Temperature", c(175, 275), FALSE, "c  Lakes (average lake)") |
+     #seasonal_panel(lake_d, "pred_max", "Max Daily Temperature", c(175, 275), FALSE, "d"))
+#fig5 <- (seasonal_panel(stream_sims, "sim_mean", "Mean Daily Temperature", c(170, 261), TRUE, "a  Freshwater Creek") |
+           #seasonal_panel(stream_sims, "sim_max", "Max Daily Temperature", c(170, 261), TRUE, "b")) /
+  #(seasonal_panel(lake_sims, "sim_mean", "Mean Daily Temperature", c(175, 275), FALSE, "c  Lakes (average lake)") |
+     #seasonal_panel(lake_sims, "sim_max", "Max Daily Temperature", c(175, 275), FALSE, "d"))
+#y axis to the warmest plotted day (simulated creek days reach about 22.5 C, lake days about 18.5 C)
+fig5 <- (seasonal_panel(stream_sims, "sim_mean", "Mean Daily Temperature", c(170, 261), TRUE, "a  Freshwater Creek", ymax = 24) |
+           seasonal_panel(stream_sims, "sim_max", "Max Daily Temperature", c(170, 261), TRUE, "b", ymax = 24)) /
+  (seasonal_panel(lake_sims, "sim_mean", "Mean Daily Temperature", c(175, 275), FALSE, "c  Lakes (average lake)", ymax = 20) |
+     seasonal_panel(lake_sims, "sim_max", "Max Daily Temperature", c(175, 275), FALSE, "d", ymax = 20))
+#Taller rows for the wider y axes (Will, 12-09), each row's height in proportion to its range so 1 C takes the same
+#height in the creek and lake panels
+fig5 <- fig5 + plot_layout(heights = c(24, 20))
 
+#ggsave(plot = fig5, "Figures/Manuscript/Fig 5 seasonal exposure.jpeg",
+#       width = 24, height = 15, units = "cm", dpi = 300, bg = "white")
 ggsave(plot = fig5, "Figures/Manuscript/Fig 5 seasonal exposure.jpeg",
-       width = 24, height = 15, units = "cm", dpi = 300, bg = "white")
+       width = 24, height = 17.5, units = "cm", dpi = 300, bg = "white")
 
 
 # Supplement S1: model accuracy on held-out years (stream and lake separately) ---
@@ -386,16 +439,22 @@ box_panel <- function(d, title) {
     geom_hline(yintercept = 16, linewidth = 0.8, col = "red") +
     #geom_boxplot(aes(x = Year - 0.2, y = pred_mean), fill = "#FFA500", alpha = 0.8, width = 0.4, outlier.size = 0.3, linewidth = 0.2) +
     #geom_boxplot(aes(x = Year + 0.2, y = pred_max), fill = "red4", alpha = 0.8, width = 0.4, outlier.size = 0.3, linewidth = 0.2) +
-    geom_boxplot(aes(x = Year - 0.27, y = pred_min), fill = "#0072B2", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
-    geom_boxplot(aes(x = Year, y = pred_mean), fill = "#FFA500", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
-    geom_boxplot(aes(x = Year + 0.27, y = pred_max), fill = "red4", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
+    #geom_boxplot(aes(x = Year - 0.27, y = pred_min), fill = "#0072B2", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
+    #geom_boxplot(aes(x = Year, y = pred_mean), fill = "#FFA500", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
+    #geom_boxplot(aes(x = Year + 0.27, y = pred_max), fill = "red4", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
+    #simulated (error-adjusted) daily values, all 10 simulated summers of each year pooled
+    geom_boxplot(aes(x = Year - 0.27, y = sim_min), fill = "#0072B2", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
+    geom_boxplot(aes(x = Year, y = sim_mean), fill = "#FFA500", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
+    geom_boxplot(aes(x = Year + 0.27, y = sim_max), fill = "red4", alpha = 0.8, width = 0.27, outlier.size = 0.3, linewidth = 0.2) +
     scale_x_continuous(breaks = seq(1950, 2025, by = 5), expand = c(0.01, 0.01)) +
     scale_y_continuous(breaks = seq(0, 20, by = 4)) +
     labs(title = title, x = NULL, y = "Water temperature (\u00B0C)") + theme_ms
 }
 #figS_box <- box_panel(stream_d, "a  Freshwater Creek (orange = daily mean, red = daily maximum)") /
-figS_box <- box_panel(stream_d, "a  Freshwater Creek (blue = daily minimum, orange = daily mean, red = daily maximum)") /
-  (box_panel(lake_d, "b  Lakes (average lake)") + labs(x = "Year"))
+#figS_box <- box_panel(stream_d, "a  Freshwater Creek (blue = daily minimum, orange = daily mean, red = daily maximum)") /
+  #(box_panel(lake_d, "b  Lakes (average lake)") + labs(x = "Year"))
+figS_box <- box_panel(stream_sims, "a  Freshwater Creek (blue = daily minimum, orange = daily mean, red = daily maximum)") /
+  (box_panel(lake_sims, "b  Lakes (average lake)") + labs(x = "Year"))
 #ggsave(plot = figS_box, "Figures/Manuscript/Fig S3 yearly boxplots.jpeg",
 #       width = 30, height = 16, units = "cm", dpi = 300, bg = "white")
 #Drawn at its printed size: a full landscape page in S3 (9 in wide inside 1 in margins, room left for the caption)
@@ -415,8 +474,12 @@ mdd <- fread("Newdata/climate.daily.csv") %>%
   filter(Year >= first_year, days_with_data >= 350) #350+ days also drops the current, unfinished year
 #Trend in the share of days above 0 C (Supplement S3 text): percentage points per decade, with the t-test of the slope
 mdd_fit <- lm(MDD_percent ~ Year, data = mdd)
+#print(c(per_decade = 10 * coef(mdd_fit)[[2]], t = summary(mdd_fit)$coefficients[2, 3], df = mdd_fit$df.residual,
+        #p = summary(mdd_fit)$coefficients[2, 4], years = nrow(mdd)))
+#change over the record = rise of the trend line from the first to the last year (1949-2025), in percentage points and days
 print(c(per_decade = 10 * coef(mdd_fit)[[2]], t = summary(mdd_fit)$coefficients[2, 3], df = mdd_fit$df.residual,
-        p = summary(mdd_fit)$coefficients[2, 4], years = nrow(mdd)))
+        p = summary(mdd_fit)$coefficients[2, 4], years = nrow(mdd), first = min(mdd$Year), last = max(mdd$Year),
+        change_pp = coef(mdd_fit)[[2]] * diff(range(mdd$Year)), change_days = 365 / 100 * coef(mdd_fit)[[2]] * diff(range(mdd$Year))))
 figS_mdd <- ggplot(mdd, aes(x = Year, y = MDD_percent)) +
   geom_col(fill = "lightblue", col = "grey4", linewidth = 0.2) +
   geom_smooth(method = "lm", col = "black", linewidth = 1) +
@@ -454,6 +517,12 @@ figS_metrics <- (metric_panel(pick(metrics_y, creek, "GDD"), "a  Freshwater Cree
 ggsave(plot = figS_metrics, "Figures/Manuscript/Fig S3 thermal metrics.jpeg",
        width = 18, height = 20, units = "cm", dpi = 300, bg = "white")
 
+#Warm part of the season each year: error-adjusted days with daily mean at or above 8 C (Days_8C), same layout as above
+figS_warmdays <- metric_panel(pick(metrics_y, creek, "Days_8C"), "a  Freshwater Creek", "Days at or above 8 \u00B0C", "darkorange3") |
+  metric_panel(pick(metrics_y, avg_lake, "Days_8C"), "b  Average lake", "Days at or above 8 \u00B0C", "darkorange3")
+ggsave(plot = figS_warmdays, "Figures/Manuscript/Fig S3 warm season days.jpeg",
+       width = 18, height = 8, units = "cm", dpi = 300, bg = "white")
+
 figS_heatwaves <- (metric_panel(pick(heatwaves_y, creek, "Heat_wave_days"), "a  Freshwater Creek", "Heat wave days", "red3") |
                      metric_panel(pick(heatwaves_y, avg_lake, "Heat_wave_days"), "b  Average lake", "Heat wave days", "red3")) /
   (metric_panel(pick(heatwaves_y, creek, "Cumulative_intensity"), "c", "Cumulative intensity (\u00B0C-days)", "darkred") |
@@ -489,25 +558,33 @@ ggsave(plot = figS_season, "Figures/Manuscript/Fig S3 air 4C season.jpeg",
 # Supplement S1: why point predictions undercount days above 16 C (Fig S1.3) -------
 #Freshwater Creek daily max, held-out years (each summer predicted from a model fit to the other summers).
 #Uses the same error adjustment as the hindcast tool: a typical miss for each predicted temp (spread line x sqrt(pi/2))
-#times the real (right-skewed) shape of the held-out errors.
+#times the real (right-skewed) shape of the held-out errors of days with a similar predicted temperature (below 4, 4-8,
+#8-12 and above 12 C). The three example days in panel a are all predicted above 12 C, so they use that class.
 #  a: possible real daily max for days predicted at 13, 15 and 17 C, shaded above 16 C (the chance the day tops 16 C)
 #  b: how many logger days were predicted just below vs above 16 C
 #  c: observed days above 16 C vs the error-adjusted expectation, by predicted daily max
 p_max <- params[params$model == "stream_max", ]
 spread_a <- get_value(p_max, "spread_intercept", "study"); spread_b <- get_value(p_max, "spread_slope", "study")
-std_errors <- get_value(p_max, "std_error", "study")
-error_shape <- ecdf(std_errors)
+# std_errors <- get_value(p_max, "std_error", "study")
+# error_shape <- ecdf(std_errors)
+e_max <- filter(p_max, item == "std_error", group == "study")
+class_shape <- lapply(split(e_max$value, e_max$term), ecdf) #term = upper edge of the predicted temperature class
+std_errors <- e_max$value[e_max$term == "Inf"] #days predicted above 12 C
+error_shape <- class_shape[["Inf"]]
 typical_miss <- function(fit) pmax((spread_a + spread_b * fit) * sqrt(pi / 2), 0.1)
 
 s1_dat <- train %>% filter(model == "stream_max") %>%
-  mutate(fit = loyo_fit, p16 = 1 - error_shape((16 - fit) / typical_miss(fit)))
+  # mutate(fit = loyo_fit, p16 = 1 - error_shape((16 - fit) / typical_miss(fit)))
+  mutate(fit = loyo_fit, Class = as.character(cut(fit, c(-Inf, 4, 8, 12, Inf), labels = c(4, 8, 12, Inf))),
+         p16 = mapply(function(f, k) if (is.na(k)) NA else 1 - class_shape[[k]]((16 - f) / typical_miss(f)), fit, Class))
 
 #a. spread of the real value for three example predictions
 example_days <- list()
 for (pred in c(13, 15, 17)) {
   dens <- density(pred + std_errors * typical_miss(pred), from = 6, to = 24, n = 512)
   example_days[[as.character(pred)]] <- data.frame(Predicted = paste0("Predicted ", pred, " \u00B0C: ",
-                                                                      round(100 * (1 - error_shape((16 - pred) / typical_miss(pred)))), "% above 16"),
+                                                                      #round(100 * (1 - error_shape((16 - pred) / typical_miss(pred)))), "% above 16"),
+                                                                      round(100 * (1 - error_shape((16 - pred) / typical_miss(pred))), 1), "% above 16"),
                                                    x = dens$x, y = dens$y)
 }
 example_days <- bind_rows(example_days)

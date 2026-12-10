@@ -1,7 +1,7 @@
 Approach,Days_above_16
 "Observed",20
 "Point predictions",3
-"Error-adjusted (used)",19.61
+"Error-adjusted (used)",20.8854901960784
 "Normal errors",16.2471789566417
 "Quantile regression",10
 "Log model",22.972342186574

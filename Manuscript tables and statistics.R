@@ -157,17 +157,38 @@ lmg_table %>% group_by(Model) %>%
 #(spread line x sqrt(pi/2), at least 0.1 C) and the real shape of the held-out errors (empirical distribution of
 #errors / typical miss). Stream and study lakes use the leave-one-year-out errors ("study"), new lakes the
 #leave-one-lake-out errors ("new").
+#The shape comes from held-out days with a similar predicted temperature (below 4, 4-8, 8-12 and above 12 C), the
+#same classes as the error-adjusted thermal metrics below. One shape for all days found only 18 of the 36 held-out
+#lake days above 16 C, because warm lake days tend to come in warmer than predicted (Will, Dec 2026)
 heldout_chances <- function(mod, fit_col, group) {
   p <- params[params$model == mod, ]
   d <- held_out %>% filter(model == mod, !is.na(.data[[fit_col]])) %>% mutate(fit = .data[[fit_col]])
   d$typical_error <- pmax((get_value(p, "spread_intercept", group) + get_value(p, "spread_slope", group) * d$fit) * sqrt(pi / 2), 0.1)
-  std_errors <- get_value(p, "std_error", group)
-  error_shape <- ecdf(std_errors)
-  q <- quantile(std_errors, c(0.025, 0.975), names = FALSE)
-  d %>% mutate(PI_low = fit + q[1] * typical_error, PI_high = fit + q[2] * typical_error,
-               p_max_above_16 = 1 - error_shape((16 - fit) / typical_error),
-               p_mean_8_12 = error_shape((12 - fit) / typical_error) - error_shape((8 - fit) / typical_error),
-               p_min_below_8 = error_shape((8 - fit) / typical_error))
+  # std_errors <- get_value(p, "std_error", group)
+  # error_shape <- ecdf(std_errors)
+  # q <- quantile(std_errors, c(0.025, 0.975), names = FALSE)
+  # d %>% mutate(PI_low = fit + q[1] * typical_error, PI_high = fit + q[2] * typical_error,
+  #              p_max_above_16 = 1 - error_shape((16 - fit) / typical_error),
+  #              p_mean_8_12 = error_shape((12 - fit) / typical_error) - error_shape((8 - fit) / typical_error),
+  #              p_min_below_8 = error_shape((8 - fit) / typical_error))
+  e <- p[p$item == "std_error" & p$group == group, ]
+  class_errors <- split(e$value, e$term) #term = upper edge of the predicted temperature class (4, 8, 12, Inf)
+  d$Class <- as.character(cut(d$fit, c(-Inf, 4, 8, 12, Inf), labels = c(4, 8, 12, Inf)))
+  q <- sapply(class_errors, quantile, c(0.025, 0.975), names = FALSE) #2.5% and 97.5% errors of each class
+  #Chance each day is at or below temperature x
+  chance_below <- function(x) {
+    out <- rep(NA_real_, nrow(d))
+    for (k in names(class_errors)) {
+      i <- which(d$Class == k)
+      out[i] <- ecdf(class_errors[[k]])((x - d$fit[i]) / d$typical_error[i])
+    }
+    out
+  }
+  d %>% mutate(PI_low = fit + q[1, Class] * typical_error, PI_high = fit + q[2, Class] * typical_error,
+               p_max_above_16 = 1 - chance_below(16),
+               p_mean_8_12 = chance_below(12) - chance_below(8),
+               p_min_below_8 = chance_below(8),
+               p_above_14 = 1 - chance_below(14)) #only for the 14-16 C check in the warm extremes section
 }
 
 #95% prediction interval coverage in held-out data (should be close to 95%)
@@ -197,6 +218,19 @@ table_s1.5 <- bind_rows(table_s1.5)
 table_s1.5
 #write.csv(table_s1.5, "Tables/Table S1.5 held-out threshold days.csv", row.names = FALSE)
 fwrite(table_s1.5, "Tables/Table S1.5 held-out threshold days.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
+
+#Why the error shape comes from days with a similar predicted temperature (Will, Dec 2026): with one shape for all days
+#(the tool before Dec 2026), the expected held-out lake days above 16 C were about half the observed days, because warm
+#lake days tend to come in warmer than predicted. Observed days, expected days with the classes (used) and with one shape,
+#and the average error (observed - predicted, C) on days predicted above 12 C
+shape_check <- function(mod) {
+  d <- heldout_chances(mod, "loyo_fit", "study")
+  one_shape <- ecdf(get_value(params[params$model == mod, ], "std_error", "study"))
+  c(Observed = sum(d$water > 16), Expected_classes = sum(d$p_max_above_16),
+    Expected_one_shape = sum(1 - one_shape((16 - d$fit) / d$typical_error)),
+    Mean_error_predicted_above_12C = mean((d$water - d$fit)[d$fit > 12]))
+}
+print(round(rbind(Creek = shape_check("stream_max"), Lakes = shape_check("lake_max")), 2))
 
 #The stream errors are right-skewed on warm days: on days predicted above 13 C, most days come in a bit cooler
 #than predicted (median error below 0) but the few warmer days are much warmer
@@ -263,7 +297,8 @@ warm_alternatives <- data.frame(Approach = c("Observed", "Point predictions", "E
                                 Days_above_16 = c(sum(stream_max$water > 16), sum(d$fit > 16), sum(d$p_max_above_16), normal_days, quantile_days, log_days))
 warm_alternatives
 c(Observed_14_16 = sum(stream_max$water > 14 & stream_max$water <= 16), Log_model_14_16 = log_days_14_16,
-  Error_adjusted_14_16 = sum((1 - ecdf(get_value(params[params$model == "stream_max", ], "std_error", "study"))((14 - d$fit) / d$typical_error)) - d$p_max_above_16))
+  #Error_adjusted_14_16 = sum((1 - ecdf(get_value(params[params$model == "stream_max", ], "std_error", "study"))((14 - d$fit) / d$typical_error)) - d$p_max_above_16))
+  Error_adjusted_14_16 = sum(d$p_above_14 - d$p_max_above_16))
 #write.csv(warm_alternatives, "Tables/Warm extreme alternatives.csv", row.names = FALSE)
 fwrite(warm_alternatives, "Tables/Warm extreme alternatives.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 
@@ -350,12 +385,16 @@ table2 %>% mutate(across(where(is.numeric), ~ round(.x, 2)))
 # Trends 1949-2026 (Results) ---------------------------------------------------
 #Linear regression of each yearly value on year, reported per decade, plus the 1950s and 2020s (2020-2026) means
 #(t and df = t statistic and residual degrees of freedom of the slope, reported with each p-value)
+#Change_1949_2026 = change over the record: the rise of the trend line from the first to the last year (slope x 77 years
+#for 1949-2026). The Results report every trend per decade and as this change, not as 1950s vs 2020s means (Will, Dec 2026)
 trend_row <- function(site, metric, y) {
   f <- lm(y[[metric]] ~ y$Year)
   #data.frame(Site = site, Metric = metric, Per_decade = 10 * coef(f)[[2]], p = summary(f)$coefficients[2, 4],
   data.frame(Site = site, Metric = metric, Per_decade = 10 * coef(f)[[2]], t = summary(f)$coefficients[2, 3], df = f$df.residual, p = summary(f)$coefficients[2, 4],
              Mean_1950s = mean(y[[metric]][y$Year >= 1950 & y$Year <= 1959]),
-             Mean_2020s = mean(y[[metric]][y$Year >= 2020]))
+             #Mean_2020s = mean(y[[metric]][y$Year >= 2020]))
+             Mean_2020s = mean(y[[metric]][y$Year >= 2020]),
+             Change_1949_2026 = coef(f)[[2]] * diff(range(y$Year[!is.na(y[[metric]])])))
 }
 trends <- list()
 for (site in sites) {
@@ -376,6 +415,9 @@ air <- read.csv("Hindcast tool/Example air temperature - Cambridge Bay.csv") %>%
   summarise(Summer_air = mean(Mean_air, na.rm = TRUE), Days = sum(!is.na(Mean_air)), .groups = "drop") %>%
   filter(Days >= 60)
 trends[["air"]] <- trend_row("Cambridge Bay air", "Summer_air", air)
+#Air temperature index of the open-water (4 C) season (Supplement S3.5; the index is made in "Lake Temperature Modeling Daily.R")
+air_index <- read.csv("Newdata/Air 4 C season index.csv")
+for (metric in c("Air_start", "Air_end", "Length")) trends[[paste("air index", metric)]] <- trend_row("Cambridge Bay air (4 C season index)", metric, air_index)
 
 trends <- bind_rows(trends)
 trends %>% as_tibble() %>% mutate(across(where(is.numeric), ~ signif(.x, 3))) %>% print(n = 50)
@@ -405,7 +447,8 @@ for (site in sites) {
   }
 }
 #table_s1.6 <- bind_rows(table_s1.6) %>% dplyr::select(Site, Metric, Mean, Mean_1950s, Mean_2020s, Per_decade, p)
-table_s1.6 <- bind_rows(table_s1.6) %>% dplyr::select(Site, Metric, Mean, Mean_1950s, Mean_2020s, Per_decade, t, df, p)
+#table_s1.6 <- bind_rows(table_s1.6) %>% dplyr::select(Site, Metric, Mean, Mean_1950s, Mean_2020s, Per_decade, t, df, p)
+table_s1.6 <- bind_rows(table_s1.6) %>% dplyr::select(Site, Metric, Mean, Mean_1950s, Mean_2020s, Per_decade, t, df, p, Change_1949_2026)
 table_s1.6 %>% as_tibble() %>% mutate(across(where(is.numeric), ~ round(.x, 3))) %>% print(n = 50)
 #write.csv(table_s1.6, "Tables/Table S1.6 point estimate vs error adjusted.csv", row.names = FALSE)
 fwrite(table_s1.6, "Tables/Table S1.6 point estimate vs error adjusted.csv", row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
@@ -479,6 +522,8 @@ fwrite(migration, "Tables/Migration window temperatures.csv", row.names = FALSE,
 #  MDD  = melting degree days, base 0 C: sum of daily means above 0 C
 #  MWAT = highest 7-day average of the daily means;  MWMT = highest 7-day average of the daily maximums
 #  Max_1d ... Max_30d = highest 1, 2, 4, 14 and 30-day average of the daily means (the highest 7-day average is the MWAT)
+#  Days_8C = days with daily mean at or above 8 C, the warm part of the season (bottom of the 8-12 C growth range;
+#            the per-year version of the 1950s vs 2020-2026 seasonal-curve comparison below). Manuscript only, not in the shared files
 #Point predictions smooth out the extremes (the same reason point predictions undercount days above 16 C), so every metric
 #is also ERROR-ADJUSTED: we simulate 1,000 versions of each summer by adding realistic errors to the daily predictions, work out
 #the metric for each version, and report the average (error-adjusted value) and the 2.5-97.5% range (95% band).
@@ -545,7 +590,9 @@ season_metrics <- function(daily_mean, daily_max, scale) {
   out <- data.frame(GDD = scale * rowSums(pmax(daily_mean - 4, 0), na.rm = TRUE),
                     MDD = scale * rowSums(pmax(daily_mean, 0), na.rm = TRUE),
                     MWAT = max_window_mean(daily_mean, 7),
-                    MWMT = max_window_mean(daily_max, 7))
+                    #MWMT = max_window_mean(daily_max, 7))
+                    MWMT = max_window_mean(daily_max, 7),
+                    Days_8C = scale * rowSums(daily_mean >= 8, na.rm = TRUE))
   for (k in windows) out[[paste0("Max_", k, "d")]] <- max_window_mean(daily_mean, k)
   out
 }
@@ -585,6 +632,7 @@ metric_trends <- metrics %>% group_by(Site, Metric) %>%
     data.frame(Mean = mean(.x$Error_adjusted), Mean_point = mean(.x$Point), Mean_1950s = mean(.x$Error_adjusted[.x$Year >= 1950 & .x$Year <= 1959]),
                #Mean_2020_2026 = mean(.x$Error_adjusted[.x$Year >= 2020]), Per_decade = 10 * coef(f)[[2]], p = summary(f)$coefficients[2, 4],
                Mean_2020_2026 = mean(.x$Error_adjusted[.x$Year >= 2020]), Per_decade = 10 * coef(f)[[2]], t = summary(f)$coefficients[2, 3], df = f$df.residual, p = summary(f)$coefficients[2, 4],
+               Change_1949_2026 = coef(f)[[2]] * diff(range(.x$Year)),
                Band_width = mean(.x$High_95 - .x$Low_95))
   }) %>% ungroup()
 metric_trends %>% filter(Site %in% c("Freshwater Creek", "Average lake (new lakes)")) %>%
@@ -761,7 +809,9 @@ heatwave_trends <- heatwaves %>% filter(!is.na(Error_adjusted)) %>% group_by(Sit
                Point_1950s = mean(.x$Point[.x$Year >= 1950 & .x$Year <= 1959], na.rm = TRUE),
                Point_2020_2026 = mean(.x$Point[.x$Year >= 2020], na.rm = TRUE),
                #Per_decade = 10 * coef(f)[[2]], p = summary(f)$coefficients[2, 4])
-               Per_decade = 10 * coef(f)[[2]], t = summary(f)$coefficients[2, 3], df = f$df.residual, p = summary(f)$coefficients[2, 4])
+               #Per_decade = 10 * coef(f)[[2]], t = summary(f)$coefficients[2, 3], df = f$df.residual, p = summary(f)$coefficients[2, 4])
+               Per_decade = 10 * coef(f)[[2]], t = summary(f)$coefficients[2, 3], df = f$df.residual, p = summary(f)$coefficients[2, 4],
+               Change_1949_2026 = coef(f)[[2]] * diff(range(.x$Year)))
   }) %>% ungroup()
 heatwave_trends %>% filter(Site %in% c("Freshwater Creek", "Average lake (new lakes)")) %>%
   mutate(across(where(is.numeric), ~ signif(.x, 3))) %>% print(n = 20)
@@ -875,7 +925,8 @@ product_yearly <- function(site) {
 metric_units <- function(m) case_when(m %in% c("GDD", "MDD", "Cumulative_intensity") ~ "C-days", m == "Heat_waves" ~ "count",
                                       grepl("^Heat_wave_days", m) ~ "days", TRUE ~ "C")
 product_metrics <- function(site) bind_rows(metrics %>% filter(Site == site), heatwaves %>% filter(Site == site)) %>%
-  filter(!is.na(Error_adjusted)) %>%
+  #filter(!is.na(Error_adjusted)) %>%
+  filter(!is.na(Error_adjusted), Metric != "Days_8C") %>% #Days_8C is for the manuscript; the shared files keep their metrics (Supplement S2)
   transmute(Site = product_site[[site]], Year, Metric, Units = metric_units(Metric),
             #Error_adjusted, Lower95 = Low_95, Upper95 = High_95) %>%
             Error_adjusted, PI95_lower = Low_95, PI95_upper = High_95) %>%
@@ -888,3 +939,43 @@ for (k in names(products)) {
   fwrite(bind_rows(lapply(product_lakes, products[[k]])), paste0(product_dir, "/Lakes ", k, " 1949-2026.csv"), row.names = FALSE, na = "NA", dateTimeAs = "write.csv")
 }
 list.files(product_dir)
+
+
+# Simulated daily temperatures for the figures (Figs 3c-d, 4c-d, 5, S3.1) -------
+#The figures of daily temperatures show error-adjusted values, like the statistics (Will, Dec 2026). Point predictions
+#are too smooth: they almost never reach 16 C in the lakes, while the error-adjusted counts say some days do. Same
+#simulation as the thermal metrics above (held-out error size, shape and day-to-day persistence), done separately for
+#the daily mean, maximum and minimum. 10 simulated summers per year are kept: Fig 5 plots the first one (one plausible
+#version of each summer), and the decade distributions and yearly boxplots pool all 10. The average of the simulated
+#summers for a day is its error-adjusted daily value (used for the curves in Fig 5).
+set.seed(1)
+n_fig_sims <- 10
+fig_sims <- list()
+for (site in c("Freshwater Creek", "Average lake (new lakes)")) {
+  wb <- metric_sites[[site]]
+  group <- ifelse(site == "Average lake (new lakes)", "new", "study")
+  fit_col <- ifelse(group == "new", "lolo_fit", "loyo_fit")
+  ep <- list(mean = error_pieces(paste0(wb, "_mean"), group, fit_col), max = error_pieces(paste0(wb, "_max"), group, fit_col),
+             min = error_pieces(paste0(wb, "_min"), group, fit_col))
+  d <- read_daily(site)
+  for (yr in sort(unique(d$Year))) {
+    s <- d %>% filter(Year == yr) %>% arrange(Date)
+    s <- data.frame(Date = seq(min(s$Date), max(s$Date), by = "1 day")) %>% left_join(s, by = "Date") #missing days stay NA
+    sim <- list(mean = simulate_season(s$pred_mean, ep$mean)[1:n_fig_sims, , drop = FALSE],
+                max = simulate_season(s$pred_max, ep$max)[1:n_fig_sims, , drop = FALSE],
+                min = simulate_season(s$pred_min, ep$min)[1:n_fig_sims, , drop = FALSE])
+    fig_sims[[paste(site, yr)]] <- data.frame(Site = site, Year = yr, DOY = rep(yday(s$Date), each = n_fig_sims),
+                                              Sim = rep(1:n_fig_sims, times = nrow(s)), sim_mean = as.vector(sim$mean),
+                                              sim_max = as.vector(sim$max), sim_min = as.vector(sim$min)) %>%
+      filter(!is.na(sim_mean))
+  }
+}
+fig_sims <- bind_rows(fig_sims)
+saveRDS(fig_sims, "Newdata/Error-adjusted daily temperatures (simulated).rds")
+#Check: days with daily max above 16 C in the plotted summers vs the error-adjusted expectation (sum of each day's chance)
+for (site in c("Freshwater Creek", "Average lake (new lakes)")) {
+  expected <- sum(read_daily(site)$p_max_above_16, na.rm = TRUE)
+  x <- fig_sims %>% filter(Site == site) %>% group_by(Sim) %>% summarise(above_16 = sum(sim_max > 16), .groups = "drop")
+  print(c(site = site, expected_days_above_16 = round(expected, 1), Fig5_summer_1 = x$above_16[x$Sim == 1],
+          mean_of_10 = mean(x$above_16), highest_sim_max = round(max(fig_sims$sim_max[fig_sims$Site == site]), 1)))
+}

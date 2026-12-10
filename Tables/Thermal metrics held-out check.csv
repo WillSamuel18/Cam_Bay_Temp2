@@ -3,6 +3,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "stream","Year left out","All held-out errors","FreshwaterCreek",2022,88,"MDD",685.429202651515,776.191800225319,779.889520093299,676.985464495188,886.420715695998
 "stream","Year left out","All held-out errors","FreshwaterCreek",2022,88,"MWAT",13.6605446428571,12.6629284517972,14.2507244674218,11.6186800438307,16.9184841760013
 "stream","Year left out","All held-out errors","FreshwaterCreek",2022,88,"MWMT",14.913,13.9461875321226,15.7838433110479,12.3450475806191,19.3331302540985
+"stream","Year left out","All held-out errors","FreshwaterCreek",2022,88,"Days_8C",39,55,51.737,39,62
 "stream","Year left out","All held-out errors","FreshwaterCreek",2022,88,"Max_1d",14.4761458333333,14.0148799548296,16.6763731518898,12.833696591596,18.5214582653142
 "stream","Year left out","All held-out errors","FreshwaterCreek",2022,88,"Max_2d",14.3791979166667,13.641147047288,16.1046476779275,12.434395201786,18.0905584095054
 "stream","Year left out","All held-out errors","FreshwaterCreek",2022,88,"Max_4d",14.0329583333333,13.4234392876968,15.2385904117734,12.091873355239,17.735464774202
@@ -12,6 +13,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "stream","Year left out","Own summer left out","FreshwaterCreek",2022,88,"MDD",685.429202651515,776.191800225319,811.323194512307,720.104970966742,913.006190314579
 "stream","Year left out","Own summer left out","FreshwaterCreek",2022,88,"MWAT",13.6605446428571,12.6629284517972,14.6060469765347,11.924834412707,16.9801652947833
 "stream","Year left out","Own summer left out","FreshwaterCreek",2022,88,"MWMT",14.913,13.9461875321226,16.3599676936905,12.8697803791121,19.3686608865936
+"stream","Year left out","Own summer left out","FreshwaterCreek",2022,88,"Days_8C",39,55,54.99,45,64
 "stream","Year left out","Own summer left out","FreshwaterCreek",2022,88,"Max_1d",14.4761458333333,14.0148799548296,17.0032604207077,12.9617694702052,18.5214582653142
 "stream","Year left out","Own summer left out","FreshwaterCreek",2022,88,"Max_2d",14.3791979166667,13.641147047288,16.4548104657565,12.6717294383226,18.1912635679905
 "stream","Year left out","Own summer left out","FreshwaterCreek",2022,88,"Max_4d",14.0329583333333,13.4234392876968,15.5850176044893,12.3025308731671,17.785592144499
@@ -21,6 +23,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "stream","Year left out","All held-out errors","FreshwaterCreek",2023,83,"MDD",766.362655003987,651.222275321227,664.943940512471,567.131287066988,772.492323650046
 "stream","Year left out","All held-out errors","FreshwaterCreek",2023,83,"MWAT",17.0264702380952,13.0334487360919,14.5336478390485,11.2859251479782,17.2965311062991
 "stream","Year left out","All held-out errors","FreshwaterCreek",2023,83,"MWMT",18.3171428571429,13.6018510155592,14.9981878465959,11.5814938544947,18.9259677198518
+"stream","Year left out","All held-out errors","FreshwaterCreek",2023,83,"Days_8C",40,40,38.118,28,46
 "stream","Year left out","All held-out errors","FreshwaterCreek",2023,83,"Max_1d",17.86875,13.868017381967,16.3209636853387,12.2560171773484,18.3383097320943
 "stream","Year left out","All held-out errors","FreshwaterCreek",2023,83,"Max_2d",17.6268541666667,13.7464374360835,15.8292159617437,12.0316742760096,18.1866905120064
 "stream","Year left out","All held-out errors","FreshwaterCreek",2023,83,"Max_4d",17.3453333333333,13.4767109293017,15.1876750053765,11.6783509160016,17.8104429476241
@@ -30,6 +33,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "stream","Year left out","Own summer left out","FreshwaterCreek",2023,83,"MDD",766.362655003987,651.222275321227,635.544590493386,553.300014574052,708.792709766392
 "stream","Year left out","Own summer left out","FreshwaterCreek",2023,83,"MWAT",17.0264702380952,13.0334487360919,12.5768419895504,11.0138853757663,14.0003519911845
 "stream","Year left out","Own summer left out","FreshwaterCreek",2023,83,"MWMT",18.3171428571429,13.6018510155592,13.2111101225704,11.5116683563628,15.3487610423755
+"stream","Year left out","Own summer left out","FreshwaterCreek",2023,83,"Days_8C",40,40,37.388,27,45
 "stream","Year left out","Own summer left out","FreshwaterCreek",2023,83,"Max_1d",17.86875,13.868017381967,13.4803923425186,12.0123993883409,15.1120292229401
 "stream","Year left out","Own summer left out","FreshwaterCreek",2023,83,"Max_2d",17.6268541666667,13.7464374360835,13.2413705135468,11.7709521244063,14.7852158576662
 "stream","Year left out","Own summer left out","FreshwaterCreek",2023,83,"Max_4d",17.3453333333333,13.4767109293017,12.9026440070673,11.4428284314972,14.3971167866428
@@ -39,6 +43,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "stream","Year left out","All held-out errors","FreshwaterCreek",2024,88,"MDD",759.643683333334,745.139536608347,747.107564668924,642.025842805056,848.33408775169
 "stream","Year left out","All held-out errors","FreshwaterCreek",2024,88,"MWAT",12.9580142857143,13.9501817907935,15.11934241899,11.7801927608415,18.37984628362
 "stream","Year left out","All held-out errors","FreshwaterCreek",2024,88,"MWMT",13.9962857142857,14.9879836267288,16.5406073698157,12.7848073261665,20.7085524986775
+"stream","Year left out","All held-out errors","FreshwaterCreek",2024,88,"Days_8C",47,45,44.421,31.975,56
 "stream","Year left out","All held-out errors","FreshwaterCreek",2024,88,"Max_1d",13.8144791666667,15.061471954282,17.4453150974454,13.2341549133915,19.9654181640617
 "stream","Year left out","All held-out errors","FreshwaterCreek",2024,88,"Max_2d",13.5191979166667,14.5098572165684,16.696463386175,12.8079724657075,19.1489320055864
 "stream","Year left out","All held-out errors","FreshwaterCreek",2024,88,"Max_4d",13.2749895833334,14.3442521707839,15.9229672318167,12.2832805544837,18.9126688497619
@@ -48,6 +53,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "stream","Year left out","Own summer left out","FreshwaterCreek",2024,88,"MDD",759.643683333334,745.139536608347,747.320286615382,632.403086397456,859.009438774309
 "stream","Year left out","Own summer left out","FreshwaterCreek",2024,88,"MWAT",12.9580142857143,13.9501817907935,15.710460598048,11.8120027167127,18.4461172070357
 "stream","Year left out","Own summer left out","FreshwaterCreek",2024,88,"MWMT",13.9962857142857,14.9879836267288,17.1258459232741,12.919068070889,20.8196932740163
+"stream","Year left out","Own summer left out","FreshwaterCreek",2024,88,"Days_8C",47,45,42.974,31,54
 "stream","Year left out","Own summer left out","FreshwaterCreek",2024,88,"Max_1d",13.8144791666667,15.061471954282,18.0208579290186,13.4282597292934,19.9654181640617
 "stream","Year left out","Own summer left out","FreshwaterCreek",2024,88,"Max_2d",13.5191979166667,14.5098572165684,17.2896820597249,12.826108280457,19.2443567698044
 "stream","Year left out","Own summer left out","FreshwaterCreek",2024,88,"Max_4d",13.2749895833334,14.3442521707839,16.5142731970204,12.1836220213177,18.9862574692168
@@ -57,6 +63,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","Inuhuktok",2022,72,"MDD",633.683833333333,666.666705219815,665.760553375425,524.144873706924,800.777719850513
 "lake","Year left out","All held-out errors","Inuhuktok",2022,72,"MWAT",11.9057619047619,11.7467531932602,12.3767401530008,9.92101296440607,15.2649050546054
 "lake","Year left out","All held-out errors","Inuhuktok",2022,72,"MWMT",12.376,11.9271736422751,12.9820277670059,10.3678138970795,16.1207384698773
+"lake","Year left out","All held-out errors","Inuhuktok",2022,72,"Days_8C",49,51,49.476,28,64
 "lake","Year left out","All held-out errors","Inuhuktok",2022,72,"Max_1d",12.4298333333333,12.1292187924182,13.39595348719,10.6238688182444,16.5351531522741
 "lake","Year left out","All held-out errors","Inuhuktok",2022,72,"Max_2d",12.3070416666667,12.0205639729289,13.0111111077688,10.4496840384998,16.0084883375073
 "lake","Year left out","All held-out errors","Inuhuktok",2022,72,"Max_4d",12.2027083333333,11.8365038512765,12.6894322965395,10.1928749698771,15.6349018763893
@@ -66,6 +73,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","Inuhuktok",2022,72,"MDD",633.683833333333,666.666705219815,686.971235775074,567.389577477552,814.988259880714
 "lake","Year left out","Own summer left out","Inuhuktok",2022,72,"MWAT",11.9057619047619,11.7467531932602,12.6295156556396,10.1740871611291,15.3036810559348
 "lake","Year left out","Own summer left out","Inuhuktok",2022,72,"MWMT",12.376,11.9271736422751,13.1747841309062,10.529925106697,16.0557130073098
+"lake","Year left out","Own summer left out","Inuhuktok",2022,72,"Days_8C",49,51,52.433,38,65
 "lake","Year left out","Own summer left out","Inuhuktok",2022,72,"Max_1d",12.4298333333333,12.1292187924182,13.640514062483,11.0050813702214,16.3714615549065
 "lake","Year left out","Own summer left out","Inuhuktok",2022,72,"Max_2d",12.3070416666667,12.0205639729289,13.2450332601341,10.7525099391068,15.9517264056115
 "lake","Year left out","Own summer left out","Inuhuktok",2022,72,"Max_4d",12.2027083333333,11.8365038512765,12.9262352332542,10.4951845903988,15.5814320264521
@@ -75,6 +83,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","Nakyulik",2022,73,"MDD",606.216666666667,692.119406265145,686.435888586243,517.368186470689,824.723821471548
 "lake","Year left out","All held-out errors","Nakyulik",2022,73,"MWAT",12.7127976190476,11.8998203028906,12.5293945479031,9.91185797553904,15.3489780786124
 "lake","Year left out","All held-out errors","Nakyulik",2022,73,"MWMT",13.1928571428571,12.1243614916869,13.3118031142932,10.4405264281917,16.6654644610432
+"lake","Year left out","All held-out errors","Nakyulik",2022,73,"Days_8C",33,54,51.098,27.975,66
 "lake","Year left out","All held-out errors","Nakyulik",2022,73,"Max_1d",13.6125,12.2822859020486,13.5871328074275,10.7655134385927,16.5255278576152
 "lake","Year left out","All held-out errors","Nakyulik",2022,73,"Max_2d",13.4895833333334,12.1736310825592,13.3566381493373,10.5755114736768,16.4104924853685
 "lake","Year left out","All held-out errors","Nakyulik",2022,73,"Max_4d",13.1203125,11.9895709609068,12.897687901629,10.2133680203323,15.6890429047
@@ -84,6 +93,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","Nakyulik",2022,73,"MDD",606.216666666667,692.119406265145,707.045668100732,576.55307957001,835.902927841697
 "lake","Year left out","Own summer left out","Nakyulik",2022,73,"MWAT",12.7127976190476,11.8998203028906,12.8003000518004,10.3055608164735,15.475924084628
 "lake","Year left out","Own summer left out","Nakyulik",2022,73,"MWMT",13.1928571428571,12.1243614916869,13.6193787789501,10.9953116710705,16.6502570468818
+"lake","Year left out","Own summer left out","Nakyulik",2022,73,"Days_8C",33,54,53.66,37,67
 "lake","Year left out","Own summer left out","Nakyulik",2022,73,"Max_1d",13.6125,12.2822859020486,13.8555728827266,11.1751388088651,16.7447852333136
 "lake","Year left out","Own summer left out","Nakyulik",2022,73,"Max_2d",13.4895833333334,12.1736310825592,13.6282652610576,11.0007064081678,16.6266025088435
 "lake","Year left out","Own summer left out","Nakyulik",2022,73,"Max_4d",13.1203125,11.9895709609068,13.1689615893046,10.7038844982406,15.9704984086355
@@ -93,6 +103,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","SecondLake",2022,76,"MDD",713.590625,807.897498607505,831.311107138735,682.753923064588,983.0884744541
 "lake","Year left out","All held-out errors","SecondLake",2022,76,"MWAT",13.903875,13.172981383514,14.7991713208366,11.8836935272678,17.5947644551528
 "lake","Year left out","All held-out errors","SecondLake",2022,76,"MWMT",14.46,13.6004003676414,15.7191494729908,12.1806686883162,18.7933699263804
+"lake","Year left out","All held-out errors","SecondLake",2022,76,"Days_8C",45,63,62.113,45,73
 "lake","Year left out","All held-out errors","SecondLake",2022,76,"Max_1d",15.0255416666667,13.555446982672,15.7062012327016,12.4971723117353,18.0709541896358
 "lake","Year left out","All held-out errors","SecondLake",2022,76,"Max_2d",14.8926458333334,13.4467921631827,15.4757772190251,12.3698218289299,17.9212820992139
 "lake","Year left out","All held-out errors","SecondLake",2022,76,"Max_4d",14.48278125,13.2627320415303,15.1439882399108,12.1178340087375,17.7119022471722
@@ -102,6 +113,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","SecondLake",2022,76,"MDD",713.590625,807.897498607505,855.808507067179,717.79104085943,1002.64084403236
 "lake","Year left out","Own summer left out","SecondLake",2022,76,"MWAT",13.903875,13.172981383514,15.1083123510679,12.1183857535614,17.6626210102295
 "lake","Year left out","Own summer left out","SecondLake",2022,76,"MWMT",14.46,13.6004003676414,16.1492222258662,12.5629346994387,18.8854454446433
+"lake","Year left out","Own summer left out","SecondLake",2022,76,"Days_8C",45,63,63.982,50,73
 "lake","Year left out","Own summer left out","SecondLake",2022,76,"Max_1d",15.0255416666667,13.555446982672,16.0096292766629,12.6563115214626,18.1467599239897
 "lake","Year left out","Own summer left out","SecondLake",2022,76,"Max_2d",14.8926458333334,13.4467921631827,15.7960288135963,12.4795337707054,18.0287651375093
 "lake","Year left out","Own summer left out","SecondLake",2022,76,"Max_4d",14.48278125,13.2627320415303,15.4544893552405,12.3022749175644,17.900378387607
@@ -111,6 +123,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","FirstLake",2023,87,"MDD",788.429458333334,800.43811059975,816.753948693025,658.327118660502,977.813035591135
 "lake","Year left out","All held-out errors","FirstLake",2023,87,"MWAT",15.0708214285714,13.4634884352167,14.8803692657209,11.893428011132,17.9703230012774
 "lake","Year left out","All held-out errors","FirstLake",2023,87,"MWMT",15.4347142857143,13.3468390549573,15.0162199826769,11.6192192602896,18.5327953985792
+"lake","Year left out","All held-out errors","FirstLake",2023,87,"Days_8C",46,52,51.153,36,66
 "lake","Year left out","All held-out errors","FirstLake",2023,87,"Max_1d",15.3605416666667,13.7974051687,15.6278263294894,12.3577317075543,18.6438255344268
 "lake","Year left out","All held-out errors","FirstLake",2023,87,"Max_2d",15.2705833333334,13.788854395777,15.4430620064348,12.2121966686103,18.411679199444
 "lake","Year left out","All held-out errors","FirstLake",2023,87,"Max_4d",15.1621458333334,13.6724383419932,15.1819968427605,12.0837726109519,18.2096326450774
@@ -120,6 +133,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","FirstLake",2023,87,"MDD",788.429458333334,800.43811059975,786.899172692233,645.562239209474,923.889519057936
 "lake","Year left out","Own summer left out","FirstLake",2023,87,"MWAT",15.0708214285714,13.4634884352167,13.2805310098986,11.3435899843598,15.5369995088276
 "lake","Year left out","Own summer left out","FirstLake",2023,87,"MWMT",15.4347142857143,13.3468390549573,13.1738911413352,11.1855251213393,15.2199007974655
+"lake","Year left out","Own summer left out","FirstLake",2023,87,"Days_8C",46,52,51.196,33.975,68
 "lake","Year left out","Own summer left out","FirstLake",2023,87,"Max_1d",15.3605416666667,13.7974051687,13.7881561513416,11.7136994097564,15.9156418674427
 "lake","Year left out","Own summer left out","FirstLake",2023,87,"Max_2d",15.2705833333334,13.788854395777,13.659289463074,11.6532257404348,15.8624485203196
 "lake","Year left out","Own summer left out","FirstLake",2023,87,"Max_4d",15.1621458333334,13.6724383419932,13.4805837806455,11.5098439246247,15.7167663500951
@@ -129,6 +143,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","Greiner",2023,65,"MDD",721.708958333333,625.125244383835,640.339177581389,501.67398337825,776.725146962751
 "lake","Year left out","All held-out errors","Greiner",2023,65,"MWAT",16.9967083333333,12.8889195172035,14.1855271663397,11.2909394574124,17.252071192082
 "lake","Year left out","All held-out errors","Greiner",2023,65,"MWMT",17.7735714285714,12.8544416000861,14.4275536666867,11.0843680869488,18.0038698326326
+"lake","Year left out","All held-out errors","Greiner",2023,65,"Days_8C",43,47,44.997,30,55
 "lake","Year left out","All held-out errors","Greiner",2023,65,"Max_1d",17.682375,13.2228362506867,14.9460447045843,11.7047875032595,17.6199857214138
 "lake","Year left out","All held-out errors","Greiner",2023,65,"Max_2d",17.5606666666667,13.2142854777637,14.7557342341142,11.626724492019,17.5933543027332
 "lake","Year left out","All held-out errors","Greiner",2023,65,"Max_4d",17.3098541666667,13.09786942398,14.4805621042221,11.4395959087197,17.4291496284399
@@ -138,6 +153,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","Greiner",2023,65,"MDD",721.708958333333,625.125244383835,611.799784084825,496.906683295831,712.414601213564
 "lake","Year left out","Own summer left out","Greiner",2023,65,"MWAT",16.9967083333333,12.8889195172035,12.6951593003671,10.8191522013439,14.8671616181483
 "lake","Year left out","Own summer left out","Greiner",2023,65,"MWMT",17.7735714285714,12.8544416000861,12.6807744135824,10.6939773820264,14.7453536860256
+"lake","Year left out","Own summer left out","Greiner",2023,65,"Days_8C",43,47,44.478,29,55
 "lake","Year left out","Own summer left out","Greiner",2023,65,"Max_1d",17.682375,13.2228362506867,13.211417512466,11.2068710490235,15.3100160846378
 "lake","Year left out","Own summer left out","Greiner",2023,65,"Max_2d",17.5606666666667,13.2142854777637,13.0835394059378,11.1793324891905,15.234699908496
 "lake","Year left out","Own summer left out","Greiner",2023,65,"Max_4d",17.3098541666667,13.09786942398,12.9070739350355,10.969634979811,15.0412500796973
@@ -147,6 +163,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","Inuhuktok",2023,85,"MDD",735.376166666667,706.063959118084,719.978179741876,561.345198024485,872.798382960054
 "lake","Year left out","All held-out errors","Inuhuktok",2023,85,"MWAT",12.6475773809524,12.491630546558,13.6808573800961,10.6636351422313,16.8336160208771
 "lake","Year left out","All held-out errors","Inuhuktok",2023,85,"MWMT",12.9797142857143,12.297781360149,13.4335398632619,10.4382420051231,16.979997119432
+"lake","Year left out","All held-out errors","Inuhuktok",2023,85,"Days_8C",46,44,43.998,27,57
 "lake","Year left out","All held-out errors","Inuhuktok",2023,85,"Max_1d",13.0718333333333,12.8255472800413,14.4984363829105,11.1765484402724,17.5517824667312
 "lake","Year left out","All held-out errors","Inuhuktok",2023,85,"Max_2d",12.9571875,12.8169965071183,14.2911444158926,11.0080275823311,17.3702158017046
 "lake","Year left out","All held-out errors","Inuhuktok",2023,85,"Max_4d",12.6952708333333,12.7005804533345,14.0079123845858,10.8516226085639,17.1978949797238
@@ -156,6 +173,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","Inuhuktok",2023,85,"MDD",735.376166666667,706.063959118084,703.830594151111,561.085728915202,823.706748216109
 "lake","Year left out","Own summer left out","Inuhuktok",2023,85,"MWAT",12.6475773809524,12.491630546558,12.3999292523952,10.3896637722321,14.4519581613777
 "lake","Year left out","Own summer left out","Inuhuktok",2023,85,"MWMT",12.9797142857143,12.297781360149,12.2335838286045,9.90929946713721,14.3271061512686
+"lake","Year left out","Own summer left out","Inuhuktok",2023,85,"Days_8C",46,44,44.316,27,59
 "lake","Year left out","Own summer left out","Inuhuktok",2023,85,"Max_1d",13.0718333333333,12.8255472800413,12.8996932232561,10.8318787082778,14.8912526668762
 "lake","Year left out","Own summer left out","Inuhuktok",2023,85,"Max_2d",12.9571875,12.8169965071183,12.772588354321,10.7658217838835,14.8166473055926
 "lake","Year left out","Own summer left out","Inuhuktok",2023,85,"Max_4d",12.6952708333333,12.7005804533345,12.5908257971571,10.600860297331,14.6517942932885
@@ -165,6 +183,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","Nakyulik",2023,64,"MDD",630.465041666667,611.594895442777,620.494114574529,489.354434087321,752.44991350269
 "lake","Year left out","All held-out errors","Nakyulik",2023,64,"MWAT",15.5827380952381,12.5463644214275,13.855110690233,10.7769675887372,16.9502282174864
 "lake","Year left out","All held-out errors","Nakyulik",2023,64,"MWMT",15.8285714285714,12.3442369316121,13.6989410078122,10.4991897987204,17.2195107752121
+"lake","Year left out","All held-out errors","Nakyulik",2023,64,"Days_8C",40,44,43.814,28.975,56
 "lake","Year left out","All held-out errors","Nakyulik",2023,64,"Max_1d",15.7666666666667,12.8802811549108,14.6247047854362,11.4249143008439,17.3744111679164
 "lake","Year left out","All held-out errors","Nakyulik",2023,64,"Max_2d",15.7520833333334,12.8717303819878,14.4302379756209,11.2800951668916,17.3028677576996
 "lake","Year left out","All held-out errors","Nakyulik",2023,64,"Max_4d",15.596875,12.755314328204,14.1603774824501,11.0877132236607,17.1675284099171
@@ -174,6 +193,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","Nakyulik",2023,64,"MDD",630.465041666667,611.594895442777,596.312537215969,485.325957813104,701.46836685471
 "lake","Year left out","Own summer left out","Nakyulik",2023,64,"MWAT",15.5827380952381,12.5463644214275,12.3694886345694,10.4871808386088,14.4750078903226
 "lake","Year left out","Own summer left out","Nakyulik",2023,64,"MWMT",15.8285714285714,12.3442369316121,12.2699604087419,9.87822731754543,14.3030686998472
+"lake","Year left out","Own summer left out","Nakyulik",2023,64,"Days_8C",40,44,43.778,28.975,57
 "lake","Year left out","Own summer left out","Nakyulik",2023,64,"Max_1d",15.7666666666667,12.8802811549108,12.8710768351375,10.8909132490733,14.9309191159461
 "lake","Year left out","Own summer left out","Nakyulik",2023,64,"Max_2d",15.7520833333334,12.8717303819878,12.7432202354451,10.8550590494845,14.8742163327387
 "lake","Year left out","Own summer left out","Nakyulik",2023,64,"Max_4d",15.596875,12.755314328204,12.5646252900098,10.6797679128561,14.677622615069
@@ -183,6 +203,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","FirstLake",2024,79,"MDD",686.79925,695.632831403847,711.953092008519,566.185739847596,852.111599182419
 "lake","Year left out","All held-out errors","FirstLake",2024,79,"MWAT",12.9446428571429,12.4575818414335,13.414757833013,10.6027011988929,16.2571479165109
 "lake","Year left out","All held-out errors","FirstLake",2024,79,"MWMT",13.2571428571429,12.8699916203736,14.400310059277,11.3334545330838,17.7835690817611
+"lake","Year left out","All held-out errors","FirstLake",2024,79,"Days_8C",48,49,48.024,29,62
 "lake","Year left out","All held-out errors","FirstLake",2024,79,"Max_1d",13.6708333333333,14.017915375921,15.2690889230372,11.986114634963,18.4692953584636
 "lake","Year left out","All held-out errors","FirstLake",2024,79,"Max_2d",13.55625,13.5847177731505,14.8805679542313,11.6834336691722,18.0152519648427
 "lake","Year left out","All held-out errors","FirstLake",2024,79,"Max_4d",13.3010416666667,12.8733093496177,14.01843203045,11.058817818324,17.1945526758936
@@ -192,6 +213,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","FirstLake",2024,79,"MDD",686.79925,695.632831403847,720.410714242453,571.719742588249,849.558481525201
 "lake","Year left out","Own summer left out","FirstLake",2024,79,"MWAT",12.9446428571429,12.4575818414335,13.7922567563893,10.9520383790359,16.4130016306433
 "lake","Year left out","Own summer left out","FirstLake",2024,79,"MWMT",13.2571428571429,12.8699916203736,15.1218689797987,11.640500127751,18.0671111925877
+"lake","Year left out","Own summer left out","FirstLake",2024,79,"Days_8C",48,49,48.035,29.975,61
 "lake","Year left out","Own summer left out","FirstLake",2024,79,"Max_1d",13.6708333333333,14.017915375921,15.7859345285846,12.4502324209453,18.6456353518618
 "lake","Year left out","Own summer left out","FirstLake",2024,79,"Max_2d",13.55625,13.5847177731505,15.3938023667825,12.1696257602599,18.1967715462242
 "lake","Year left out","Own summer left out","FirstLake",2024,79,"Max_4d",13.3010416666667,12.8733093496177,14.4725607350783,11.4142195450726,17.3235644206313
@@ -201,6 +223,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","Greiner",2024,91,"MDD",738.917041666667,818.650545856934,837.678370380878,674.863741049016,995.777181954168
 "lake","Year left out","All held-out errors","Greiner",2024,91,"MWAT",12.5660178571428,13.1946998830619,14.336224703213,11.5513631933157,17.5913697902525
 "lake","Year left out","All held-out errors","Greiner",2024,91,"MWMT",12.9338571428571,13.8290321261164,15.284478883997,12.0167277754156,18.6514606912608
+"lake","Year left out","All held-out errors","Greiner",2024,91,"Days_8C",42,58,55.54,36,70
 "lake","Year left out","All held-out errors","Greiner",2024,91,"Max_1d",13.0469583333333,14.1819356157363,15.5849318646885,12.3878761881704,18.8289161390068
 "lake","Year left out","All held-out errors","Greiner",2024,91,"Max_2d",12.935875,13.8834232197544,15.2354071873724,12.1433436032808,18.4886724062752
 "lake","Year left out","All held-out errors","Greiner",2024,91,"Max_4d",12.83634375,13.6078512077685,14.8291881719384,11.840808663958,18.128048966094
@@ -210,6 +233,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","Greiner",2024,91,"MDD",738.917041666667,818.650545856934,854.606288231089,687.513751729934,1014.15221770753
 "lake","Year left out","Own summer left out","Greiner",2024,91,"MWAT",12.5660178571428,13.1946998830619,14.7880203293633,12.0795515652958,17.6592036480516
 "lake","Year left out","Own summer left out","Greiner",2024,91,"MWMT",12.9338571428571,13.8290321261164,16.0076888021725,12.312998900572,18.9190833973762
+"lake","Year left out","Own summer left out","Greiner",2024,91,"Days_8C",42,58,56.614,38,71
 "lake","Year left out","Own summer left out","Greiner",2024,91,"Max_1d",13.0469583333333,14.1819356157363,16.110348907419,12.9642928593247,19.0953241247131
 "lake","Year left out","Own summer left out","Greiner",2024,91,"Max_2d",12.935875,13.8834232197544,15.769090280681,12.792294205374,18.5780835276742
 "lake","Year left out","Own summer left out","Greiner",2024,91,"Max_4d",12.83634375,13.6078512077685,15.3118900646981,12.4477263450765,18.2217495893176
@@ -219,6 +243,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","Inuhuktok",2024,76,"MDD",624.560625,640.868029232659,653.02660021072,513.201812845952,790.31449745829
 "lake","Year left out","All held-out errors","Inuhuktok",2024,76,"MWAT",11.0693928571428,12.0893633939629,12.7023670052735,10.1530222224809,15.855975956387
 "lake","Year left out","All held-out errors","Inuhuktok",2024,76,"MWMT",11.3108571428571,12.3168574486706,12.9701406480313,10.1532373510671,16.0417902511511
+"lake","Year left out","All held-out errors","Inuhuktok",2024,76,"Days_8C",48,47,45.604,24,59
 "lake","Year left out","All held-out errors","Inuhuktok",2024,76,"Max_1d",11.41425,13.1431008226707,14.1725609465214,11.1474188438677,17.6680931893452
 "lake","Year left out","All held-out errors","Inuhuktok",2024,76,"Max_2d",11.279625,12.8445884266888,13.8273728242476,10.9893084186055,17.3545810973452
 "lake","Year left out","All held-out errors","Inuhuktok",2024,76,"Max_4d",11.1628958333333,12.5600443167938,13.4767715278342,10.7415038225586,17.0035046559119
@@ -228,6 +253,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","Inuhuktok",2024,76,"MDD",624.560625,640.868029232659,661.601483737038,519.215541937505,793.863479232484
 "lake","Year left out","Own summer left out","Inuhuktok",2024,76,"MWAT",11.0693928571428,12.0893633939629,13.0786189279882,10.1927708552048,15.8531685284547
 "lake","Year left out","Own summer left out","Inuhuktok",2024,76,"MWMT",11.3108571428571,12.3168574486706,13.4664613668307,10.3257799814342,16.6018796817186
+"lake","Year left out","Own summer left out","Inuhuktok",2024,76,"Days_8C",48,47,46.036,26,59
 "lake","Year left out","Own summer left out","Inuhuktok",2024,76,"Max_1d",11.41425,13.1431008226707,14.7064792021309,11.5113290562174,17.9275076834895
 "lake","Year left out","Own summer left out","Inuhuktok",2024,76,"Max_2d",11.279625,12.8445884266888,14.3437386123407,11.200712403181,17.4256419981592
 "lake","Year left out","Own summer left out","Inuhuktok",2024,76,"Max_4d",11.1628958333333,12.5600443167938,13.952956961418,10.9260587109022,17.0117707087354
@@ -237,6 +263,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","All held-out errors","Nakyulik",2024,93,"MDD",766.488958333333,690.469928150519,717.280256147668,557.332225875579,852.592536353963
 "lake","Year left out","All held-out errors","Nakyulik",2024,93,"MWAT",12.7425476190476,11.9411958085451,12.612351300871,9.83610744891953,15.4776808072735
 "lake","Year left out","All held-out errors","Nakyulik",2024,93,"MWMT",12.9942857142857,12.2204303482662,13.1945229864773,10.2229027331064,16.6929254843401
+"lake","Year left out","All held-out errors","Nakyulik",2024,93,"Days_8C",49,46,44.753,21,58
 "lake","Year left out","All held-out errors","Nakyulik",2024,93,"Max_1d",13.060625,12.862533404085,13.9334485342244,10.8903003602985,17.1708150976242
 "lake","Year left out","All held-out errors","Nakyulik",2024,93,"Max_2d",13.0314583333334,12.5640210081031,13.6051984529816,10.6129030418598,16.7890544098561
 "lake","Year left out","All held-out errors","Nakyulik",2024,93,"Max_4d",12.889625,12.2884489961172,13.1575450296267,10.157132592194,16.2681249899204
@@ -246,6 +273,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Year left out","Own summer left out","Nakyulik",2024,93,"MDD",766.488958333333,690.469928150519,721.203249893554,545.502843335393,856.508644876656
 "lake","Year left out","Own summer left out","Nakyulik",2024,93,"MWAT",12.7425476190476,11.9411958085451,12.8592961573502,10.1328237530864,15.6431766167362
 "lake","Year left out","Own summer left out","Nakyulik",2024,93,"MWMT",12.9942857142857,12.2204303482662,13.6919860370385,10.4202282702435,16.8553069071912
+"lake","Year left out","Own summer left out","Nakyulik",2024,93,"Days_8C",49,46,45.003,19,59
 "lake","Year left out","Own summer left out","Nakyulik",2024,93,"Max_1d",13.060625,12.862533404085,14.3079961850099,11.3244489454643,17.1834092237684
 "lake","Year left out","Own summer left out","Nakyulik",2024,93,"Max_2d",13.0314583333334,12.5640210081031,13.9606589550614,11.0469564897197,16.9291311463872
 "lake","Year left out","Own summer left out","Nakyulik",2024,93,"Max_4d",12.889625,12.2884489961172,13.4728873339764,10.6708665627195,16.4142420488006
@@ -255,6 +283,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2022,72,"MDD",633.683833333333,705.327443360083,693.940080188676,549.916855036253,813.214052834826
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2022,72,"MWAT",11.9057619047619,12.4583594211198,13.300191393618,10.750284460992,16.046668323103
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2022,72,"MWMT",12.376,12.7692482001171,14.0143051668212,11.2482089049034,16.9257681779891
+"lake","Lake left out (new)","All held-out errors","Inuhuktok",2022,72,"Days_8C",49,56,51.346,33,63
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2022,72,"Max_1d",12.4298333333333,12.9119921457106,14.4238159080178,11.401832092952,16.7387721525074
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2022,72,"Max_2d",12.3070416666667,12.7909806656598,14.134154334002,11.1846744876656,16.4711796966979
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2022,72,"Max_4d",12.2027083333333,12.5565289858824,13.7133788604905,10.9540412341437,16.2772051468715
@@ -264,6 +293,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2022,72,"MDD",633.683833333333,705.327443360083,711.659737832729,573.989986205842,836.173426794332
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2022,72,"MWAT",11.9057619047619,12.4583594211198,13.7055265957782,11.310134819322,16.1716893057076
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2022,72,"MWMT",12.376,12.7692482001171,14.407780875177,11.6686338382752,17.0315565074365
+"lake","Lake left out (new)","Own summer left out","Inuhuktok",2022,72,"Days_8C",49,56,52.643,34,65
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2022,72,"Max_1d",12.4298333333333,12.9119921457106,14.7963123756198,12.0753490627233,16.7467258550821
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2022,72,"Max_2d",12.3070416666667,12.7909806656598,14.509498174596,11.8608762780057,16.6029339814651
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2022,72,"Max_4d",12.2027083333333,12.5565289858824,14.088398999765,11.5620543026453,16.3684758420102
@@ -273,6 +303,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2022,73,"MDD",606.216666666667,720.247344545122,707.638182328179,580.872302451933,843.001948785089
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2022,73,"MWAT",12.7127976190476,12.3058275800652,13.1242337467517,10.6866577937508,15.9343047029012
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2022,73,"MWMT",13.1928571428571,12.5941288115585,13.6332884047529,11.0638577429924,16.7015283537293
+"lake","Lake left out (new)","All held-out errors","Nakyulik",2022,73,"Days_8C",33,57,53.146,36.975,67
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2022,73,"Max_1d",13.6125,12.7188683890649,14.2241379215509,11.3073051942435,16.5168737015505
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2022,73,"Max_2d",13.4895833333334,12.6064392026817,13.9214605453167,11.1366515496748,16.3830626621484
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2022,73,"Max_4d",13.1203125,12.3976361931862,13.5185197585278,10.8801330299868,16.1522151614595
@@ -282,6 +313,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2022,73,"MDD",606.216666666667,720.247344545122,718.821397884251,601.082152516232,839.147283458792
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2022,73,"MWAT",12.7127976190476,12.3058275800652,13.2501991552915,10.6172753550674,15.9398226351302
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2022,73,"MWMT",13.1928571428571,12.5941288115585,13.9633820158443,11.0687463551451,16.8002901267072
+"lake","Lake left out (new)","Own summer left out","Nakyulik",2022,73,"Days_8C",33,57,54.697,38.975,66
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2022,73,"Max_1d",13.6125,12.7188683890649,14.3962762019081,11.2445444874048,16.5168737015505
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2022,73,"Max_2d",13.4895833333334,12.6064392026817,14.104112429303,11.1361664310494,16.3752294872764
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2022,73,"Max_4d",13.1203125,12.3976361931862,13.6782841654836,10.8815599389545,16.1448076336021
@@ -291,6 +323,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","SecondLake",2022,76,"MDD",713.590625,717.107261495499,695.703943482717,553.007615328934,817.404718435784
 "lake","Lake left out (new)","All held-out errors","SecondLake",2022,76,"MWAT",13.903875,11.8981324751049,12.387382851547,10.0868583385503,15.293759688159
 "lake","Lake left out (new)","All held-out errors","SecondLake",2022,76,"MWMT",14.46,12.1641316616016,13.0304208943236,10.6262951899412,16.042858723305
+"lake","Lake left out (new)","All held-out errors","SecondLake",2022,76,"Days_8C",45,56,51.324,29,65
 "lake","Lake left out (new)","All held-out errors","SecondLake",2022,76,"Max_1d",15.0255416666667,12.211113657902,13.2796058257766,10.7793648576784,16.13477878397
 "lake","Lake left out (new)","All held-out errors","SecondLake",2022,76,"Max_2d",14.8926458333334,12.1220330035561,13.0418310130774,10.597159119394,15.9168232799281
 "lake","Lake left out (new)","All held-out errors","SecondLake",2022,76,"Max_4d",14.48278125,11.972969914147,12.7025616418629,10.3017569797666,15.7095420312099
@@ -300,6 +333,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","SecondLake",2022,76,"MDD",713.590625,717.107261495499,684.57505978,569.958153302114,784.362832106323
 "lake","Lake left out (new)","Own summer left out","SecondLake",2022,76,"MWAT",13.903875,11.8981324751049,12.1427355654318,10.1387753837898,14.3458561471028
 "lake","Lake left out (new)","Own summer left out","SecondLake",2022,76,"MWMT",14.46,12.1641316616016,12.6855298872761,10.5510001187938,15.6232305554597
+"lake","Lake left out (new)","Own summer left out","SecondLake",2022,76,"Days_8C",45,56,50.273,31,64
 "lake","Lake left out (new)","Own summer left out","SecondLake",2022,76,"Max_1d",15.0255416666667,12.211113657902,12.9313334658199,10.6803304307053,15.8513554910202
 "lake","Lake left out (new)","Own summer left out","SecondLake",2022,76,"Max_2d",14.8926458333334,12.1220330035561,12.7214761597146,10.5969904121999,15.533259851562
 "lake","Lake left out (new)","Own summer left out","SecondLake",2022,76,"Max_4d",14.48278125,11.972969914147,12.4206851392035,10.4110013664493,14.8522223685501
@@ -309,6 +343,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","FirstLake",2023,87,"MDD",788.429458333334,775.764837921855,775.759248822783,645.867638634767,903.344162097858
 "lake","Lake left out (new)","All held-out errors","FirstLake",2023,87,"MWAT",15.0708214285714,13.9378220308376,14.9138669190547,11.9894537779773,17.7128540488214
 "lake","Lake left out (new)","All held-out errors","FirstLake",2023,87,"MWMT",15.4347142857143,13.9729961620739,14.9493546674311,12.1531690587157,18.2643431770938
+"lake","Lake left out (new)","All held-out errors","FirstLake",2023,87,"Days_8C",46,48,46.13,35,56
 "lake","Lake left out (new)","All held-out errors","FirstLake",2023,87,"Max_1d",15.3605416666667,14.3767545075067,15.7761992552546,12.5294846611117,18.4264841278756
 "lake","Lake left out (new)","All held-out errors","FirstLake",2023,87,"Max_2d",15.2705833333334,14.3659418646043,15.5477262718181,12.3212356590242,18.3857503739063
 "lake","Lake left out (new)","All held-out errors","FirstLake",2023,87,"Max_4d",15.1621458333334,14.2119428089811,15.2466153304067,12.1208644794112,18.1414882378588
@@ -318,6 +353,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","FirstLake",2023,87,"MDD",788.429458333334,775.764837921855,770.236778087072,642.470618075565,905.93611668184
 "lake","Lake left out (new)","Own summer left out","FirstLake",2023,87,"MWAT",15.0708214285714,13.9378220308376,14.9813370129949,11.9940249649921,17.8400821475284
 "lake","Lake left out (new)","Own summer left out","FirstLake",2023,87,"MWMT",15.4347142857143,13.9729961620739,15.0370057663691,11.952368314802,18.3740446690132
+"lake","Lake left out (new)","Own summer left out","FirstLake",2023,87,"Days_8C",46,48,45.429,34,55
 "lake","Lake left out (new)","Own summer left out","FirstLake",2023,87,"Max_1d",15.3605416666667,14.3767545075067,15.9053746320122,12.5288249104763,18.4647498058986
 "lake","Lake left out (new)","Own summer left out","FirstLake",2023,87,"Max_2d",15.2705833333334,14.3659418646043,15.6697495409381,12.3472562209728,18.4432494792169
 "lake","Lake left out (new)","Own summer left out","FirstLake",2023,87,"Max_4d",15.1621458333334,14.2119428089811,15.3384480966756,12.1887398732963,18.2285823500996
@@ -327,6 +363,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","Greiner",2023,65,"MDD",721.708958333333,654.451391605019,655.108610017072,533.876193272537,763.468549535891
 "lake","Lake left out (new)","All held-out errors","Greiner",2023,65,"MWAT",16.9967083333333,13.7816037286092,14.8005556723552,11.9310521680634,17.5450442281033
 "lake","Lake left out (new)","All held-out errors","Greiner",2023,65,"MWMT",17.7735714285714,13.7619474209229,14.7623681455004,11.6839631896879,18.1870706562757
+"lake","Lake left out (new)","All held-out errors","Greiner",2023,65,"Days_8C",43,47,44.511,32.975,53
 "lake","Lake left out (new)","All held-out errors","Greiner",2023,65,"Max_1d",17.682375,14.1472334522767,15.6667020424912,12.4077988506784,18.2084451732968
 "lake","Lake left out (new)","All held-out errors","Greiner",2023,65,"Max_2d",17.5606666666667,14.1455005222775,15.4447007939751,12.3394217683158,18.1551213968841
 "lake","Lake left out (new)","All held-out errors","Greiner",2023,65,"Max_4d",17.3098541666667,14.0130284874305,15.1459153882717,12.1978938501755,17.9060469140661
@@ -336,6 +373,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","Greiner",2023,65,"MDD",721.708958333333,654.451391605019,646.636271312284,528.343894958444,764.491753700973
 "lake","Lake left out (new)","Own summer left out","Greiner",2023,65,"MWAT",16.9967083333333,13.7816037286092,14.3086905580941,11.6973934118891,17.5447109431139
 "lake","Lake left out (new)","Own summer left out","Greiner",2023,65,"MWMT",17.7735714285714,13.7619474209229,14.2128559787966,11.6986354380893,17.5609599092226
+"lake","Lake left out (new)","Own summer left out","Greiner",2023,65,"Days_8C",43,47,44.59,31,54
 "lake","Lake left out (new)","Own summer left out","Greiner",2023,65,"Max_1d",17.682375,14.1472334522767,15.0869937155783,12.1748286526248,18.2044246318174
 "lake","Lake left out (new)","Own summer left out","Greiner",2023,65,"Max_2d",17.5606666666667,14.1455005222775,14.8730203252978,12.0015215988977,17.994454637576
 "lake","Lake left out (new)","Own summer left out","Greiner",2023,65,"Max_4d",17.3098541666667,14.0130284874305,14.6053491961894,11.8238117461377,17.7662084690966
@@ -345,6 +383,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2023,85,"MDD",735.376166666667,781.309805216656,781.45144907376,666.871754169262,919.629735404436
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2023,85,"MWAT",12.6475773809524,14.471120743299,15.3903967619535,12.4707026534055,18.3819811485853
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2023,85,"MWMT",12.9797142857143,14.4683673019872,15.6412318397291,12.5247474375496,18.9760822656019
+"lake","Lake left out (new)","All held-out errors","Inuhuktok",2023,85,"Days_8C",46,48,46.464,35.975,56
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2023,85,"Max_1d",13.0718333333333,14.9788247478018,16.3227637844306,12.9352143755444,19.1593441873228
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2023,85,"Max_2d",12.9571875,14.9585448857275,16.0768074882666,12.8095676727346,19.0958459893771
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2023,85,"Max_4d",12.6952708333333,14.7821735807668,15.7538442982398,12.6646016042201,18.8211955449903
@@ -354,6 +393,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2023,85,"MDD",735.376166666667,781.309805216656,812.592563759725,689.606783194603,942.617503895158
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2023,85,"MWAT",12.6475773809524,14.471120743299,16.0856027092386,13.2464853150478,18.4879369861944
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2023,85,"MWMT",12.9797142857143,14.4683673019872,16.2430039641999,13.344937526117,19.0803737697997
+"lake","Lake left out (new)","Own summer left out","Inuhuktok",2023,85,"Days_8C",46,48,47.584,36,57
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2023,85,"Max_1d",13.0718333333333,14.9788247478018,16.9316110985801,13.8014248551007,19.1978609942056
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2023,85,"Max_2d",12.9571875,14.9585448857275,16.7209758607744,13.6844032449167,19.1210933473293
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2023,85,"Max_4d",12.6952708333333,14.7821735807668,16.4257007234799,13.5137426069083,18.8316865572359
@@ -363,6 +403,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2023,64,"MDD",630.465041666667,671.483767298543,671.514689293726,556.056835294706,788.579291675672
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2023,64,"MWAT",15.5827380952381,14.258115051571,15.3209724027194,12.1922273529593,18.2389818795192
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2023,64,"MWMT",15.8285714285714,14.2722754860833,15.295730240085,12.3222018750853,18.7350599924619
+"lake","Lake left out (new)","All held-out errors","Nakyulik",2023,64,"Days_8C",40,48,45.746,34,53
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2023,64,"Max_1d",15.7666666666667,14.7213501318413,16.2246456216334,12.6331703096896,18.8917379429478
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2023,64,"Max_2d",15.7520833333334,14.7071425218832,15.9932903422549,12.5268897312046,18.8550011750467
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2023,64,"Max_4d",15.596875,14.544353321644,15.6715768728719,12.380277431979,18.6268389188818
@@ -372,6 +413,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2023,64,"MDD",630.465041666667,671.483767298543,685.97391355896,574.069274245843,803.608153127892
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2023,64,"MWAT",15.5827380952381,14.258115051571,15.5773419241288,12.468271909375,18.2730681829041
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2023,64,"MWMT",15.8285714285714,14.2722754860833,15.7014352563069,12.2163258156905,18.8788316577993
+"lake","Lake left out (new)","Own summer left out","Nakyulik",2023,64,"Days_8C",40,48,46.743,38,54
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2023,64,"Max_1d",15.7666666666667,14.7213501318413,16.4890464594049,13.0338152191734,18.9001886752191
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2023,64,"Max_2d",15.7520833333334,14.7071425218832,16.2585779532443,12.8842985802538,18.8746172396953
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2023,64,"Max_4d",15.596875,14.544353321644,15.9358477194891,12.6863048858319,18.6552943489891
@@ -381,6 +423,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","FirstLake",2024,79,"MDD",686.79925,667.466330728854,657.252064735326,539.314954816407,765.249067427022
 "lake","Lake left out (new)","All held-out errors","FirstLake",2024,79,"MWAT",12.9446428571429,12.0602818336776,12.3634451943104,9.96363810527149,15.3331427349871
 "lake","Lake left out (new)","All held-out errors","FirstLake",2024,79,"MWMT",13.2571428571429,12.4967436259381,13.0630097432923,10.502914833801,16.2018899672708
+"lake","Lake left out (new)","All held-out errors","FirstLake",2024,79,"Days_8C",48,48,42.104,23,56
 "lake","Lake left out (new)","All held-out errors","FirstLake",2024,79,"Max_1d",13.6708333333333,13.6012215904101,14.2773276199113,11.5088318456685,17.5057394403807
 "lake","Lake left out (new)","All held-out errors","FirstLake",2024,79,"Max_2d",13.55625,13.1777503139908,13.884929826161,11.2691517971288,16.8775471468042
 "lake","Lake left out (new)","All held-out errors","FirstLake",2024,79,"Max_4d",13.3010416666667,12.4703182704525,12.8630348942096,10.2925651977991,15.864495632036
@@ -390,6 +433,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","FirstLake",2024,79,"MDD",686.79925,667.466330728854,652.069330897537,541.060839251509,767.345519075063
 "lake","Lake left out (new)","Own summer left out","FirstLake",2024,79,"MWAT",12.9446428571429,12.0602818336776,12.326823225357,9.88484354999235,15.53452872561
 "lake","Lake left out (new)","Own summer left out","FirstLake",2024,79,"MWMT",13.2571428571429,12.4967436259381,12.9490758959211,10.4624464962658,16.1953268203307
+"lake","Lake left out (new)","Own summer left out","FirstLake",2024,79,"Days_8C",48,48,41.449,23,55
 "lake","Lake left out (new)","Own summer left out","FirstLake",2024,79,"Max_1d",13.6708333333333,13.6012215904101,14.3833282718513,11.4380491154366,17.5588078124421
 "lake","Lake left out (new)","Own summer left out","FirstLake",2024,79,"Max_2d",13.55625,13.1777503139908,13.9502322163038,11.2181399820322,17.0550661888234
 "lake","Lake left out (new)","Own summer left out","FirstLake",2024,79,"Max_4d",13.3010416666667,12.4703182704525,12.8516616513661,10.3316847918807,16.0667422981449
@@ -399,6 +443,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","Greiner",2024,91,"MDD",738.917041666667,769.890007848846,757.823174542055,614.747409805776,889.207741336384
 "lake","Lake left out (new)","All held-out errors","Greiner",2024,91,"MWAT",12.5660178571428,12.474473994059,12.7994638160781,10.3370248771031,15.8907887281392
 "lake","Lake left out (new)","All held-out errors","Greiner",2024,91,"MWMT",12.9338571428571,12.8230902601099,13.5377498733835,10.931645741269,16.91469729654
+"lake","Lake left out (new)","All held-out errors","Greiner",2024,91,"Days_8C",42,54,48.805,26,63
 "lake","Lake left out (new)","All held-out errors","Greiner",2024,91,"Max_1d",13.0469583333333,13.3387758551689,13.9996143915852,11.2618628914227,17.2004576166494
 "lake","Lake left out (new)","All held-out errors","Greiner",2024,91,"Max_2d",12.935875,13.0656637244514,13.725559207515,11.1350363721328,16.8933481624294
 "lake","Lake left out (new)","All held-out errors","Greiner",2024,91,"Max_4d",12.83634375,12.8354072041881,13.3643057077424,10.947510735016,16.5309658665833
@@ -408,6 +453,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","Greiner",2024,91,"MDD",738.917041666667,769.890007848846,760.191366568083,622.459055566704,885.210400303575
 "lake","Lake left out (new)","Own summer left out","Greiner",2024,91,"MWAT",12.5660178571428,12.474473994059,12.6866685413017,10.392169604965,15.7436481158657
 "lake","Lake left out (new)","Own summer left out","Greiner",2024,91,"MWMT",12.9338571428571,12.8230902601099,13.1320370551371,10.8743324103177,16.1072589372932
+"lake","Lake left out (new)","Own summer left out","Greiner",2024,91,"Days_8C",42,54,49.267,28.975,64
 "lake","Lake left out (new)","Own summer left out","Greiner",2024,91,"Max_1d",13.0469583333333,13.3387758551689,13.7438355335253,11.2734508840839,16.8570826480738
 "lake","Lake left out (new)","Own summer left out","Greiner",2024,91,"Max_2d",12.935875,13.0656637244514,13.4955083937586,11.1473717611932,16.6514953426726
 "lake","Lake left out (new)","Own summer left out","Greiner",2024,91,"Max_4d",12.83634375,12.8354072041881,13.1604197090291,10.9190808007749,16.3744360807285
@@ -417,6 +463,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2024,76,"MDD",624.560625,691.238418007461,686.678885705503,562.028482606216,805.600850527258
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2024,76,"MWAT",11.0693928571428,12.7995127489284,13.2965949616886,10.8188035881394,16.1493055417916
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2024,76,"MWMT",11.3108571428571,13.1625829968112,13.8857134689348,11.1789179877181,17.2838291181381
+"lake","Lake left out (new)","All held-out errors","Inuhuktok",2024,76,"Days_8C",48,52,48.108,28,61
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2024,76,"Max_1d",11.41425,14.085230526461,14.900748552168,11.9147402877422,18.086907967656
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2024,76,"Max_2d",11.279625,13.724757883661,14.4714194901807,11.665800923784,17.6555924692774
 "lake","Lake left out (new)","All held-out errors","Inuhuktok",2024,76,"Max_4d",11.1628958333333,13.3734812478984,14.0077338458292,11.3801851459751,17.1482918683131
@@ -426,6 +473,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2024,76,"MDD",624.560625,691.238418007461,697.271313068433,566.331527888178,812.601001872683
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2024,76,"MWAT",11.0693928571428,12.7995127489284,13.6559786975861,11.1264609273845,16.4313127465987
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2024,76,"MWMT",11.3108571428571,13.1625829968112,14.4547046894024,11.7203264054629,17.276308929035
+"lake","Lake left out (new)","Own summer left out","Inuhuktok",2024,76,"Days_8C",48,52,48.676,29,61
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2024,76,"Max_1d",11.41425,14.085230526461,15.3532064932847,12.4893491164693,18.1430914452364
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2024,76,"Max_2d",11.279625,13.724757883661,14.9353457100535,12.2131007844403,17.685972150873
 "lake","Lake left out (new)","Own summer left out","Inuhuktok",2024,76,"Max_4d",11.1628958333333,13.3734812478984,14.4807815540591,11.9377554245188,17.1848952294544
@@ -435,6 +483,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2024,93,"MDD",766.488958333333,781.9881281093,775.055647137241,639.896738947117,905.792080592804
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2024,93,"MWAT",12.7425476190476,12.8246887747835,13.3731377650325,11.0022438429121,16.5235289231626
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2024,93,"MWMT",12.9942857142857,13.2438107426993,14.0645527664539,11.411967050539,17.333856164155
+"lake","Lake left out (new)","All held-out errors","Nakyulik",2024,93,"Days_8C",49,54,49.251,29,63
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2024,93,"Max_1d",13.060625,13.868877765431,14.5459739699498,11.8695999187982,17.8235118982518
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2024,93,"Max_2d",13.0314583333334,13.5335917508105,14.2332484686499,11.6826304241799,17.4232027153275
 "lake","Lake left out (new)","All held-out errors","Nakyulik",2024,93,"Max_4d",12.889625,13.2394359526888,13.8250373306477,11.420629016715,16.9941310893686
@@ -444,6 +493,7 @@ Water_body,Check,Errors,Lake,Year,Days,Metric,Observed,Point,Error_adjusted,Low_
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2024,93,"MDD",766.488958333333,781.9881281093,793.587548208239,665.248478127656,925.315343892509
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2024,93,"MWAT",12.7425476190476,12.8246887747835,13.6068537956913,11.0342295419711,16.5887398815274
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2024,93,"MWMT",12.9942857142857,13.2438107426993,14.1564106313116,11.3791414408454,17.4858690968868
+"lake","Lake left out (new)","Own summer left out","Nakyulik",2024,93,"Days_8C",49,54,51.448,34,64
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2024,93,"Max_1d",13.060625,13.868877765431,14.8179166786719,11.7247166243262,17.8772614272823
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2024,93,"Max_2d",13.0314583333334,13.5335917508105,14.4948905607592,11.5159534529088,17.4592249691756
 "lake","Lake left out (new)","Own summer left out","Nakyulik",2024,93,"Max_4d",12.889625,13.2394359526888,14.0660530712471,11.2888876923359,17.1035931017721

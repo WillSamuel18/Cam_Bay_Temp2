@@ -25,7 +25,9 @@
 #  ..._PI_low / ..._PI_high ................ 95% prediction interval (where the real water temperature on that day
 #                                            is likely to be). Built from the models' real held-out errors, so it is
 #                                            wider on warm days and wider above the prediction than below it
-#  p_max_above_16, p_mean_8_12, p_min_below_8 ... chance that day is past each threshold (error-adjusted)
+#                                            (errors of held-out days with a similar predicted temperature)
+#  p_max_above_16, p_mean_8_12, p_min_below_8 ... chance that day is past each threshold (error-adjusted, from the
+#                                            same errors)
 #And one row per year: number of days, average temperatures, the error-adjusted MWMT with its 95% prediction interval,
 #and error-adjusted percent of days past each threshold.
 #  MWMT_error_adjusted / MWMT_PI_low / MWMT_PI_high ... maximum weekly maximum temperature (the highest 7-day average of
@@ -173,13 +175,38 @@ predict_one <- function(model_name, air_temp, doy) {
   #Typical miss for that day (held-out errors grow with predicted temperature) plus the fitted-line uncertainty
   spread <- get_value(p, "spread_intercept", group) + get_value(p, "spread_slope", group) * fit
   typical_error <- sqrt(pmax(spread * sqrt(pi / 2), 0.1)^2 + se^2)
-  std_errors <- get_value(p, "std_error", group)
-  error_shape <- ecdf(std_errors)
-  q <- quantile(std_errors, c(0.025, 0.975), names = FALSE)
+  # std_errors <- get_value(p, "std_error", group)
+  # error_shape <- ecdf(std_errors)
+  # q <- quantile(std_errors, c(0.025, 0.975), names = FALSE)
+  #Shape of the errors: the real held-out errors (in typical misses) of days with a similar predicted temperature
+  #(below 4, 4-8, 8-12 and above 12 C, the same classes as the error-adjusted MWMT in section 5). One shape for all
+  #days missed half of the held-out lake days above 16 C, because warm lake days tend to come in warmer than
+  #predicted while cold days don't (Will, Dec 2026; Supplement S1)
+  e <- p[p$item == "std_error" & p$group == group, ]
+  class_upper <- sort(unique(as.numeric(e$term))) #upper edge of each predicted temperature class
+  day_class <- as.character(cut(fit, c(-Inf, class_upper), labels = class_upper))
+  class_errors <- split(e$value, e$term)
+  q_low <- q_high <- rep(NA_real_, length(fit))
+  for (k in names(class_errors)) {
+    q <- quantile(class_errors[[k]], c(0.025, 0.975), names = FALSE)
+    q_low[day_class %in% k] <- q[1]; q_high[day_class %in% k] <- q[2]
+  }
+  #Chance the water is at or below temperature x on each day
+  chance_below <- function(x) {
+    out <- rep(NA_real_, length(fit))
+    for (k in names(class_errors)) {
+      d <- which(day_class == k)
+      out[d] <- ecdf(class_errors[[k]])((x - fit[d]) / typical_error[d])
+    }
+    out
+  }
 
+  # list(fit = fit,
+  #      PI_low = fit + q[1] * typical_error, PI_high = fit + q[2] * typical_error,
+  #      typical_error = typical_error, error_shape = error_shape)
   list(fit = fit,
-       PI_low = fit + q[1] * typical_error, PI_high = fit + q[2] * typical_error,
-       typical_error = typical_error, error_shape = error_shape)
+       PI_low = fit + q_low * typical_error, PI_high = fit + q_high * typical_error,
+       typical_error = typical_error, chance_below = chance_below)
 }
 
 zero_floor <- function(x) ifelse(x < 0, 0, x)
@@ -192,7 +219,7 @@ mean_p <- predict_one(paste0(water_body, "_mean"), air$Mean_air, air$DOY)
 max_p  <- predict_one(paste0(water_body, "_max"),  air$Max_air,  air$DOY)
 min_p  <- predict_one(paste0(water_body, "_min"),  air$Min_air,  air$DOY)
 
-shape_mean <- mean_p$error_shape; shape_max <- max_p$error_shape; shape_min <- min_p$error_shape
+# shape_mean <- mean_p$error_shape; shape_max <- max_p$error_shape; shape_min <- min_p$error_shape
 
 out <- data.frame(
   Date = air$Date,
@@ -208,9 +235,12 @@ out <- data.frame(
   pred_min = min_p$fit,
   pred_min_PI_low = min_p$PI_low, pred_min_PI_high = min_p$PI_high,
   #Error-adjusted chance each day is past the thresholds (uses the prediction before the zero floor)
-  p_max_above_16 = 1 - shape_max((16 - max_p$fit) / max_p$typical_error),
-  p_mean_8_12 = shape_mean((12 - mean_p$fit) / mean_p$typical_error) - shape_mean((8 - mean_p$fit) / mean_p$typical_error),
-  p_min_below_8 = shape_min((8 - min_p$fit) / min_p$typical_error)
+  # p_max_above_16 = 1 - shape_max((16 - max_p$fit) / max_p$typical_error),
+  # p_mean_8_12 = shape_mean((12 - mean_p$fit) / mean_p$typical_error) - shape_mean((8 - mean_p$fit) / mean_p$typical_error),
+  # p_min_below_8 = shape_min((8 - min_p$fit) / min_p$typical_error)
+  p_max_above_16 = 1 - max_p$chance_below(16),
+  p_mean_8_12 = mean_p$chance_below(12) - mean_p$chance_below(8),
+  p_min_below_8 = min_p$chance_below(8)
 )
 
 #Keep the model dates and the chosen years, and drop days without enough air data to predict
